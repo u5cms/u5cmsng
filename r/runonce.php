@@ -276,9 +276,11 @@ if ($result_a==false) echo 'SQL_a-Query did not work!<p>'.mysql_error().'<p><fon
 
 
 
+if (u5ngRunonceColumnNeeds('mailing','mailsubject','wider-varchar')) {
 $sql_a="ALTER TABLE `mailing` CHANGE `mailsubject` `mailsubject` VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL;";
 $result_a=mysql_query($sql_a);
 if ($result_a==false) echo 'SQL_a-Query did not work!<p>'.mysql_error().'<p><font color=red>'.$sql_a.'</font><p>';
+}
 
 $sql_a="ALTER TABLE `loginglobals` ADD IF NOT EXISTS `wait_1` VARCHAR(255)  DEFAULT 'Too many login attempts. Try again in' AFTER `logout_3`, ADD IF NOT EXISTS `wait_2` VARCHAR(255)  DEFAULT 'Too many login attempts. Try again in' AFTER `wait_1`, ADD IF NOT EXISTS `wait_3` VARCHAR(255)  DEFAULT 'Too many login attempts. Try again in' AFTER `wait_2`;";
 $result_a=mysql_query($sql_a);
@@ -370,13 +372,17 @@ MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;";
 $result_a=mysql_query($sql_a);
 if ($result_a==false) echo 'SQL_a-Query did not work!<p>'.mysql_error().'<p><font color=red>'.$sql_a.'</font><p>';
 
+if (u5ngRunonceColumnNeeds('resources','logins','mediumtext')) {
 $sql_a="ALTER TABLE `resources` CHANGE `logins` `logins` MEDIUMTEXT CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL;";
 $result_a=mysql_query($sql_a);
 if ($result_a==false) echo 'SQL_a-Query did not work!<p>'.mysql_error().'<p><font color=red>'.$sql_a.'</font><p>';
+}
 
+if (u5ngRunonceColumnNeeds('resources_log','logins','mediumtext')) {
 $sql_a="ALTER TABLE `resources_log` CHANGE `logins` `logins` MEDIUMTEXT CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL;";
 $result_a=mysql_query($sql_a);
 if ($result_a==false) echo 'SQL_a-Query did not work!<p>'.mysql_error().'<p><font color=red>'.$sql_a.'</font><p>';
+}
 
 $sql_a="UPDATE resources SET content_1=REPLACE(content_1,'window.onload = function() {','function u5mkmobile() {') WHERE name='jsmobilespecific';";
 $result_a=mysql_query($sql_a);

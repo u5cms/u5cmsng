@@ -1,0 +1,71 @@
+#!/bin/bash
+# End-to-end "copy over and log in" test.
+#
+#   tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE [WORKDIR]
+#
+# 1. Installs the classic release into WORKDIR with its standard database
+#    (plus the compatibility corpus), lets its own runonce.php run and records
+#    every visitor page.
+# 2. Copies the NG tree over the installation the way a site owner does:
+#    everything except config.php and the site's own r/ content, but including
+#    r/runonce.php.
+# 3. Signs in to the classic backend entry point (u5admin/zr.php), which runs
+#    r/runonce.php, and checks: runonce removed, no query errors, tables
+#    converted, update report written, config.php untouched.
+# 4. Compares every visitor page with the recording (tests/compare-frontend.py
+#    normalisation) and runs runonce a second time.
+set -u
+CLASSIC="${1:?classic tree}"; NG="${2:?ng tree}"; WORK="${3:-/tmp/u5-dropin}"
+DB="u5dropin_$$"; PORT_A=$((20000 + RANDOM % 5000)); PORT_B=$((PORT_A + 1))
+DBUSER="${U5CMS_TEST_USER:-u5t}"; DBPASS="${U5CMS_TEST_PASSWORD-}"
+fail() { echo "FAIL: $*"; cleanup; exit 1; }
+cleanup() { [ -n "${PID_A:-}" ] && kill "$PID_A" 2>/dev/null; [ -n "${PID_B:-}" ] && kill "$PID_B" 2>/dev/null; mariadb -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 -e "DROP DATABASE IF EXISTS $DB" 2>/dev/null; }
+sql() { mariadb -N -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 "$DB" -e "$1"; }
+
+rm -rf "$WORK"; mkdir -p "$WORK"
+cp -r "$CLASSIC" "$WORK/site"; rm -rf "$WORK/site/.git"
+mariadb -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 -e "CREATE DATABASE $DB CHARACTER SET utf8mb3" || fail "create database"
+mariadb -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 "$DB" < "$CLASSIC/u5standard.sql" || fail "load seed"
+iconv -f utf-8 -t cp1252 "$NG/tests/fixtures/corpus.sql" | mariadb --default-character-set=latin1 -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 "$DB" || fail "load corpus"
+sed -e "s/'ENTERDATABASEUSERNAMEHERE'/'$DBUSER'/;s/'ENTERDATABASEPASSWORDHERE'/'$DBPASS'/;s/'ENTERDATABASENAMEHERE'/'$DB'/;s/\$host= 'localhost'/\$host= '127.0.0.1'/" "$CLASSIC/config.php.sample" > "$WORK/site/config.php"
+CONFIG_SUM=$(sha256sum "$WORK/site/config.php" | cut -d' ' -f1)
+
+login() {  # base url, cookie jar
+  curl -s -c "$2" -o /dev/null --data-urlencode "u=Temp" --data-urlencode "p=FirstPassword7" "$1/loginsave.php?u=u5admin" || fail "login"
+}
+( cd "$WORK/site" && exec php -S 127.0.0.1:$PORT_A >"$WORK/classic.log" 2>&1 ) & PID_A=$!
+sleep 1
+login "http://127.0.0.1:$PORT_A" "$WORK/jar-a"
+curl -s -b "$WORK/jar-a" "http://127.0.0.1:$PORT_A/u5admin/zr.php" > "$WORK/classic-zr.html"
+[ -f "$WORK/site/r/runonce.php" ] && fail "classic runonce did not run (login failed?)"
+echo "classic installation ready ($(sql 'SELECT COUNT(*) FROM resources') resources, engine $(sql "SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_NAME='resources'"))"
+
+# Keep a pristine copy to compare against, then copy NG over the installation.
+cp -r "$WORK/site" "$WORK/classic"
+kill "$PID_A"; wait "$PID_A" 2>/dev/null
+( cd "$WORK/classic" && exec php -S 127.0.0.1:$PORT_A >"$WORK/classic.log" 2>&1 ) & PID_A=$!
+( cd "$NG" && tar --exclude=.git --exclude=./config.php --exclude='./r/*' --exclude=./tests --exclude=./temp -cf - . ) | ( cd "$WORK/site" && tar -xf - ) || fail "copy over"
+cp "$NG/r/runonce.php" "$WORK/site/r/runonce.php"
+( cd "$WORK/site" && exec php -S 127.0.0.1:$PORT_B >"$WORK/ng.log" 2>&1 ) & PID_B=$!
+sleep 1
+
+for run in 1 2; do
+  cp "$NG/r/runonce.php" "$WORK/site/r/runonce.php"
+  login "http://127.0.0.1:$PORT_B" "$WORK/jar-b"
+  code=$(curl -s -b "$WORK/jar-b" -o "$WORK/ng-zr-$run.html" -w '%{http_code}' "http://127.0.0.1:$PORT_B/u5admin/zr.php")
+  [ "$code" = 200 ] || fail "zr.php returned $code (run $run)"
+  grep -q "Query did not work!\|Query failed!" "$WORK/ng-zr-$run.html" && fail "query error in update output (run $run)"
+  [ -f "$WORK/site/r/runonce.php" ] && fail "runonce.php not removed (run $run)"
+  grep -q "u5CMS NG .* migration steps, 0 with errors" "$WORK/ng-zr-$run.html" || fail "NG migrations reported errors (run $run): $(grep -o '<!-- u5CMS NG[^>]*-->' "$WORK/ng-zr-$run.html")"
+done
+[ "$(sha256sum "$WORK/site/config.php" | cut -d' ' -f1)" = "$CONFIG_SUM" ] || fail "config.php changed"
+BAD=$(sql "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_NAME IN ('resources','formdata','accounts','inserts','resources_log','languages') AND (ENGINE!='InnoDB' OR TABLE_COLLATION!='utf8mb4_general_ci')")
+[ "$BAD" = 0 ] || fail "$BAD core tables not converted"
+ls "$WORK/site/fileversions"/u5ng-backup-*.sql* >/dev/null 2>&1 || fail "no backup written"
+[ "$(ls "$WORK/site/fileversions"/u5ng-backup-*.sql* | wc -l)" = 1 ] || fail "second run wrote another backup (not idempotent)"
+sql "SELECT v FROM u5ng_meta WHERE k='version'" | grep -q . || fail "version not recorded"
+echo "update ran twice: tables InnoDB/utf8mb4, one backup, report stored, config untouched"
+
+python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --show 12 || fail "visitor pages differ"
+cleanup
+echo "PASS: drop-in upgrade"

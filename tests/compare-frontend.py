@@ -4,7 +4,7 @@ the same database. Both outputs are decoded (Windows-1252 / UTF-8), HTML
 entities are resolved and deliberate, documented differences are normalised
 away. Usage:
 
-    compare-frontend.py CLASSIC_URL NG_URL [--names a,b] [--show N]
+    compare-frontend.py CLASSIC_URL NG_URL [--names a,b] [--show N] [--db NAME] [--dbuser USER] [--langs de,en,fr]
 
 Exit status 1 when a page differs.
 """
@@ -24,7 +24,9 @@ DROP = [
     (r"<script>if\(!opener&&top===self\).*?</script><script defer src=\"js/u5-background-work.js\"></script>", ""),
     (r'<meta http-equiv="Content-Type" content="text/html; charset=WINDOWS-1252" />', '<meta charset="UTF-8" />'),
     (r' accept-charset="windows-1252"', ""),
+    (r'<script charset="windows-1252"', "<script"),             # exports of the CMS keep their encoding
     (r'<embed src="m/mediaplayer.swf"[^>]*/>', ""),          # Flash fallback not emitted by NG
+    (r"</html><!---->", "</html><!--"),                         # throttle page: mail marker depends on request order
     (r"http://127\.0\.0\.1:\d+/", "http://HOST/"),
     (r"\?t=\d+", "?t=T"), (r"&t=\d+", "&t=T"), (r"\?\d{9,10}\"", "?T\""),
 ]
@@ -42,16 +44,20 @@ def main():
     a, b = sys.argv[1].rstrip("/"), sys.argv[2].rstrip("/")
     names = None
     show = 0
+    db, dbuser, langs = "u5legacy", None, ["de", "en", "fr"]
     args = sys.argv[3:]
     while args:
         k = args.pop(0)
         if k == "--names": names = args.pop(0).split(",")
         elif k == "--show": show = int(args.pop(0))
+        elif k == "--db": db = args.pop(0)
+        elif k == "--dbuser": dbuser = args.pop(0)
+        elif k == "--langs": langs = args.pop(0).split(",")
     if names is None:
-        out = subprocess.check_output(["mariadb", "-N", "u5legacy", "-e",
-            "SELECT name FROM resources WHERE deleted!=1 AND typ NOT IN ('c') ORDER BY name"]).decode()
+        cmd = ["mariadb", "-N"] + (["-u" + dbuser, "-h127.0.0.1"] if dbuser else []) + [db, "-e",
+            "SELECT name FROM resources WHERE deleted!=1 AND typ NOT IN ('c') ORDER BY name"]
+        out = subprocess.check_output(cmd).decode()
         names = [n for n in out.split("\n") if n]
-    langs = ["de", "en", "fr"]
     bad = 0; total = 0
     for n in names:
         for l in langs:
