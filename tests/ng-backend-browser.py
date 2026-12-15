@@ -125,6 +125,28 @@ with sync_playwright() as p:
     page.click('.seg button:nth-child(1)')
     ok('switching back without typing leaves the page clean', page.is_disabled('#savebtn'))
 
+    # --- typing in the visual editor writes u5 source and keeps protected blocks
+    vn = 'zzvi' + str(int(time.time()) % 100000)
+    post0 = """([a,b])=>fetch('api.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify(b)}).then(r=>r.json())"""
+    page.evaluate(post0, ['create', {'name': vn, 'typ': 'p'}])
+    o = page.evaluate("n=>fetch('api.php?a=object&name='+n,{credentials:'same-origin'}).then(r=>r.json())", vn)
+    vsrc = '[[[Titel]]]\nEins [b]fett[/] zwei\n[::::gotthard]\n[h:]<p>roh <?php echo 1; ?></p>[:h]\nEnde'
+    page.evaluate(post0, ['save', {'name': vn, 'lastmut': o['object']['lastmut'], 'fields': {'content_1': vsrc}}])
+    page.goto(BASE + '/u5/?edit=' + vn)
+    page.wait_for_function("n=>document.querySelector('.ed-bar h1') && document.querySelector('.ed-bar h1').textContent.indexOf(n)===0", arg=vn)
+    page.click('.seg button:nth-child(2)'); page.wait_for_selector('#visual')
+    ok('visual: heading, bold and two protected blocks', page.locator('#visual h2').count() == 1 and page.locator('#visual b').count() == 1 and page.locator('#visual .u5chip').count() == 2)
+    page.click('#visual'); page.keyboard.press('Control+End'); page.keyboard.type(' neu'); page.keyboard.press('Enter'); page.keyboard.type('Zeile [x]')
+    page.click('.seg button:nth-child(1)'); page.wait_for_selector('#code')
+    typed = page.input_value('#code')
+    # A browser keeps a placeholder line break after text typed at the very end; the renderer trims it.
+    ok('visual typing becomes source; brackets are escaped; blocks untouched', typed.rstrip('\n') == vsrc + ' neu\nZeile (¨x¨)', repr(typed))
+    page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    pub = ctx.request.get(BASE + '/index.php?c=' + vn + '&l=de').text()
+    ok('saved visual edit renders: escaped brackets as text, PHP block executed', 'Zeile &#91;x&#93;' in pub and '<p>roh 1</p>' in pub and '<h2>Titel</h2>' in pub, pub[pub.find('<h2>Titel'):][:300])
+    page.evaluate(post0, ['delete', {'name': vn}])
+    page.goto(BASE + '/u5/?edit=zzinclude'); page.wait_for_selector('#code')
+
     # --- create, edit metadata, delete
     name = 'zzng' + str(int(time.time()) % 100000)
     r = page.evaluate("n=>fetch('api.php?a=create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify({name:n,typ:'p'})}).then(r=>r.json())", name)

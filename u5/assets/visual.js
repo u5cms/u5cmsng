@@ -94,7 +94,7 @@
   function walk(node, ctx) {
     var out = '';
     for (var n = node.firstChild; n; n = n.nextSibling) {
-      if (n.nodeType === 3) { out += text(n.nodeValue.replace(/\n/g, ctx.pre ? '\n' : ' ')); continue; }
+      if (n.nodeType === 3) { out += text(n.nodeValue); continue; }   // a newline a browser typed into a text node is a line break too
       if (n.nodeType !== 1) continue;
       var tag = n.tagName;
       if (n.classList && n.classList.contains('u5chip')) { out += n.getAttribute('data-src'); continue; }
