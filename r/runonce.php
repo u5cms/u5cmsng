@@ -16,7 +16,12 @@
  * Steps 1 and 3 never stop the classic upgrade: their errors are recorded in
  * the update report (backend, "Update report") and in the PHP error log.
  */
-require dirname(__DIR__) . '/src/Migrate/runonce-pre.php';
+if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(404); exit; }   // the backend includes this file; it has no address of its own
+if (!defined('U5NG_RUNONCE')) define('U5NG_RUNONCE', 1);
+require dirname(__DIR__) . '/src/Migrate/runonce-columns.php';
+// u5CMS NG needs PHP 8.2 (src/php-gate.php). On an older PHP only the classic
+// upgrade runs; supply this file again after the server has been raised.
+if (PHP_VERSION_ID >= 80200) require dirname(__DIR__) . '/src/Migrate/runonce-pre.php';
 
 // START: Fix language columns in PHP-code in content
 
@@ -622,7 +627,8 @@ unlink('../js/jquery-3.3.1.min.js');
 require_once dirname(__DIR__).'/evidence/migrate.php';
 u5EvidenceMigrateSchema();
 include('../u5admin/putcss.inc.php');
-require dirname(__DIR__) . '/src/Migrate/runonce-post.php';
+if (PHP_VERSION_ID >= 80200) require dirname(__DIR__) . '/src/Migrate/runonce-post.php';
+else echo '<!-- u5CMS NG needs PHP 8.2 or newer; the classic upgrade ran, the installation stays classic. -->';
 ?>
 <script>
 setTimeout("alert('Your DB has been updated. If you are going to experience a loop now, delete the file runonce.php in the folder r of your u5CMS installation on your server!')",1111);

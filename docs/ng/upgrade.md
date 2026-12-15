@@ -6,7 +6,7 @@
 
 Copy the NG package over the installation, keep your `config.php` and your `r/` content, and sign in to the backend. The backend runs `r/runonce.php` once and removes it. The script first performs the classic schema upgrade, then the NG steps: journal tables, conversion of the classic tables to InnoDB and utf8mb4 after a backup, re-encoding of code exports and an inventory. Supplying the script again is safe.
 
-**For** installation administrators. **Version** NG 20.0.0-alpha.1 over any installation that the 12.10 update script supports. **You need** file access, a backend account with higher admin rights and PHP 8.2 or newer.
+**For** installation administrators. **Version** NG 20.0.0-alpha.1 over any installation that the 12.10 update script supports. **You need** file access and a backend account with higher admin rights. NG itself runs on PHP 8.2 or newer; on an older PHP the installation [stays classic](#a-server-with-php-older-than-82) until the server is raised.
 
 ## Before you start
 
@@ -42,6 +42,21 @@ Copy the NG package over the installation, keep your `config.php` and your `r/` 
 
 A failing NG step never interrupts the classic upgrade. It is recorded with status `error` in the report and in the PHP error log, and the other steps continue.
 
+## A server with PHP older than 8.2
+
+The package can be copied over an installation whose server still runs an older PHP. Nothing breaks, and nothing of NG becomes active:
+
+| Part | Behaviour on PHP older than 8.2 |
+| --- | --- |
+| Visitor pages | `index.php` hands every request to `index-classic.php`, the front controller of 12.10.48. |
+| Classic backend `u5admin/` | Unchanged. |
+| `r/runonce.php` | Performs the classic upgrade only and says so in the page source. No NG table, no conversion, no backup. |
+| NG backend `u5/` | Shows that PHP 8.2 is needed and links to the classic backend. |
+
+After the server has been raised to PHP 8.2 or newer, copy `r/runonce.php` from the package into `r/` once more and sign in. NG then completes its steps as described above.
+
+The files that an older PHP still reads are written in syntax every PHP 7 version understands. This path is tested by simulation on PHP 8.3 and by a static syntax check; it has not been run on a PHP 7 server.
+
 ## Settings
 
 Add these optional lines to `config.php`, or to a separate `config.ng.php` beside it.
@@ -61,10 +76,11 @@ Add these optional lines to `config.php`, or to a separate `config.ng.php` besid
 | `database-utf8mb4-innodb` is `skipped` or `partial` | Its detail text: size limit, missing InnoDB, a table with another collation, or `fileversions/` not writable | Resolve the cause and supply `r/runonce.php` again. The site works with unconverted tables. |
 | Umlauts in a hand-made stylesheet or script are wrong | Whether the file was uploaded by hand rather than exported by the CMS | Save the file as UTF-8 with a byte order mark, or use `\u` escapes. Exports of the CMS are handled automatically. |
 | A form created by a script stores wrong characters | Whether the script posts with `fetch` or `XMLHttpRequest` | Those requests were always UTF-8. Forms submitted by the browser are set to Windows-1252 automatically. |
+| The website itself misbehaves after the update | Whether the page works with `fileversions/u5ng-off.txt` in place (see [Compare and go back](#compare-and-go-back)) | Leave the file in place, the site is classic again; report the page. |
 | A custom page behaves differently | The [list of deliberate differences](compatibility.md#deliberate-differences) | Compare with `index-classic.php` (see below) and report the difference. |
 
 ## Compare and go back
 
 - While signed in to the backend, add `&u5classic=1` to a page address to render that page with the classic renderer and compare.
-- To return to the classic frontend only, replace `index.php` with a copy of `index-classic.php`. Forms, logins and data are unaffected.
+- To return to the classic visitor pages in one step, create an empty file `fileversions/u5ng-off.txt`. `index.php` then hands every request to the classic front controller, also on the converted database; **System** shows the switch under **Checks**. Delete the file to return to NG. Forms, logins, data and both backends are unaffected.
 - To return to 12.10.48 entirely, copy that release over the installation. Its code reads the converted tables. To restore the former table engine as well, import the backup named in the update report.

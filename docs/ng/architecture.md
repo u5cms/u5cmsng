@@ -13,15 +13,18 @@ NG is added to the classic tree and takes over one responsibility at a time. Tod
 | Path | Role |
 | --- | --- |
 | `index.php` | NG front controller. Loads the classic environment at the top level, then NG, then sends the page. |
-| `index-classic.php` | The classic front controller, unchanged. Used for the classic backend's previews (`p=1`, `p=2`) and for `&u5classic=1`. |
+| `index-classic.php` | The classic front controller, unchanged. Used for the classic backend's previews (`p=1`, `p=2`), for `&u5classic=1`, on PHP older than 8.2 and while `fileversions/u5ng-off.txt` exists. |
+| `src/php-gate.php` | The PHP 8.2 requirement and the page an older PHP shows in place of the NG backend. |
 | `bootstrap.php` | Autoloader for `src/`, loads `config.php` when the classic environment has not done so. |
 | `src/Front.php`, `src/run-pieces.php` | Page assembly as a generator of pieces; execution of classic tasks at the top level. |
 | `src/Render/` | `Markup` (source syntax), `Objects` (P, I, F, A, D, V, Y, E), `Navigation`, `Dat`, `Layout` (responsive opt-in), `Forms`. |
 | `src/Legacy.php`, `src/classic-input.php` | The encoding boundary and the classic session and ownership helpers. |
 | `src/Migrate/`, `r/runonce.php` | Update steps. |
-| `src/Admin/`, `u5/` | Backend API and interface. |
+| `src/Admin/`, `src/entry/`, `u5/` | Backend API and interface. The files in `u5/` are stubs in plain syntax that check the PHP version and include `src/entry/`. |
 | `src/Search.php` | Optional phrase search (`$u5ng_search='phrase'`). |
 | everything else | Classic 12.10.48. Changed classic files: `r/runonce.php`, `u5admin/stylesheet-query.inc.php`, `u5admin/putcss.inc.php`, `authuser.php`, `sendintranetlogin.php`. |
+
+Two rules hold for every file under `src/` that is a script rather than a class, and for `r/runonce.php`: it answers a direct request with 404 and does nothing, and the update hooks run only as a part of `r/runonce.php`. Files that an older PHP still reads (`index.php`, `authuser.php`, `sendintranetlogin.php`, `r/runonce.php`, `src/php-gate.php`, `src/Migrate/runonce-columns.php`, `u5/*.php`) use PHP 7.0 syntax only. `tests/ng-gate-syntax.php` checks both rules.
 
 ## How a visitor page is built
 
@@ -61,10 +64,11 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | Command | What it proves |
 | --- | --- |
 | `tests/run-classic-suite.sh` | The non-browser release tests of the classic line pass on this tree (55 tests). Run it on a 12.10.48 tree for the baseline. |
-| `tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE` | A classic installation with seed and corpus, NG copied over, sign-in, update twice, then every visitor page (signed out and signed in) and a set of special requests compared with the untouched copy. `U5_DROPIN_SEED=u5conference.sql` uses the conference seed. |
+| `tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE` | A classic installation with seed and corpus, NG copied over, sign-in, update twice, then every visitor page (signed out and signed in) and a set of special requests compared with the untouched copy. It also requests the include files directly, simulates a server with an older PHP, and switches back to the classic pages with `fileversions/u5ng-off.txt`. `U5_DROPIN_SEED=u5conference.sql` uses the conference seed. |
 | `tests/compare-frontend.py CLASSIC_URL NG_URL` | Page-by-page comparison of two installations on one database. `--show N` prints differing lines; `--queries "c=_sitemap&l=de …"` adds requests. |
 | `tests/ng-backend-browser.py NG_URL [SHOTS] [CLASSIC_URL]` | Sign-in, edit, preview, save, versions, conflict, visual round trip on every page, typing in the visual editor, object lifecycle, `:dat` additions, code export, a form submitted in a real browser on NG and classic pages, form data and system views. |
 
+| `php tests/ng-gate-syntax.php` | Files read by an older PHP contain no newer syntax; script files refuse direct requests. |
 | `php tests/ng-text-roundtrip.php HOST USER PASSWORD DATABASE` | Every stored text of a database survives the editor's load and save conversion unchanged. |
 
 `tests/fixtures/corpus.sql` holds the comparison corpus: form records with semicolons, accents, markup and numeric references; a page with every `:dat` variant; pages with PHP that use `gfdf`, `def()`, `render()`, the database, shared variables, `global` and functions that depend on PHP's character-set defaults; and a page with every syntax definition and object variant. Load it into a practice database only.

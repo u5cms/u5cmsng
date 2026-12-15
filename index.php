@@ -9,6 +9,11 @@
  * navigation and search are done by NG in UTF-8.
  */
 
+// On PHP older than 8.2 the installation stays classic (src/php-gate.php).
+// The same applies while an administrator has placed the file "u5ng-off.txt"
+// in fileversions/: one step back to the classic pages without restoring files.
+if (PHP_VERSION_ID < 80200 || is_file(__DIR__ . '/fileversions/u5ng-off.txt')) { require __DIR__ . '/index-classic.php'; return; }
+
 // Editor previews of the classic backend (p=1/p=2) and an explicit
 // comparison view (?u5classic=1, administrators only) use the classic renderer.
 if (in_array((string)($_GET['p'] ?? ''), ['1', '2'], true)) { require __DIR__ . '/index-classic.php'; exit; }

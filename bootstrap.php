@@ -4,6 +4,7 @@
  * the private config.php assigns plain global variables, and page PHP written
  * for earlier versions reads them as globals ($lan1na, $mymail, ...).
  */
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(404); exit; }   // never an address of its own
 if (!defined('U5NG_VERSION')) {
     define('U5NG_VERSION', '20.0.0-alpha.1');
     define('U5NG_ROOT', __DIR__);

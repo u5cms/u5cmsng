@@ -217,6 +217,7 @@ final class Api
             ['id' => 'c_fv', 'ok' => is_writable($root . '/fileversions')],
             ['id' => 'c_runonce', 'ok' => !is_file($root . '/r/runonce.php')],
             ['id' => 'c_php', 'v' => PHP_VERSION, 'ok' => PHP_VERSION_ID >= 80200],
+            ['id' => 'c_front', 'ok' => !is_file($root . '/fileversions/u5ng-off.txt')],
             ['id' => 'c_ext', 'ok' => extension_loaded('mbstring') && extension_loaded('gd')],
             ['id' => 'c_intl', 'ok' => extension_loaded('intl'), 'optional' => true],
             ['id' => 'c_short', 'ok' => CleanUrls::enabled($root), 'optional' => true, 'toggle' => true],

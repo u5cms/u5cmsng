@@ -5,6 +5,7 @@
  * redirected to the canonical index.php?c=workshop&l=de. Apache installations
  * use the optional .htaccess block instead (backend, "System").
  */
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(404); exit; }   // never an address of its own
 (static function () {
     $path = (string)($_GET['u5path'] ?? '');
     if ($path === '') return;

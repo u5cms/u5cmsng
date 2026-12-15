@@ -14,6 +14,7 @@
  * Not applied to "q" (the search decodes every form itself) and "u"
  * (login return addresses are passed on unchanged).
  */
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(404); exit; }   // never an address of its own
 if (!function_exists('u5ngClassicChar')) {
     function u5ngClassicChar(string $char): string
     {

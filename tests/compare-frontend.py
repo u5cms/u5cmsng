@@ -58,7 +58,19 @@ DROP = [
     (r"\?t=\d+", "?t=T"), (r"&t=\d+", "&t=T"), (r"\?\d{9,10}\"", "?T\""),
 ]
 
+# Differences that also exist between two classic installations: address, time stamps.
+VOLATILE = [
+    (r"<script>if\(!opener&&top===self\).*?</script><script defer src=\"js/u5-background-work.js\"></script>", ""),   # pending background work
+    (r"</html><!---->", "</html><!--"),                         # throttle page: mail marker depends on request order
+    (r"http://127\.0\.0\.1:\d+", "http://HOST"),
+] + DROP[-4:]
+EXACT = False
+
 def norm(s):
+    if EXACT:                                                   # both sides classic: byte-identical apart from address and time
+        for a, b in VOLATILE:
+            s = re.sub(a, b, s, flags=re.S)
+        return s
     s = html.unescape(s)
     for a, b in DROP:
         s = re.sub(a, b, s, flags=re.S)
@@ -84,6 +96,9 @@ def main():
         elif k == "--langs": langs = args.pop(0).split(",")
         elif k == "--queries": queries = args.pop(0).split(" ")
         elif k == "--login": login = args.pop(0)
+        elif k == "--exact":
+            global EXACT
+            EXACT = True
     if queries is not None:
         names = []
     elif names is None:
@@ -113,7 +128,7 @@ def main():
             if show:
                 d = list(difflib.unified_diff(x.split("\n"), y.split("\n"), "classic", "ng", n=0, lineterm=""))
                 print("\n".join(d[:show]))
-    print(f"{total - bad}/{total} identical after normalisation")
+    print(f"{total - bad}/{total} identical" + (" (exact)" if EXACT else " after normalisation"))
     sys.exit(1 if bad else 0)
 
 main()

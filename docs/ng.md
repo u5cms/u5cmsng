@@ -45,6 +45,9 @@ Everything a visitor or a classic module relies on stays in place: the addresses
 | The same suite on an InnoDB/utf8mb4 schema | 55 passed |
 | Copy-over test with the standard seed and with the conference seed: classic installation, NG copied over, sign-in, update twice | Tables converted once, one backup, `config.php` untouched; the backup restores byte-identical data |
 | Visitor pages before and after the copy-over: every object in every language, signed out and signed in, plus search, sitemap, login, fallbacks and request-driven `:dat` | Standard seed with corpus 123 + 123 + 18, conference seed 171 + 171, all identical after normalising the documented differences |
+| A server with PHP older than 8.2, simulated in the copy-over test | The installation stays classic: classic upgrade only, no NG table, 123 + 123 pages byte-identical apart from address and time; the NG update completes when the gate opens |
+| One step back with `fileversions/u5ng-off.txt` after the update | Classic pages on the converted database, 123 + 123 byte-identical apart from address and time |
+| Direct requests for NG include files and `r/runonce.php` | 404, nothing started |
 | The update package copied over the older release 12.9.5 | Same result; the three search pages differ only by one line of the search script that the classic line itself changed after 12.9.5 |
 | Browser test of the NG backend, of typing in the visual editor and of a form submitted on an NG page and on a classic page | 43 checks passed; stored records byte-identical |
 | Stored texts of both seeds through the editor's load and save conversion | 539 texts, all reproduced exactly |

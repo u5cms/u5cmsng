@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/src/classic-input.php'; /* u5CMS NG: text from UTF-8 pages arrives as Windows-1252 again */ ?><!DOCTYPE html>
+<?php if (PHP_VERSION_ID >= 80200 && !is_file(__DIR__.'/fileversions/u5ng-off.txt')) require_once __DIR__.'/src/classic-input.php'; /* u5CMS NG: text from UTF-8 pages arrives as Windows-1252 again */ ?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=WINDOWS-1252" />

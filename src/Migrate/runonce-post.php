@@ -5,6 +5,8 @@
  * print database errors into the backend frame; the outcome is stored in the
  * update report instead.
  */
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(404); exit; }   // never an address of its own
+if (!defined('U5NG_RUNONCE')) return;                                   // only as a part of r/runonce.php
 try {
     require_once dirname(__DIR__, 2) . '/bootstrap.php';
     $u5ngReport = U5\Migrate\Migrator::run($u5ngRunonce ?? []);

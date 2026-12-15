@@ -1,4 +1,4 @@
-<?php require_once __DIR__.'/src/classic-input.php'; /* u5CMS NG: text from UTF-8 pages arrives as Windows-1252 again */ ?><?php 
+<?php if (PHP_VERSION_ID >= 80200 && !is_file(__DIR__.'/fileversions/u5ng-off.txt')) require_once __DIR__.'/src/classic-input.php'; /* u5CMS NG: text from UTF-8 pages arrives as Windows-1252 again */ ?><?php 
 error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED ^ E_USER_DEPRECATED); 
 require('login.inc.php'); 
 require_once ('render.inc.php');

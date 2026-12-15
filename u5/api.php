@@ -1,16 +1,11 @@
 <?php
 /*
- * u5CMS NG backend API (JSON). See src/Admin/Api.php.
- *
- * Runs in the global scope inside the classic backend environment
- * (u5admin/connect.inc.php): the classic user check stays authoritative, and
- * writes use the classic save primitives in their Windows-1252 world.
+ * u5CMS NG backend: JSON API.
+ * The code is src/entry/backend-api.php. This stub is plain syntax so that an
+ * older PHP can read it and say what is missing (src/php-gate.php).
  */
 $u5ngRoot = dirname(__DIR__);
-chdir($u5ngRoot . '/u5admin');
-require $u5ngRoot . '/bootstrap.php';
-U5\Admin\Api::guard();
-ob_start();                       // classic includes must not leak markup into the JSON answer
-require_once 'connect.inc.php';
-ob_end_clean();
-U5\Admin\Api::dispatch((string)($_GET['a'] ?? ''));
+require $u5ngRoot . '/src/php-gate.php';
+if (PHP_VERSION_ID < U5NG_MIN_PHP_ID) { u5ngPhpTooOld(); exit; }
+define('U5NG_ENTRY', 1);
+require $u5ngRoot . '/src/entry/backend-api.php';
