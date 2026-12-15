@@ -114,7 +114,10 @@ python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0
 # The same pages signed in (protected and intranet pages, SELF and authuser selections, edit corner state).
 python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --login "Temp:FirstPassword7" --show 12 || fail "signed-in pages differ"
 # Special pages, fallbacks and request-driven DAT selection.
-[ -n "${U5_DROPIN_SEED:-}" ] || python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --show 12 --queries "c=_search&l=de&q=Schuh c=_search&l=de&q=Shcuh c=_search&l=en&q=Gotthard,Tunnel c=_sitemap&l=de c=_sitemap&l=fr c=_login&l=fr c=&l=de l=en c=doesnotexist&l=de c=zzdat&l=de&id=102 c=zzdat&l=de&notes=staff&sort=ORDER%20BY%20id%20DESC c=start&l=de&q=Schuh c=start c=start&l=2 c=gotthard&l=xx c=news c=navigation&l=de n=formular&l=en" || fail "special requests differ"
+# The classic line changed its search script after 12.9.5; search pages are compared only from the same release.
+SEARCHES="c=_search&l=de&q=Schuh c=_search&l=de&q=Shcuh c=_search&l=en&q=Gotthard,Tunnel "
+grep -q "u5CMS version $(grep -o 'u5CMS version [0-9.]*' "$NG/index-classic.php" | cut -d' ' -f3) " "$CLASSIC/index.php" || { SEARCHES=""; echo "older release: search pages not compared"; }
+[ -n "${U5_DROPIN_SEED:-}" ] || python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --show 12 --queries "${SEARCHES}c=_sitemap&l=de c=_sitemap&l=fr c=_login&l=fr c=&l=de l=en c=doesnotexist&l=de c=zzdat&l=de&id=102 c=zzdat&l=de&notes=staff&sort=ORDER%20BY%20id%20DESC c=start&l=de&q=Schuh c=start c=start&l=2 c=gotthard&l=xx c=news c=navigation&l=de n=formular&l=en" || fail "special requests differ"
 # One step back: with fileversions/u5ng-off.txt the classic front controller
 # answers again, on the converted database.
 touch "$WORK/site/fileversions/u5ng-off.txt"

@@ -63,6 +63,7 @@ VOLATILE = [
     (r"<script>if\(!opener&&top===self\).*?</script><script defer src=\"js/u5-background-work.js\"></script>", ""),   # pending background work
     (r"</html><!---->", "</html><!--"),                         # throttle page: mail marker depends on request order
     (r"http://127\.0\.0\.1:\d+", "http://HOST"),
+    (r"<!-- This site runs with u5CMS[^>]*-->\s*", ""),          # version comment (copy-over from an older release)
 ] + DROP[-4:]
 EXACT = False
 
@@ -70,7 +71,7 @@ def norm(s):
     if EXACT:                                                   # both sides classic: byte-identical apart from address and time
         for a, b in VOLATILE:
             s = re.sub(a, b, s, flags=re.S)
-        return s
+        return s.rstrip()
     s = html.unescape(s)
     for a, b in DROP:
         s = re.sub(a, b, s, flags=re.S)
