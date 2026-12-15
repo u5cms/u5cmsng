@@ -47,7 +47,7 @@ final class App
     {
         $script = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
         $dir = rtrim(str_replace('\\', '/', dirname($script)), '/');
-        if (preg_match('~/u5admin$~', $dir)) $dir = substr($dir, 0, -8);
+        $dir = preg_replace('~/(?:u5admin|u5)$~', '', $dir);
         return ($this->https() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $dir . '/';
     }
 

@@ -1,0 +1,694 @@
+/* u5CMS NG backend. Plain JavaScript, no build step. API: api.php (see src/Admin/Api.php). */
+(function () {
+  'use strict';
+  var BOOT = window.U5BOOT, V = window.U5Visual;
+
+  // ------------------------------------------------------------------ i18n
+  var L = {
+    en: {
+      objects: 'Content', pvDesktop: 'Desktop', pvMobile: 'Mobile', pvFit: '1:1',
+      c_r: 'r/ is writable (exports, uploads)', c_fv: 'fileversions/ is writable (versions, backups, index state)', c_runonce: 'r/runonce.php has been processed', c_php: 'PHP {v} (8.2 or newer)', c_ext: 'mbstring and gd available', c_intl: 'intl available (accent-insensitive search)', c_short: 'Short addresses active',
+      pages: 'Pages', images: 'Images', free: 'Free images', albums: 'Albums', docs: 'Documents', media: 'Audio/Video', youtube: 'YouTube',
+      links: 'Links', code: 'Code', special: 'Special', all: 'All', filter: 'Filter by name or title…', archived: 'Archive', newObj: 'New',
+      forms: 'Form data', system: 'System', classic: 'Classic backend', logout: 'Sign out', site: 'Website', quick: 'Open… (Ctrl+K)',
+      save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
+      more: 'More', upload: 'Upload / replace file…', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
+      unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
+      insertObject: 'Insert object…', status: 'Publicity status', st0: 'public, indexing ok', stm1: 'public, no indexing', st1: 'offline', st2: 'htaccess forcer only',
+      logins: 'Logins (one per line: ?user:password;)', loginsHelp: 'Empty = public. Intranet objects (!name) get their member logins automatically.',
+      home: 'Homepage', protected: 'Protected', offline: 'offline', noindex: 'no index', isArchived: 'archived',
+      emptyPick: 'Choose an object on the left, or press Ctrl+K.', confirmLeave: 'Discard unsaved changes?',
+      conflictTitle: 'A newer version exists', conflictText: '{op} saved this object at {time} while you were editing. Your text is stored under “Versions” (marked (!)), but it is not live.',
+      overwrite: 'Overwrite with my version', loadTheirs: 'Load the newer version', keepEditing: 'Keep editing',
+      delConfirm: 'Delete “{name}”? It can be restored by creating an object with the same name.', created: 'Created', name: 'Name', type: 'Type', create: 'Create',
+      nameHelp: 'a–z, 0–9 and !, 4 to 20 characters. A leading ! makes an intranet object.', cancel: 'Cancel', close: 'Close',
+      restore: 'Put this version into the editor', current: 'Editor', noVersions: 'No text versions yet.', identical: 'Identical to the editor content in this language.',
+      visualWarnTitle: 'Visual editing will normalise this source', visualWarn: 'This source contains constructs whose spacing or closing marks the visual editor writes slightly differently. Protected code blocks stay untouched. Continue?',
+      visualNoPage: 'Visual editing is available for page content.', chipEdit: 'Source of this block:',
+      formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', sent: 'Sent', user: 'User', exportCsv: 'Export and advanced tools (classic)…',
+      s1: 'new', s2: 'pending', s3: 'problem', s4: 'done', s5: 'deleted by user', s6: 'earlier version', allStatus: 'all statuses', loadMore: 'Load more',
+      updatePending: 'An update package is waiting (r/runonce.php).', runUpdate: 'Run update now', updateRunning: 'Updating… do not close this page.',
+      report: 'Last update', checks: 'Checks', tables: 'Database tables', shortUrls: 'Short addresses (/de/page)', enable: 'Enable', disable: 'Disable',
+      noReport: 'No update has been recorded yet.', label: 'Label', variant: 'Variant', insert: 'Insert', files: 'Files', noFiles: 'No file uploaded yet.',
+      lang: 'Deutsch', theme: 'Light/dark', line: 'Ln', col: 'Col', chars: 'characters', loadErr: 'The request failed', fallback: 'empty — visitors see {lang}',
+      wUnits: 'Width (px)', hUnits: 'Height (px)', help: 'Handbook', trx: 'Transactions', by: 'by'
+    },
+    de: {
+      objects: 'Inhalte', pvDesktop: 'Desktop', pvMobile: 'Mobil', pvFit: '1:1',
+      c_r: 'r/ ist beschreibbar (Exporte, Uploads)', c_fv: 'fileversions/ ist beschreibbar (Versionen, Sicherungen, Indexstatus)', c_runonce: 'r/runonce.php ist verarbeitet', c_php: 'PHP {v} (8.2 oder neuer)', c_ext: 'mbstring und gd vorhanden', c_intl: 'intl vorhanden (akzentunabhängige Suche)', c_short: 'Kurzadressen aktiv',
+      pages: 'Seiten', images: 'Bilder', free: 'Freie Bilder', albums: 'Alben', docs: 'Dokumente', media: 'Audio/Video', youtube: 'YouTube',
+      links: 'Links', code: 'Code', special: 'Spezial', all: 'Alle', filter: 'Nach Name oder Titel filtern…', archived: 'Archiv', newObj: 'Neu',
+      forms: 'Formulardaten', system: 'System', classic: 'Klassisches Backend', logout: 'Abmelden', site: 'Website', quick: 'Öffnen… (Ctrl+K)',
+      save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
+      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
+      unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
+      insertObject: 'Objekt einfügen…', status: 'Publikationsstatus', st0: 'öffentlich, indexierbar', stm1: 'öffentlich, nicht indexieren', st1: 'offline', st2: 'nur htaccess-Forcer',
+      logins: 'Logins (eines pro Zeile: ?benutzer:passwort;)', loginsHelp: 'Leer = öffentlich. Intranet-Objekte (!name) erhalten ihre Mitglieder-Logins automatisch.',
+      home: 'Startseite', protected: 'Geschützt', offline: 'offline', noindex: 'kein Index', isArchived: 'archiviert',
+      emptyPick: 'Links ein Objekt wählen oder Ctrl+K drücken.', confirmLeave: 'Ungespeicherte Änderungen verwerfen?',
+      conflictTitle: 'Es gibt eine neuere Version', conflictText: '{op} hat dieses Objekt um {time} gespeichert, während du es bearbeitet hast. Dein Text liegt unter «Versionen» (mit (!) markiert), ist aber nicht live.',
+      overwrite: 'Mit meiner Version überschreiben', loadTheirs: 'Neuere Version laden', keepEditing: 'Weiter bearbeiten',
+      delConfirm: '«{name}» löschen? Wiederherstellen geht, indem ein Objekt mit demselben Namen neu angelegt wird.', created: 'Angelegt', name: 'Name', type: 'Typ', create: 'Anlegen',
+      nameHelp: 'a–z, 0–9 und !, 4 bis 20 Zeichen. Ein führendes ! ergibt ein Intranet-Objekt.', cancel: 'Abbrechen', close: 'Schliessen',
+      restore: 'Diese Version in den Editor übernehmen', current: 'Editor', noVersions: 'Noch keine Textversionen.', identical: 'Identisch mit dem Editorinhalt dieser Sprache.',
+      visualWarnTitle: 'Visuelles Bearbeiten normalisiert diesen Quelltext', visualWarn: 'Dieser Quelltext enthält Konstrukte, deren Abstände oder Schlussmarken der visuelle Editor leicht anders schreibt. Geschützte Code-Blöcke bleiben unangetastet. Fortfahren?',
+      visualNoPage: 'Visuelles Bearbeiten gibt es für Seiteninhalte.', chipEdit: 'Quelltext dieses Blocks:',
+      formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', sent: 'Gesendet', user: 'Benutzer', exportCsv: 'Export und erweiterte Werkzeuge (klassisch)…',
+      s1: 'neu', s2: 'pendent', s3: 'Problem', s4: 'erledigt', s5: 'vom Benutzer gelöscht', s6: 'frühere Version', allStatus: 'alle Status', loadMore: 'Mehr laden',
+      updatePending: 'Ein Update-Paket wartet (r/runonce.php).', runUpdate: 'Update jetzt ausführen', updateRunning: 'Update läuft… Seite nicht schliessen.',
+      report: 'Letztes Update', checks: 'Prüfungen', tables: 'Datenbanktabellen', shortUrls: 'Kurzadressen (/de/seite)', enable: 'Einschalten', disable: 'Ausschalten',
+      noReport: 'Es ist noch kein Update protokolliert.', label: 'Beschriftung', variant: 'Variante', insert: 'Einfügen', files: 'Dateien', noFiles: 'Noch keine Datei hochgeladen.',
+      lang: 'English', theme: 'Hell/dunkel', line: 'Z', col: 'Sp', chars: 'Zeichen', loadErr: 'Die Anfrage ist fehlgeschlagen', fallback: 'leer — Besucher sehen {lang}',
+      wUnits: 'Breite (px)', hUnits: 'Höhe (px)', help: 'Handbuch', trx: 'Transaktionen', by: 'von'
+    }
+  };
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var uiLang = store('u5ng.lang') || ((navigator.language || 'en').slice(0, 2) === 'de' ? 'de' : 'en');
+  function t(k, vars) { var s = (L[uiLang] && L[uiLang][k]) || L.en[k] || k; if (vars) for (var x in vars) s = s.replace('{' + x + '}', vars[x]); return s; }
+
+  // ------------------------------------------------------------------ helpers
+  function h(tag, attrs) {
+    var e = document.createElement(tag), i, k;
+    if (attrs) for (k in attrs) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else if (k === 'value') e.value = v; else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+    }
+    for (i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c === null || c === undefined || c === false) continue;
+      if (Array.isArray(c)) c.forEach(function (x) { if (x) e.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); });
+      else e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    }
+    return e;
+  }
+  function time(ts) { if (!ts) return '—'; var d = new Date(ts * 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function api(action, params, body) {
+    var q = 'api.php?a=' + encodeURIComponent(action);
+    if (params) for (var k in params) if (params[k] !== undefined && params[k] !== null) q += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+    var opt = { credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    if (body !== undefined) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.headers['X-U5-Token'] = BOOT.token; opt.body = JSON.stringify(body); }
+    return fetch(q, opt).then(function (r) {
+      return r.text().then(function (txt) {
+        var data; try { data = JSON.parse(txt); } catch (e) { data = { ok: false, error: t('loadErr') + ' (' + r.status + ')' }; }
+        if (r.status === 401) { location.reload(); }
+        data.httpStatus = r.status; return data;
+      });
+    }, function () { return { ok: false, error: t('loadErr') }; });
+  }
+  var toastTimer;
+  function toast(msg, bad) {
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.className = 'toast show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.className = 'toast'; }, bad ? 6000 : 2200);
+  }
+  function dialog(title, body, buttons) {
+    var back = h('div', { class: 'modal-back' }), box = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+    function close() { back.remove(); document.removeEventListener('keydown', esc, true); }
+    function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+    box.appendChild(h('h2', { text: title }));
+    box.appendChild(typeof body === 'string' ? h('p', { text: body }) : body);
+    var bar = h('div', { class: 'modal-bar' });
+    (buttons || [{ label: t('close') }]).forEach(function (b) {
+      bar.appendChild(h('button', { class: b.primary ? 'primary' : (b.danger ? 'danger' : ''), text: b.label, onclick: function () { if (!b.action || b.action() !== false) close(); } }));
+    });
+    box.appendChild(bar); back.appendChild(box);
+    back.addEventListener('mousedown', function (e) { if (e.target === back) close(); });
+    document.addEventListener('keydown', esc, true);
+    document.body.appendChild(back);
+    var f = box.querySelector('input,select,textarea,button.primary'); if (f) f.focus();
+    return { close: close, box: box };
+  }
+
+  // ------------------------------------------------------------------ state
+  var S = { boot: null, objects: [], type: store('u5ng.type') || 'p', text: '', showArchived: false, view: 'editor',
+            pv: store('u5ng.pv') || 'desktop', cur: null, orig: null, slot: 1, tab: 'content', mode: 'code', dirty: false, preview: store('u5ng.preview') !== '0', savedAt: 0 };
+  var TYPES = [['p', 'pages'], ['i', 'images'], ['f', 'free'], ['a', 'albums'], ['d', 'docs'], ['v', 'media'], ['y', 'youtube'], ['e', 'links'], ['c', 'code'], ['', 'all']];
+  var FIELDS = {   // which fields a type uses and what they mean (from the renderer)
+    p: { content: 'Source', title: 'Browser title', desc: 'Description (search engines)', key: 'Keywords' },
+    i: { title: 'Alt text', desc: 'Short caption', content: 'Long caption (enlarged view)' },
+    f: { title: 'Alt text', desc: 'Caption', content: 'Link target (page name or URL)' },
+    a: { title: 'Alt text', desc: 'Caption', content: 'Captions per image ([ca:] … [:ca])' },
+    d: { title: 'Link text', desc: 'Tooltip' },
+    v: { title: 'Link text', desc: 'Tooltip', content: 'Caption' },
+    y: { title: 'Title', desc: 'YouTube video ID', content: 'Caption' },
+    e: { title: 'Link text', desc: 'Address (https://…, mailto:…)' },
+    c: { content: 'Code' }, s: {}
+  };
+  var VARIANTS = {
+    p: [['[{label}:{name}]', 'Link'], ['[$$$:{name}]', 'Include content'], ['[:{label}:{name}]', 'Button']],
+    i: [['[:::::{name}]', 'Large, centred'], ['[::::{name}]', 'Large, right'], ['[:{name}]', 'Large, left'], ['[:::{name}]', 'Small, centred'], ['[::{name}]', 'Small, right'], ['[{name}]', 'Small, left']],
+    f: [['[{name}]', 'Left'], ['[:{name}]', 'Right'], ['[::{name}]', 'Centred']],
+    a: [['[::::::::{name}]', 'Thumbnails'], ['[:::::::{name}]', 'Slideshow large, centred'], ['[::::::{name}]', 'Slideshow large, right'], ['[:{name}]', 'Slideshow large, left'],
+        ['[:::::{name}]', 'Scrolling strip, centred'], ['[::{name}]', 'Scrolling strip, left'], ['[::::{name}]', 'Slideshow small, centred'], ['[:::{name}]', 'Slideshow small, right'], ['[{name}]', 'Slideshow small, left']],
+    d: [['[{label}:{name}]', 'Link'], ['[:{label}:{name}]', 'Button']],
+    v: [['[{name}]', 'Player large, left'], ['[:::{name}]', 'Player large, centred'], ['[::{name}]', 'Player large, right'], ['[::::::{name}]', 'Player small, centred'], ['[:::::{name}]', 'Player small, right'], ['[::::{name}]', 'Player small, left'], ['[:{label}:{name}]', 'Download link']],
+    y: [['[{name}]', 'Large, left'], ['[::{name}]', 'Large, centred'], ['[:{name}]', 'Large, right'], ['[:::::{name}]', 'Small, centred'], ['[::::{name}]', 'Small, right'], ['[:::{name}]', 'Small, left']],
+    e: [['[{label}:{name}]', 'Link'], ['[{name}]', 'Link with stored text']]
+  };
+  function langs() { return S.boot.languages.filter(function (l) { return l.active; }); }
+  function langOf(slot) { return S.boot.languages.filter(function (l) { return l.slot === slot; })[0]; }
+  function fieldKey(f) { return f + '_' + S.slot; }
+  function setDirty(d) { S.dirty = d; var b = document.getElementById('savebtn'); if (b) { b.disabled = !d; } var st = document.getElementById('savestate'); if (st) st.textContent = d ? t('unsaved') : (S.savedAt ? t('saved') + ' ' + time(S.savedAt) : ''); document.title = (d ? '● ' : '') + (S.cur ? S.cur.name + ' · ' : '') + 'u5CMS'; }
+  function guardLeave() { return !S.dirty || window.confirm(t('confirmLeave')); }
+
+  // ------------------------------------------------------------------ shell
+  var app = document.getElementById('app');
+  function shell() {
+    app.innerHTML = ''; app.removeAttribute('aria-busy');
+    app.appendChild(h('header', { class: 'top' },
+      h('a', { class: 'brand', href: './', title: 'u5CMS NG ' + S.boot.version }, h('span', { class: 'brand-mark', text: 'u5' }), h('span', { text: 'CMS' })),
+      h('button', { class: 'quick', id: 'quickbtn', text: t('quick'), onclick: quickOpen }),
+      h('nav', { class: 'views' },
+        viewBtn('editor', t('objects')), viewBtn('forms', t('forms')), viewBtn('system', t('system'))),
+      h('span', { class: 'spacer' }),
+      h('a', { class: 'link', href: '../', target: '_blank', rel: 'noopener', text: t('site') }),
+      h('a', { class: 'link', href: '../u5admin/', text: t('classic') }),
+      h('button', { class: 'ghost', title: t('lang'), text: uiLang === 'de' ? 'EN' : 'DE', onclick: function () { store('u5ng.lang', uiLang === 'de' ? 'en' : 'de'); uiLang = uiLang === 'de' ? 'en' : 'de'; shell(); } }),
+      h('span', { class: 'user', text: S.boot.user }),
+      h('a', { class: 'link', href: './?logout=' + encodeURIComponent(BOOT.token), text: t('logout'), onclick: function (e) { if (!guardLeave()) e.preventDefault(); else S.dirty = false; } })));
+    if (S.boot.updatePending) app.appendChild(h('div', { class: 'banner', id: 'updatebanner' }, h('span', { text: t('updatePending') + ' ' }), h('button', { class: 'primary', text: t('runUpdate'), onclick: runUpdate })));
+    app.appendChild(h('div', { class: 'body', id: 'body' }));
+    app.appendChild(h('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite' }));
+    renderView();
+  }
+  function viewBtn(v, label) { return h('button', { class: 'view' + (S.view === v ? ' on' : ''), text: label, onclick: function () { if (S.view === v) return; if (v !== 'editor' || true) { S.view = v; shell(); } } }); }
+  function renderView() {
+    var body = document.getElementById('body'); body.innerHTML = ''; body.className = 'body ' + S.view;
+    if (S.view === 'editor') { body.appendChild(sidebar()); body.appendChild(h('main', { class: 'main', id: 'main' })); renderEditor(); }
+    else if (S.view === 'forms') formsView(body);
+    else systemView(body);
+  }
+
+  // ------------------------------------------------------------------ sidebar
+  function sidebar() {
+    var side = h('aside', { class: 'side' });
+    var chips = h('div', { class: 'types' });
+    TYPES.forEach(function (ty) {
+      var n = S.objects.filter(function (o) { return (ty[0] === '' || o.typ === ty[0]) && o.archived === S.showArchived; }).length;
+      chips.appendChild(h('button', { class: 'chip' + (S.type === ty[0] ? ' on' : ''), onclick: function () { S.type = ty[0]; store('u5ng.type', ty[0]); refreshSide(); } }, t(ty[1]), h('small', { text: String(n) })));
+    });
+    side.appendChild(chips);
+    side.appendChild(h('div', { class: 'side-tools' },
+      h('input', { type: 'search', placeholder: t('filter'), value: S.text, id: 'filter', oninput: function (e) { S.text = e.target.value; fillList(); } }),
+      h('button', { class: 'primary small', text: '+ ' + t('newObj'), onclick: newObject })));
+    side.appendChild(h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: S.showArchived, onchange: function (e) { S.showArchived = e.target.checked; refreshSide(); } }), ' ' + t('archived')));
+    side.appendChild(h('ul', { class: 'objects', id: 'objects' }));
+    setTimeout(fillList, 0);
+    return side;
+  }
+  function refreshSide() { var old = document.querySelector('.side'); if (old) old.replaceWith(sidebar()); }
+  function fillList() {
+    var ul = document.getElementById('objects'); if (!ul) return; ul.innerHTML = '';
+    var q = S.text.trim().toLowerCase();
+    var rows = S.objects.filter(function (o) { return (S.type === '' || o.typ === S.type) && o.archived === S.showArchived && (!q || o.name.toLowerCase().indexOf(q) >= 0 || o.title.toLowerCase().indexOf(q) >= 0); });
+    rows.slice(0, 600).forEach(function (o) {
+      ul.appendChild(h('li', { class: (S.cur && S.cur.name === o.name ? 'on' : ''), onclick: function () { openObject(o.name); } },
+        h('span', { class: 'o-name' }, S.type === '' ? h('b', { class: 'ty', text: o.typ }) : null, o.name),
+        o.title && o.title !== o.name ? h('span', { class: 'o-title', text: o.title }) : null,
+        h('span', { class: 'o-badges' }, o.home ? h('i', { class: 'badge home', title: t('home'), text: '⌂' }) : null, o.protected ? h('i', { class: 'badge lock', title: t('protected'), text: '🔒' }) : null,
+          o.hidden === 1 ? h('i', { class: 'badge off', text: t('offline') }) : null, o.hidden === -1 ? h('i', { class: 'badge', text: t('noindex') }) : null)));
+    });
+    if (!rows.length) ul.appendChild(h('li', { class: 'none', text: '—' }));
+  }
+  function loadList() { return api('list').then(function (r) { if (r.ok) { S.objects = r.objects; refreshSide(); } }); }
+
+  // ------------------------------------------------------------------ editor
+  function openObject(name, slot) {
+    if (!guardLeave()) return;
+    return api('object', { name: name }).then(function (r) {
+      if (!r.ok) { toast(r.error, true); return; }
+      S.cur = r.object; S.orig = JSON.parse(JSON.stringify(r.object)); S.dirty = false; S.savedAt = 0; S.tab = 'content'; S.mode = 'code';
+      if (slot) S.slot = slot;
+      if (!langOf(S.slot) || !langOf(S.slot).active) S.slot = langs()[0].slot;
+      if (S.cur.typ === 'c') S.slot = 1;
+      if (S.type !== '' && S.type !== S.cur.typ) { S.type = S.cur.typ; }
+      S.showArchived = S.cur.archived;
+      if (S.view !== 'editor') { S.view = 'editor'; shell(); } else { refreshSide(); renderEditor(); }
+      try { history.replaceState(null, '', './?edit=' + encodeURIComponent(name)); } catch (e) {}
+    });
+  }
+  function labelFor(f) { var m = (FIELDS[S.cur.typ] || {})[f]; return m || f; }
+  function renderEditor() {
+    var main = document.getElementById('main'); if (!main) return; main.innerHTML = '';
+    if (!S.cur) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: t('emptyPick') }))); setDirty(false); return; }
+    var o = S.cur, isPage = o.typ === 'p', isCode = o.typ === 'c', fields = FIELDS[o.typ] || {};
+    // title bar
+    var typeName = (TYPES.filter(function (x) { return x[0] === o.typ; })[0] || ['', 'special'])[1];
+    var bar = h('div', { class: 'ed-bar' },
+      h('h1', {}, o.name, h('small', { text: t(typeName) }), o.home ? h('i', { class: 'badge home', text: '⌂ ' + t('home') }) : null, o.archived ? h('i', { class: 'badge off', text: t('isArchived') }) : null),
+      h('span', { class: 'spacer' }),
+      h('span', { class: 'savestate', id: 'savestate' }),
+      h('button', { class: 'primary', id: 'savebtn', disabled: true, text: t('save'), title: 'Ctrl+S', onclick: save }),
+      isCode ? null : h('a', { class: 'btn', href: '../index.php?c=' + encodeURIComponent(o.name) + '&l=' + encodeURIComponent(langOf(S.slot).code), target: '_blank', rel: 'noopener', text: t('view') }),
+      isCode ? null : h('button', { class: S.preview ? 'on' : '', text: t('preview'), onclick: function () { S.preview = !S.preview; store('u5ng.preview', S.preview ? '1' : '0'); renderEditor(); } }),
+      h('button', { text: t('versions'), onclick: versions }),
+      moreMenu());
+    main.appendChild(bar);
+    // language + section tabs
+    var tabs = h('div', { class: 'ed-tabs' });
+    if (!isCode) langs().forEach(function (l) {
+      var empty = !((o.fields['content_' + l.slot] || '') + (o.fields['title_' + l.slot] || '') + (o.fields['desc_' + l.slot] || '')).trim();
+      tabs.appendChild(h('button', { class: 'lang' + (S.slot === l.slot ? ' on' : '') + (empty ? ' empty' : ''), title: l.name || l.code, text: (l.name || l.code).toUpperCase(), onclick: function () { syncVisual(); S.slot = l.slot; renderEditor(); } }));
+    });
+    tabs.appendChild(h('span', { class: 'spacer' }));
+    if (isPage) [['content', t('content')], ['meta', t('meta')], ['access', t('access')]].forEach(function (x) {
+      tabs.appendChild(h('button', { class: 'sec' + (S.tab === x[0] ? ' on' : ''), text: x[1], onclick: function () { syncVisual(); S.tab = x[0]; renderEditor(); } }));
+    });
+    if (isPage && S.tab === 'content') {
+      tabs.appendChild(h('span', { class: 'seg' },
+        h('button', { class: S.mode === 'code' ? 'on' : '', text: t('codeMode'), onclick: function () { if (S.mode !== 'code') { syncVisual(); S.mode = 'code'; renderEditor(); } } }),
+        h('button', { class: S.mode === 'visual' ? 'on' : '', text: t('visualMode'), onclick: enterVisual })));
+    }
+    main.appendChild(tabs);
+
+    var split = h('div', { class: 'split' + (S.preview && !isCode ? ' with-preview' : '') });
+    var pane = h('div', { class: 'pane' });
+    if (isPage && S.tab === 'content') { pane.appendChild(toolbar()); pane.appendChild(S.mode === 'visual' ? visualArea() : codeArea('content')); pane.appendChild(h('div', { class: 'statusline', id: 'statusline' })); }
+    else if (isPage && S.tab === 'meta') pane.appendChild(metaForm(['title', 'desc', 'key']));
+    else if (isPage && S.tab === 'access') pane.appendChild(accessForm());
+    else if (isCode) { pane.appendChild(codeArea('content')); pane.appendChild(h('div', { class: 'statusline', id: 'statusline' })); }
+    else { pane.appendChild(metaForm(Object.keys(fields))); pane.appendChild(accessForm()); pane.appendChild(filesBox()); }
+    split.appendChild(pane);
+    if (S.preview && !isCode) {
+      var modes = h('div', { class: 'pv-modes' }, [['desktop', t('pvDesktop')], ['mobile', t('pvMobile')], ['fit', t('pvFit')]].map(function (m) {
+        return h('button', { class: 'small' + (S.pv === m[0] ? ' on' : ''), text: m[1], onclick: function () { S.pv = m[0]; store('u5ng.pv', m[0]); [].forEach.call(modes.children, function (b) { b.classList.toggle('on', b.textContent === m[1]); }); fitPreview(); } });
+      }));
+      split.appendChild(h('div', { class: 'pane preview' }, modes, h('div', { class: 'pv-stage', id: 'pvstage' }, h('iframe', { name: 'u5preview', id: 'u5preview', title: t('preview') }))));
+    }
+    main.appendChild(split);
+    setDirty(S.dirty);
+    fillList();
+    fitPreview();
+    schedulePreview(50);
+    fallbackNote();
+  }
+  function fallbackNote() {
+    var sl = document.getElementById('statusline'); if (!sl || !S.cur || S.cur.typ !== 'p') return;
+    var v = S.cur.fields[fieldKey('content')] || '', note = '';
+    if (!v.trim()) { for (var i = 1; i <= 5; i++) if ((S.cur.fields['content_' + i] || '').trim()) { note = t('fallback', { lang: (langOf(i).name || langOf(i).code).toUpperCase() }); break; } }
+    sl.textContent = v.length + ' ' + t('chars') + (note ? ' · ' + note : '');
+  }
+  function onFieldInput(key, value) { S.cur.fields[key] = value; setDirty(true); schedulePreview(); fallbackNote(); }
+
+  function codeArea(f) {
+    var ta = h('textarea', { class: 'code', id: 'code', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', wrap: S.cur.typ === 'c' ? 'off' : 'soft', 'aria-label': labelFor(f) });
+    ta.value = (S.cur.fields[fieldKey(f)] || '').replace(/\r\n?/g, '\n');
+    ta.addEventListener('input', function () { onFieldInput(fieldKey(f), ta.value); });
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && S.cur.typ === 'c') { e.preventDefault(); insertText('\t'); }
+    });
+    return ta;
+  }
+  function insertText(text, selectFrom, selectTo) {
+    var ta = document.getElementById('code'); if (!ta) return;
+    ta.focus();
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    if (!document.execCommand || !document.execCommand('insertText', false, text)) { ta.setRangeText(text, s, e, 'end'); ta.dispatchEvent(new Event('input')); }
+    if (selectFrom !== undefined) ta.setSelectionRange(s + selectFrom, s + selectTo);
+  }
+  function wrapSelection(open, close, sample) {
+    var ta = document.getElementById('code'); if (!ta) return;
+    var sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+    if (sel === '' && sample) { insertText(sample.replace(/\r\n?/g, '\n')); return; }
+    insertText(open + sel + close, open.length, open.length + sel.length);
+  }
+
+  function toolbar() {
+    var bar = h('div', { class: 'toolbar' });
+    function btn(label, title, fn, cls) { var b = h('button', { class: 'tool ' + (cls || ''), title: title, onmousedown: function (e) { e.preventDefault(); }, onclick: fn }); b.innerHTML = label; return b; }
+    if (S.mode === 'visual') {
+      [['<b>B</b>', 'bold', 'bold'], ['<i>I</i>', 'italic', 'italic'], ['<u>U</u>', 'underline', 'underline'], ['<s>S</s>', 'strike', 'strikeThrough'], ['x²', 'superscript', 'superscript'], ['x₂', 'subscript', 'subscript']].forEach(function (c) {
+        bar.appendChild(btn(c[0], c[1], function () { document.execCommand(c[2]); visualChanged(); }));
+      });
+      bar.appendChild(btn('<mark>H</mark>', 'highlight', function () { wrapVisual('mark'); }));
+      bar.appendChild(btn('H1', 'main title', function () { blockVisual('h1'); })); bar.appendChild(btn('H2', 'subtitle', function () { blockVisual('h2'); })); bar.appendChild(btn('H3', 'under-subtitle', function () { blockVisual('h3'); }));
+      bar.appendChild(btn('• —', 'list', function () { listVisual('ul'); })); bar.appendChild(btn('1. —', 'numbered list', function () { listVisual('ol'); }));
+    } else {
+      var cats = {}; S.boot.inserts.forEach(function (i) { (cats[i.cat] = cats[i.cat] || []).push(i); });
+      Object.keys(cats).forEach(function (cat) {
+        var group = h('span', { class: 'tgroup' }, h('em', { text: cat.replace(/ /g, ' ') }));
+        cats[cat].forEach(function (i) { group.appendChild(btn(i.label ? i.label.replace(/&/g, '&amp;').replace(/</g, '&lt;') : i.open, i.open + ' … ' + i.close, function () { wrapSelection(i.open, i.close, i.sample); })); });
+        bar.appendChild(group);
+      });
+    }
+    bar.appendChild(btn('＋ ' + t('insertObject'), '', pickObject, 'wide'));
+    return bar;
+  }
+
+  // ---- visual mode
+  function enterVisual() {
+    if (S.mode === 'visual') return;
+    var rt = V.roundTrip(S.cur.fields[fieldKey('content')] || '');
+    function go() { S.mode = 'visual'; renderEditor(); }
+    if (rt.same) go();
+    else dialog(t('visualWarnTitle'), t('visualWarn'), [{ label: t('cancel') }, { label: t('visualMode'), primary: true, action: go }]);
+  }
+  function visualArea() {
+    var ed = h('div', { class: 'visual', id: 'visual', contenteditable: 'true', spellcheck: 'true', role: 'textbox', 'aria-multiline': 'true' });
+    ed.innerHTML = V.toHtml(S.cur.fields[fieldKey('content')] || '');
+    ed.addEventListener('input', visualChanged);
+    ed.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var li = closest(window.getSelection().anchorNode, 'LI');
+        if (!li || e.shiftKey) { e.preventDefault(); document.execCommand('insertLineBreak'); visualChanged(); }
+      }
+    });
+    ed.addEventListener('paste', function (e) {
+      e.preventDefault();
+      var txt = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\r\n?/g, '\n').split('\n');
+      txt.forEach(function (line, i) { if (i) document.execCommand('insertLineBreak'); if (line) document.execCommand('insertText', false, line); });
+      visualChanged();
+    });
+    ed.addEventListener('dblclick', function (e) {
+      var c = e.target.closest ? e.target.closest('.u5chip') : null; if (!c) return;
+      var ta = h('textarea', { class: 'code small', rows: '12' }); ta.value = c.getAttribute('data-src');
+      dialog(t('chipEdit'), ta, [{ label: t('cancel') }, { label: 'OK', primary: true, action: function () {
+        var tmp = document.createElement('div'); tmp.innerHTML = V.toHtml(ta.value); var frag = document.createDocumentFragment(); while (tmp.firstChild) frag.appendChild(tmp.firstChild); c.replaceWith(frag); visualChanged();
+      } }]);
+    });
+    return ed;
+  }
+  function closest(node, tag) { while (node && node.id !== 'visual') { if (node.nodeType === 1 && node.tagName === tag) return node; node = node.parentNode; } return null; }
+  function visualChanged() { var ed = document.getElementById('visual'); if (ed) onFieldInput(fieldKey('content'), V.toSource(ed)); }
+  function syncVisual() { if (S.mode === 'visual' && S.cur && document.getElementById('visual') && S.dirty) S.cur.fields[fieldKey('content')] = V.toSource(document.getElementById('visual')); }
+  function selText() { var s = window.getSelection(); return s && s.rangeCount ? s.toString() : ''; }
+  function escHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function wrapVisual(tag) { var s = selText(); if (!s) return; document.getElementById('visual').focus(); document.execCommand('insertHTML', false, '<' + tag + '>' + escHtml(s) + '</' + tag + '>'); visualChanged(); }
+  function blockVisual(tag) { var s = selText() || 'Title'; document.getElementById('visual').focus(); document.execCommand('insertHTML', false, '<' + tag + '>' + escHtml(s.replace(/\n/g, ' ')) + '</' + tag + '><br>'); visualChanged(); }
+  function listVisual(tag) { var s = (selText() || 'item').split('\n').filter(function (x) { return x.trim(); }); document.getElementById('visual').focus(); document.execCommand('insertHTML', false, '<' + tag + '>' + s.map(function (x) { return '<li>' + escHtml(x) + '</li>'; }).join('') + '</' + tag + '><br>'); visualChanged(); }
+  function insertSource(src) {
+    if (S.mode === 'visual' && document.getElementById('visual')) { document.getElementById('visual').focus(); document.execCommand('insertHTML', false, V.toHtml(src)); visualChanged(); }
+    else insertText(src);
+  }
+
+  // ---- forms inside the editor
+  function metaForm(keys) {
+    var form = h('div', { class: 'form' });
+    keys.forEach(function (f) {
+      var key = fieldKey(f), big = f === 'content' || f === 'desc';
+      var input = big ? h('textarea', { rows: f === 'content' ? '8' : '3' }) : h('input', { type: 'text' });
+      input.value = (S.cur.fields[key] || '').replace(/\r\n?/g, '\n');
+      input.addEventListener('input', function () { onFieldInput(key, input.value); });
+      form.appendChild(h('label', {}, h('span', { text: labelFor(f) }), input));
+    });
+    if (S.cur.typ === 'f') {
+      [['key_1', t('wUnits')], ['key_2', t('hUnits')]].forEach(function (x) {
+        var input = h('input', { type: 'number', min: '0' }); input.value = S.cur.fields[x[0]] || '';
+        input.addEventListener('input', function () { onFieldInput(x[0], input.value); });
+        form.appendChild(h('label', { class: 'narrow' }, h('span', { text: x[1] }), input));
+      });
+    }
+    return form;
+  }
+  function accessForm() {
+    var o = S.cur, form = h('div', { class: 'form' });
+    var sel = h('select', {}, h('option', { value: '0', text: t('st0') }), h('option', { value: '-1', text: t('stm1') }), h('option', { value: '1', text: t('st1') }), h('option', { value: '2', text: t('st2') }));
+    sel.value = String(o.hidden); sel.addEventListener('change', function () { o.hidden = parseInt(sel.value, 10); setDirty(true); });
+    form.appendChild(h('label', { class: 'narrow' }, h('span', { text: t('status') }), sel));
+    var ta = h('textarea', { rows: '5', class: 'mono', spellcheck: 'false' }); ta.value = (o.logins || '').replace(/\r\n?/g, '\n');
+    ta.addEventListener('input', function () { o.logins = ta.value; setDirty(true); });
+    if (o.name.charAt(0) === '!') ta.readOnly = true;
+    form.appendChild(h('label', {}, h('span', { text: t('logins') }), ta, h('small', { text: t('loginsHelp') })));
+    return form;
+  }
+  function filesBox() {
+    var o = S.cur, box = h('div', { class: 'files' }, h('h3', { text: t('files') }));
+    if (!o.files.length) box.appendChild(h('p', { class: 'muted', text: t('noFiles') }));
+    else box.appendChild(h('ul', {}, o.files.map(function (f) { return h('li', {}, h('a', { href: '../f.php?f=r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name), target: '_blank', rel: 'noopener', text: f.name }), h('small', { text: ' ' + Math.max(1, Math.round(f.size / 1024)) + ' kB · ' + time(f.mtime) })); })));
+    box.appendChild(h('button', { text: t('upload'), onclick: function () { classicDialog('upload.php?name=' + encodeURIComponent(o.name) + '&typ=' + o.typ); } }));
+    return box;
+  }
+  function classicDialog(path) {
+    var w = window.open('../u5admin/' + path, '_blank', 'toolbar=0,location=0,status=1,menubar=0,scrollbars=1,resizable=1,width=820,height=900');
+    if (!w) return;
+    var name = S.cur && S.cur.name, timer = setInterval(function () {
+      if (!w.closed) return; clearInterval(timer);
+      loadList().then(function () { if (name && !S.dirty) { var still = S.objects.some(function (x) { return x.name === name; }); if (still) openObject(name); else { S.cur = null; renderEditor(); } } });
+    }, 600);
+  }
+  function moreMenu() {
+    var o = S.cur, wrap = h('span', { class: 'menu' }), list = h('div', { class: 'menu-list', hidden: true });
+    function item(label, fn, cls) { list.appendChild(h('button', { class: cls || '', text: label, onclick: function () { list.hidden = true; fn(); } })); }
+    if (o.typ !== 'p' && o.typ !== 'c' && o.typ !== 'e' && o.typ !== 'y') item(t('upload'), function () { classicDialog('upload.php?name=' + encodeURIComponent(o.name) + '&typ=' + o.typ); });
+    item(t('rename'), function () { if (guardLeave()) { S.dirty = false; classicDialog('rename.php?name=' + encodeURIComponent(o.name)); } });
+    item(t('copy'), function () { classicDialog('copy.php?name=' + encodeURIComponent(o.name)); });
+    item(t('whereused'), function () { classicDialog('localize.php?name=' + encodeURIComponent(o.name)); });
+    if (S.boot.may.archive) item(o.archived ? t('unarchive') : t('archive'), function () { api('archive', null, { name: o.name }).then(function (r) { if (!r.ok) return toast(r.error, true); S.dirty = false; loadList().then(function () { openObject(o.name); }); }); });
+    item(t('del'), function () {
+      dialog(t('del'), t('delConfirm', { name: o.name }), [{ label: t('cancel') }, { label: t('del').replace('…', ''), danger: true, action: function () {
+        api('delete', null, { name: o.name }).then(function (r) { if (!r.ok) return toast(r.error, true); S.cur = null; S.dirty = false; try { history.replaceState(null, '', './'); } catch (e) {} loadList(); renderEditor(); });
+      } }]);
+    }, 'danger');
+    wrap.appendChild(h('button', { text: t('more') + ' ▾', onclick: function (e) { e.stopPropagation(); list.hidden = !list.hidden; } }));
+    wrap.appendChild(list);
+    document.addEventListener('click', function () { list.hidden = true; });
+    return wrap;
+  }
+
+  // ---- preview
+  /* Desktop: a 1280px page scaled to the pane. Mobile: 390px. 1:1: the pane's own width. */
+  function fitPreview() {
+    var f = document.getElementById('u5preview'), stage = document.getElementById('pvstage'); if (!f || !stage) return;
+    var w = stage.clientWidth, hgt = stage.clientHeight, target = S.pv === 'desktop' ? 1280 : S.pv === 'mobile' ? 390 : w;
+    var scale = Math.min(1, w / target);
+    f.style.width = target + 'px'; f.style.height = Math.round(hgt / scale) + 'px';
+    f.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
+    f.style.marginLeft = target < w ? Math.round((w - target) / 2) + 'px' : '0';
+  }
+  window.addEventListener('resize', fitPreview);
+  var previewTimer;
+  function schedulePreview(ms) { clearTimeout(previewTimer); previewTimer = setTimeout(doPreview, ms === undefined ? 700 : ms); }
+  function doPreview() {
+    var frame = document.getElementById('u5preview'); if (!frame || !S.cur) return;
+    syncVisual();
+    var y = 0; try { y = frame.contentWindow.scrollY || 0; } catch (e) {}
+    var form = h('form', { method: 'post', action: 'preview.php', target: 'u5preview', style: 'display:none' });
+    function add(k, v) { form.appendChild(h('input', { type: 'hidden', name: k, value: v })); }
+    add('token', BOOT.token); add('name', S.cur.name); add('l', langOf(S.slot).code);
+    ['content', 'title', 'desc', 'key'].forEach(function (f) { for (var i = 1; i <= 5; i++) add(f + '_' + i, S.cur.fields[f + '_' + i] || ''); });
+    document.body.appendChild(form);
+    frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} };
+    form.submit(); form.remove();
+  }
+
+  // ---- save
+  function changed() {
+    var out = {}, k;
+    for (k in S.cur.fields) if ((S.cur.fields[k] || '').replace(/\r\n?/g, '\n') !== (S.orig.fields[k] || '').replace(/\r\n?/g, '\n')) out[k] = S.cur.fields[k];
+    return out;
+  }
+  function save(force) {
+    if (!S.cur || (!S.dirty && force !== true)) return;
+    syncVisual();
+    var body = { name: S.cur.name, lastmut: S.cur.lastmut, fields: changed() };
+    if (S.cur.hidden !== S.orig.hidden) body.hidden = S.cur.hidden;
+    if ((S.cur.logins || '').replace(/\r\n?/g, '\n') !== (S.orig.logins || '').replace(/\r\n?/g, '\n')) body.logins = S.cur.logins;
+    if (force === true) body.force = true;
+    var st = document.getElementById('savestate'); if (st) st.textContent = t('saving');
+    return api('save', null, body).then(function (r) {
+      if (r.ok) {
+        S.cur.lastmut = r.lastmut; S.orig = JSON.parse(JSON.stringify(S.cur)); S.savedAt = Math.floor(Date.now() / 1000); setDirty(false); toast(t('saved') + ' · ' + S.cur.name);
+        if (r.index) { try { fetch('../indexer.php?n=' + encodeURIComponent(S.cur.name), { credentials: 'same-origin' }); } catch (e) {} }
+        loadList();
+        return;
+      }
+      setDirty(true);
+      if (r.conflict) {
+        dialog(t('conflictTitle'), t('conflictText', { op: r.operator, time: time(r.lastmut) }), [
+          { label: t('keepEditing') },
+          { label: t('loadTheirs'), action: function () { S.dirty = false; openObject(S.cur.name); } },
+          { label: t('overwrite'), danger: true, action: function () { S.cur.lastmut = r.lastmut; save(true); } }]);
+      } else toast(r.error || t('loadErr'), true);
+    });
+  }
+
+  // ---- versions with diff
+  function diffLines(a, b) {
+    a = a.split('\n'); b = b.split('\n');
+    var n = a.length, m = b.length, i, j;
+    if (n * m > 4000000) return [{ t: '-', s: a.join('\n') }, { t: '+', s: b.join('\n') }];
+    var dp = []; for (i = 0; i <= n; i++) { dp.push(new Uint32Array(m + 1)); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    var out = []; i = 0; j = 0;
+    while (i < n && j < m) { if (a[i] === b[j]) { out.push({ t: ' ', s: a[i] }); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) out.push({ t: '-', s: a[i++] }); else out.push({ t: '+', s: b[j++] }); }
+    while (i < n) out.push({ t: '-', s: a[i++] }); while (j < m) out.push({ t: '+', s: b[j++] });
+    return out;
+  }
+  function versions() {
+    if (!S.cur) return;
+    syncVisual();
+    var list = h('ul', { class: 'vlist' }), view = h('div', { class: 'vdiff' }), body = h('div', { class: 'vwrap' }, list, view), d;
+    api('versions', { name: S.cur.name }).then(function (r) {
+      if (!r.ok) { view.textContent = r.error; return; }
+      if (!r.versions.length) { view.textContent = t('noVersions'); return; }
+      r.versions.forEach(function (v, idx) {
+        var li = h('li', { onclick: function () { [].forEach.call(list.children, function (c) { c.className = ''; }); li.className = 'on'; show(v); } }, h('b', { text: time(v.lastmut) }), h('span', { text: ' ' + v.operator }));
+        list.appendChild(li); if (idx === 0) li.click();
+      });
+    });
+    function show(v) {
+      view.textContent = '…';
+      api('version', { name: S.cur.name, lastmut: v.lastmut, operator: v.operator }).then(function (r) {
+        if (!r.ok) { view.textContent = r.error; return; }
+        var key = S.cur.typ === 'c' ? 'content_1' : fieldKey('content');
+        var theirs = (r.fields[key] || '').replace(/\r\n?/g, '\n'), mine = (S.cur.fields[key] || '').replace(/\r\n?/g, '\n');
+        view.innerHTML = '';
+        view.appendChild(h('div', { class: 'vhead' }, h('span', { text: time(v.lastmut) + ' → ' + t('current') + ' (' + (S.cur.typ === 'c' ? 'code' : langOf(S.slot).code) + ')' }),
+          h('button', { class: 'primary small', text: t('restore'), onclick: function () { for (var k in r.fields) S.cur.fields[k] = r.fields[k]; setDirty(true); d.close(); S.mode = 'code'; renderEditor(); } })));
+        if (theirs === mine) { view.appendChild(h('p', { class: 'muted', text: t('identical') })); return; }
+        var pre = h('pre', { class: 'diff' });
+        diffLines(theirs, mine).forEach(function (x) { pre.appendChild(h('span', { class: x.t === '+' ? 'add' : x.t === '-' ? 'rem' : '', text: x.t + ' ' + x.s + '\n' })); });
+        view.appendChild(pre);
+      });
+    }
+    d = dialog(t('versions') + ' · ' + S.cur.name, body); d.box.classList.add('wide');
+  }
+
+  // ---- dialogs: object picker, quick open, new object
+  function objectChooser(onPick, title) {
+    var input = h('input', { type: 'search', placeholder: t('filter') }), ul = h('ul', { class: 'pick' }), d;
+    function fill() {
+      var q = input.value.trim().toLowerCase(); ul.innerHTML = '';
+      S.objects.filter(function (o) { return !o.archived && o.typ !== 'c' && o.typ !== 's' && (!q || o.name.toLowerCase().indexOf(q) >= 0 || o.title.toLowerCase().indexOf(q) >= 0); }).slice(0, 80).forEach(function (o, i) {
+        ul.appendChild(h('li', { class: i === 0 ? 'on' : '', onclick: function () { d.close(); onPick(o); } }, h('b', { class: 'ty', text: o.typ }), o.name, o.title ? h('span', { class: 'o-title', text: o.title }) : null));
+      });
+    }
+    input.addEventListener('input', fill);
+    input.addEventListener('keydown', function (e) {
+      var on = ul.querySelector('.on'), next;
+      if (e.key === 'Enter' && on) { e.preventDefault(); on.click(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); next = on && (e.key === 'ArrowDown' ? on.nextSibling : on.previousSibling); if (next) { on.className = ''; next.className = 'on'; next.scrollIntoView({ block: 'nearest' }); } }
+    });
+    fill();
+    d = dialog(title, h('div', {}, input, ul), [{ label: t('cancel') }]);
+    return d;
+  }
+  function quickOpen() { objectChooser(function (o) { openObject(o.name); }, t('quick')); }
+  function pickObject() {
+    objectChooser(function (o) {
+      var vars = VARIANTS[o.typ] || [['[{name}]', 'Reference']];
+      var sel = h('select', {}, vars.map(function (v, i) { return h('option', { value: String(i), text: v[1] + '   ' + v[0].replace('{name}', o.name).replace('{label}', '…') }); }));
+      var label = h('input', { type: 'text', value: selText() || (document.getElementById('code') ? document.getElementById('code').value.slice(document.getElementById('code').selectionStart, document.getElementById('code').selectionEnd) : '') || o.title || o.name });
+      dialog(o.name, h('div', { class: 'form' }, h('label', {}, h('span', { text: t('variant') }), sel), h('label', {}, h('span', { text: t('label') }), label)),
+        [{ label: t('cancel') }, { label: t('insert'), primary: true, action: function () { insertSource(vars[parseInt(sel.value, 10)][0].replace('{name}', o.name).replace('{label}', label.value.replace(/[\[\]]/g, ''))); } }]);
+    }, t('insertObject'));
+  }
+  function newObject() {
+    var name = h('input', { type: 'text', maxlength: '20', pattern: '[a-z0-9!]{4,20}', autocapitalize: 'off', spellcheck: 'false' });
+    name.addEventListener('input', function () { var v = name.value.toLowerCase().replace(/[^a-z0-9!]/g, ''); if (v !== name.value) name.value = v; });
+    var type = h('select', {}, TYPES.filter(function (x) { return x[0] && (x[0] !== 'c' || S.boot.may.css); }).map(function (x) { return h('option', { value: x[0], text: t(x[1]) }); }));
+    type.value = S.type && S.type !== 'c' ? S.type : 'p';
+    dialog(t('newObj'), h('div', { class: 'form' }, h('label', {}, h('span', { text: t('name') }), name, h('small', { text: t('nameHelp') })), h('label', {}, h('span', { text: t('type') }), type)),
+      [{ label: t('cancel') }, { label: t('create'), primary: true, action: function () {
+        api('create', null, { name: name.value, typ: type.value }).then(function (r) { if (!r.ok) return toast(r.error, true); toast(t('created') + ' · ' + r.name); loadList().then(function () { openObject(r.name); }); });
+      } }]);
+  }
+
+  // ------------------------------------------------------------------ form data
+  var F = { forms: [], form: null, status: '', rows: [], cols: [], total: 0 };
+  function formsView(body) {
+    var side = h('aside', { class: 'side' }, h('ul', { class: 'objects', id: 'formlist' })), main = h('main', { class: 'main', id: 'formmain' });
+    body.appendChild(side); body.appendChild(main);
+    api('forms').then(function (r) {
+      var ul = document.getElementById('formlist');
+      if (!r.ok) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: r.error }))); return; }
+      F.forms = r.forms;
+      if (!r.forms.length) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: t('formsNone') }))); return; }
+      r.forms.forEach(function (f) {
+        ul.appendChild(h('li', { id: 'form-' + f.name, onclick: function () { F.form = f.name; F.status = ''; loadRecords(true); } }, h('span', { class: 'o-name', text: f.name }),
+          h('span', { class: 'o-title', text: f.total + ' ' + t('records') + (f.byStatus['1'] ? ' · ' + f.byStatus['1'] + ' ' + t('s1') : '') })));
+      });
+      if (!F.form || !r.forms.some(function (f) { return f.name === F.form; })) F.form = r.forms[0].name;
+      loadRecords(true);
+    });
+  }
+  function loadRecords(reset) {
+    if (reset) { F.rows = []; }
+    [].forEach.call(document.querySelectorAll('#formlist li'), function (li) { li.className = li.id === 'form-' + F.form ? 'on' : ''; });
+    api('records', { form: F.form, status: F.status, offset: F.rows.length, limit: 100 }).then(function (r) {
+      var main = document.getElementById('formmain'); if (!main) return; main.innerHTML = '';
+      if (!r.ok) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: r.error }))); return; }
+      F.rows = F.rows.concat(r.records); F.total = r.total;
+      r.columns.forEach(function (c) { if (F.cols.indexOf(c) < 0) F.cols.push(c); });
+      if (reset) F.cols = r.columns.slice();
+      var sel = h('select', {}, h('option', { value: '', text: t('allStatus') }), [1, 2, 3, 4, 5, 6].map(function (s) { return h('option', { value: String(s), text: s + ') ' + t('s' + s) }); }));
+      sel.value = F.status; sel.addEventListener('change', function () { F.status = sel.value; loadRecords(true); });
+      main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, F.form, h('small', { text: F.total + ' ' + t('records') })), h('span', { class: 'spacer' }), sel,
+        h('a', { class: 'btn', href: '../index.php?c=' + encodeURIComponent(F.form), target: '_blank', rel: 'noopener', text: t('view') }),
+        h('a', { class: 'btn', href: '../u5admin/formdata.php', target: '_blank', rel: 'noopener', text: t('exportCsv') })));
+      var table = h('table', { class: 'records' }), head = h('tr', {}, h('th', { text: '#' }), h('th', { text: t('status') }), h('th', { text: t('sent') }), F.cols.map(function (c) { return h('th', { text: c.replace('_mandatory', '*') }); }), h('th', { text: t('user') }), h('th', { text: t('notes') }));
+      table.appendChild(h('thead', {}, head));
+      var tb = h('tbody');
+      F.rows.forEach(function (row) {
+        var st = h('select', { class: 's' + row.status }, [1, 2, 3, 4, 5, 6].map(function (s) { return h('option', { value: String(s), text: s + ') ' + t('s' + s) }); }));
+        st.value = String(row.status);
+        st.addEventListener('change', function () { api('record', null, { id: row.id, status: parseInt(st.value, 10) }).then(function (r) { if (!r.ok) { toast(r.error, true); st.value = String(row.status); } else { row.status = parseInt(st.value, 10); st.className = 's' + row.status; toast(t('saved')); } }); });
+        var notes = h('textarea', { rows: '1', class: 'notes' }); notes.value = row.notes;
+        notes.addEventListener('change', function () { api('record', null, { id: row.id, notes: notes.value }).then(function (r) { if (!r.ok) toast(r.error, true); else { row.notes = notes.value; toast(t('saved')); } }); });
+        tb.appendChild(h('tr', {}, h('td', { text: String(row.id) }), h('td', {}, st), h('td', { class: 'nowrap', text: row.humantime || time(row.time) }),
+          F.cols.map(function (c) { var v = row.fields[c]; return h('td', { text: v === undefined ? '' : v }); }), h('td', { text: row.authuser }), h('td', {}, notes)));
+      });
+      table.appendChild(tb);
+      main.appendChild(h('div', { class: 'tablewrap' }, table));
+      if (F.rows.length < F.total) main.appendChild(h('p', { class: 'center' }, h('button', { text: t('loadMore') + ' (' + F.rows.length + '/' + F.total + ')', onclick: function () { loadRecords(false); } })));
+    });
+  }
+
+  // ------------------------------------------------------------------ system
+  function systemView(body) {
+    var main = h('main', { class: 'main system' }); body.appendChild(main);
+    main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, 'u5CMS NG', h('small', { text: S.boot.version })), h('span', { class: 'spacer' }),
+      h('a', { class: 'btn', href: 'https://github.com/u5cms/u5cms/blob/main/docs/README.md', target: '_blank', rel: 'noopener', text: t('help') }),
+      h('a', { class: 'btn', href: '../u5admin/', text: t('classic') })));
+    var grid = h('div', { class: 'cards' }); main.appendChild(grid);
+    api('report').then(function (r) {
+      if (!r.ok) { grid.appendChild(h('p', { text: r.error })); return; }
+      var rep = h('section', { class: 'card' }, h('h2', { text: t('report') }));
+      if (!r.report) rep.appendChild(h('p', { class: 'muted', text: t('noReport') }));
+      else {
+        rep.appendChild(h('p', { class: 'muted', text: 'u5CMS NG ' + r.report.version + ' · ' + time(r.report.time) }));
+        rep.appendChild(h('ul', { class: 'steps' }, r.report.steps.map(function (s) { return h('li', { class: s.status }, h('b', { text: s.id }), h('i', { text: s.status }), h('span', { text: s.detail || '' })); })));
+        var inv = r.report.steps.filter(function (s) { return s.id === 'inventory' && s.data; })[0];
+        if (inv) rep.appendChild(h('table', { class: 'kv' }, Object.keys(inv.data.usage).map(function (k) { return h('tr', {}, h('td', { text: k }), h('td', { text: String(inv.data.usage[k]) })); })));
+      }
+      grid.appendChild(rep);
+      var chk = h('section', { class: 'card' }, h('h2', { text: t('checks') }), h('ul', { class: 'steps' }, r.checks.map(function (c) { return h('li', { class: c.ok ? 'ok' : (c.optional ? 'skipped' : 'error') }, h('i', { text: c.ok ? 'ok' : (c.optional ? 'off' : '!') }), h('span', { text: t(c.id, { v: c.v || '' }) })); })));
+      var on = r.checks.some(function (c) { return c.toggle && c.ok; });
+      if (S.boot.admin) chk.appendChild(h('p', {}, h('span', { text: t('shortUrls') + ': ' }), h('button', { text: on ? t('disable') : t('enable'), onclick: function () { api('cleanurls', null, { enable: !on }).then(function (x) { toast(x.message || x.error, !x.ok); S.view = 'system'; shell(); }); } })));
+      chk.appendChild(h('p', { class: 'muted', text: 'MariaDB/MySQL ' + r.server }));
+      grid.appendChild(chk);
+      grid.appendChild(h('section', { class: 'card wide' }, h('h2', { text: t('tables') }), h('div', { class: 'tablewrap' }, h('table', { class: 'records' }, h('thead', {}, h('tr', {}, h('th', { text: 'Table' }), h('th', { text: 'Engine' }), h('th', { text: 'Collation' }), h('th', { text: 'Rows' }))),
+        h('tbody', {}, r.tables.map(function (x) { return h('tr', {}, h('td', { text: x.name }), h('td', { text: x.engine }), h('td', { text: x.collation }), h('td', { text: String(x.n) })); }))))));
+    });
+  }
+  function runUpdate() {
+    var banner = document.getElementById('updatebanner'); banner.innerHTML = ''; banner.appendChild(h('span', { text: t('updateRunning') }));
+    var frame = h('iframe', { src: '../u5admin/zr.php', style: 'display:none', sandbox: 'allow-same-origin allow-forms' });
+    frame.onload = function () { setTimeout(function () { S.dirty = false; location.href = './'; }, 400); };
+    document.body.appendChild(frame);
+  }
+
+  // ------------------------------------------------------------------ keys
+  document.addEventListener('keydown', function (e) {
+    var mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.view === 'editor') save(); }
+    if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); quickOpen(); }
+  });
+  window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ------------------------------------------------------------------ start
+  api('boot').then(function (r) {
+    if (!r.ok) { app.textContent = r.error || 'u5CMS could not start.'; return; }
+    S.boot = r;
+    var first = langs()[0]; S.slot = first ? first.slot : 1;
+    if (BOOT.lang) { var m = r.languages.filter(function (l) { return l.code === BOOT.lang && l.active; })[0]; if (m) S.slot = m.slot; }
+    return api('list').then(function (l) {
+      S.objects = l.ok ? l.objects : [];
+      shell();
+      if (BOOT.edit) openObject(BOOT.edit);
+      else if (r.homepage) openObject(r.homepage);
+    });
+  });
+})();

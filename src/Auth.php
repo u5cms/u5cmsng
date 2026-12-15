@@ -29,14 +29,24 @@ final class Auth
     {
         if ($this->checked) return $this->account;
         $this->checked = true;
-        $u = (string)($_COOKIE['u'] ?? '');
-        $p = (string)($_COOKIE['p'] ?? '');
+        $basic = $this->basicAuth();
+        $u = (string)($basic ? ($_SERVER['PHP_AUTH_USER'] ?? '') : ($_COOKIE['u'] ?? ''));
+        $p = (string)($basic ? ($_SERVER['PHP_AUTH_PW'] ?? '') : ($_COOKIE['p'] ?? ''));
         if ($u === '' || $p === '') return null;
         try {
             $row = $this->app->db()->one("SELECT * FROM accounts WHERE TRIM(email)!='' AND TRIM(pw)!='' AND email=?", [self::normalise($u)]);
         } catch (\Throwable $e) { return null; }
-        if ($row && hash_equals(Legacy::cookieFromStored((string)$row['pw']), $p)) $this->account = $row;
+        if (!$row) return null;
+        $expected = $basic ? Legacy::shaHash($p) : Legacy::cookieFromStored((string)$row['pw']);
+        $given = $basic ? (string)$row['pw'] : $p;
+        if (hash_equals($expected, $given)) $this->account = $row;
         return $this->account;
+    }
+
+    /** $usesessioninsteadofbasicauth='no': HTTP basic authentication instead of the session cookies. */
+    public function basicAuth(): bool
+    {
+        return $this->app->config->is('usesessioninsteadofbasicauth', 'no');
     }
 
     public function backendUser(): ?string { return $this->account()['email'] ?? null; }

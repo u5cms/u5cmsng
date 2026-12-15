@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Browser test of the NG backend (u5/) with Playwright.
+
+    ng-backend-browser.py BASE_URL [SCREENSHOT_DIR]
+
+Signs in with the seed account, edits and saves a page (checking the stored
+bytes through the API and the visitor page), exercises the live preview, the
+visual editor round trip, versions, object creation/deletion, form data and
+the system view. Requires an installation with the standard seed and the
+compatibility corpus (tests/fixtures/corpus.sql).
+"""
+import json, os, sys, time
+from playwright.sync_api import sync_playwright
+
+BASE = sys.argv[1].rstrip('/')
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+USER, PW = os.environ.get('U5_TEST_LOGIN', 'Temp'), os.environ.get('U5_TEST_PW', 'FirstPassword7')
+checks = []
+
+def ok(name, cond, detail=''):
+    checks.append((name, bool(cond)))
+    print(('PASS ' if cond else 'FAIL ') + name + (' — ' + str(detail) if detail and not cond else ''))
+
+def shot(page, name):
+    if SHOTS:
+        os.makedirs(SHOTS, exist_ok=True)
+        page.screenshot(path=os.path.join(SHOTS, name + '.png'))
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel='chrome', headless=True)
+    ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='de-CH')
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    # Resource failures inside the previewed site (blocked external hosts in a sandbox) are not backend errors.
+    page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+    missing = []
+    page.on('response', lambda r: missing.append(r.url) if r.status == 404 and BASE in r.url else None)
+
+    page.goto(BASE + '/u5/')
+    ok('login form shown', page.locator('input[name=u]').count() == 1)
+    shot(page, '01-login')
+    page.fill('input[name=u]', USER); page.fill('input[name=p]', 'wrong-password'); page.click('button[type=submit]')
+    ok('wrong password rejected', page.locator('.login-error').count() == 1)
+    page.fill('input[name=u]', USER); page.fill('input[name=p]', PW); page.click('button[type=submit]')
+    page.wait_for_selector('.objects li.on', timeout=15000)
+    ok('signed in, homepage opened', page.locator('#code').count() == 1)
+    page.wait_for_timeout(1500)
+    frame = page.frame(name='u5preview')
+    ok('live preview rendered', frame is not None and frame.locator('#content').count() == 1)
+    shot(page, '02-editor')
+
+    # --- edit, preview, save, verify
+    page.keyboard.press('Control+k'); page.keyboard.type('zzinclude'); page.keyboard.press('Enter')
+    page.wait_for_function("document.querySelector('.ed-bar h1') && document.querySelector('.ed-bar h1').textContent.indexOf('zzinclude')===0")
+    original = page.input_value('#code')
+    marker = 'NG-Test ' + str(int(time.time())) + ' – Zürich café € “x” 😀'
+    page.fill('#code', original + '\n' + marker)
+    page.wait_for_timeout(1600)
+    frame = page.frame(name='u5preview')
+    ok('preview shows unsaved text', marker.split(' 😀')[0] in frame.content())
+    ok('save button enabled', page.is_enabled('#savebtn'))
+    page.keyboard.press('Control+s')
+    page.wait_for_function("document.getElementById('savestate').textContent.match(/Gespeichert|Saved/)", timeout=10000)
+    stored = page.evaluate("fetch('api.php?a=object&name=zzinclude',{credentials:'same-origin'}).then(r=>r.json())")
+    de = stored['object']['fields']['content_1']
+    ok('stored with CRLF line ends', '\r\n' in de)
+    ok('emoji stored as numeric reference (classic-safe)', '&#128512;' in de and '😀' not in de, de[-60:])
+    ok('Windows-1252 characters stored as characters', 'Zürich café € “x”' in de)
+    public = ctx.request.get(BASE + '/index.php?c=zzinclude&l=de').text()
+    ok('visitor page shows the saved text', 'Z&uuml;rich caf&eacute; &euro; &ldquo;x&rdquo; &#128512;' in public or 'Zürich café € “x” 😀' in public, public[-400:])
+
+    # --- versions and restore
+    page.click('text=Versionen'); page.wait_for_selector('.vlist li.on')
+    ok('versions listed with diff', page.locator('.vlist li').count() >= 1)
+    shot(page, '03-versions')
+    page.keyboard.press('Escape')
+    page.fill('#code', original); page.keyboard.press('Control+s')
+    page.wait_for_function("!document.getElementById('savebtn') || document.getElementById('savebtn').disabled", timeout=10000)
+
+    # --- conflict detection
+    page.fill('#code', original + '\nmine')
+    page.evaluate("""fetch('api.php?a=save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},
+        body:JSON.stringify({name:'zzinclude',lastmut:9999999999,fields:{content_1:'theirs'}})}).then(r=>r.json())""")
+    cfg = page.evaluate("fetch('api.php?a=object&name=zzinclude',{credentials:'same-origin'}).then(r=>r.json())")
+    page.keyboard.press('Control+s')
+    try:
+        page.wait_for_selector('.modal', timeout=4000)
+        conflict = True
+    except Exception:
+        conflict = False
+    # The default policy of an installation may be "none"; then the save simply wins.
+    ok('stale save handled (conflict dialog or policy none)', conflict or page.is_disabled('#savebtn'))
+    if conflict:
+        shot(page, '04-conflict')
+        page.click('.modal button.danger')
+        page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    page.fill('#code', original); page.keyboard.press('Control+s'); page.wait_for_timeout(800)
+
+    # --- visual editor round trip on every page of the site
+    names = page.evaluate("fetch('api.php?a=list',{credentials:'same-origin'}).then(r=>r.json()).then(j=>j.objects.filter(o=>o.typ==='p').map(o=>o.name))")
+    same = diff = 0; lossy = []
+    for n in names:
+        o = page.evaluate("n=>fetch('api.php?a=object&name='+encodeURIComponent(n),{credentials:'same-origin'}).then(r=>r.json())", n)
+        for k, v in o['object']['fields'].items():
+            if not k.startswith('content_') or not v.strip(): continue
+            r = page.evaluate("s=>{var a=U5Visual.roundTrip(s);var b=U5Visual.roundTrip(a.back);return {same:a.same,stable:b.same}}", v)
+            if r['same']: same += 1
+            else: diff += 1
+            if not r['stable']: lossy.append(n + ':' + k)
+    ok('visual editor: second round trip is always stable', not lossy, lossy)
+    print(f'     visual round trip: {same} sources byte-identical, {diff} normalised (user is asked first)')
+    ok('visual editor: most sources round-trip byte-identically', same > diff)
+
+    page.keyboard.press('Control+k'); page.keyboard.type('zumbeispielformate'); page.keyboard.press('Enter')
+    page.wait_for_function("document.querySelector('.ed-bar h1').textContent.indexOf('zumbeispielformate')===0")
+    page.click('.seg button:nth-child(2)')
+    if page.locator('.modal').count(): page.click('.modal button.primary')
+    page.wait_for_selector('#visual')
+    ok('visual mode shows headings and protected chips', page.locator('#visual h1, #visual h2, #visual h3').count() > 0 and page.locator('#visual .u5chip').count() > 0)
+    shot(page, '05-visual')
+    page.click('.seg button:nth-child(1)')
+    ok('switching back without typing leaves the page clean', page.is_disabled('#savebtn'))
+
+    # --- create, edit metadata, delete
+    name = 'zzng' + str(int(time.time()) % 100000)
+    r = page.evaluate("n=>fetch('api.php?a=create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify({name:n,typ:'p'})}).then(r=>r.json())", name)
+    ok('object created', r.get('ok'), r)
+    r = page.evaluate("n=>fetch('api.php?a=create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify({name:n,typ:'p'})}).then(r=>r.json())", name)
+    ok('duplicate name refused', not r.get('ok'))
+    r = page.evaluate("fetch('api.php?a=create',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'zznotoken',typ:'p'})}).then(r=>r.status)")
+    ok('write without session token refused (403)', r == 403, r)
+    r = page.evaluate("n=>fetch('api.php?a=delete',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify({name:n})}).then(r=>r.json())", name)
+    ok('object deleted', r.get('ok'), r)
+
+    # --- form data
+    page.click('.views button:nth-child(2)'); page.wait_for_selector('table.records tbody tr', timeout=10000)
+    ok('form data table with decoded fields', page.locator('table.records th').count() > 5)
+    shot(page, '06-formdata')
+    # --- system
+    page.click('.views button:nth-child(3)'); page.wait_for_selector('.card', timeout=10000)
+    page.wait_for_timeout(500)
+    ok('system view', page.locator('.card').count() >= 2)
+    shot(page, '07-system')
+
+    # --- narrow screen
+    page.set_viewport_size({'width': 420, 'height': 800}); page.click('.views button:nth-child(1)'); page.wait_for_timeout(1200)
+    shot(page, '08-mobile')
+    ok('no JavaScript errors', not errors, errors[:3])
+    ok('no missing backend files', not [m for m in missing if '/u5/' in m], missing[:5])
+    if missing: print('     404 inside the previewed site:', sorted(set(missing))[:5])
+    browser.close()
+
+failed = [n for n, c in checks if not c]
+print(f'--- {len(checks) - len(failed)} passed, {len(failed)} failed ---')
+sys.exit(1 if failed else 0)

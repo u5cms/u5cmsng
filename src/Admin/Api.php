@@ -1,0 +1,414 @@
+<?php
+namespace U5\Admin;
+
+use U5\App;
+use U5\Render\Dat;
+use U5\Text;
+
+/**
+ * JSON API of the NG backend (u5/api.php).
+ *
+ * Reading uses the NG database layer (UTF-8). Every write goes through the
+ * same primitives as the classic editors - activity lock, write markers,
+ * digest-guarded update (u5SaveResource), access provisioning, text version,
+ * transaction log, export - so the classic backend, the indexer and Rename
+ * observe exactly the state they expect. Text crosses into the classic
+ * functions as Windows-1252 (characters outside it as &#NNN;).
+ */
+final class Api
+{
+    private const TYPES = ['p', 'i', 'f', 'a', 'd', 'v', 'y', 'e', 'c', 's'];
+    private const RESERVED = ['meta', 'search', 'languages', 'content', 'right', 'navigation_helper'];
+
+    public static function json($data, int $status = 200): void
+    {
+        if (!headers_sent()) {
+            http_response_code($status);
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+        }
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+        exit;
+    }
+
+    public static function fail(string $message, int $status = 400, array $extra = []): void
+    {
+        self::json(['ok' => false, 'error' => $message] + $extra, $status);
+    }
+
+    /** Before the classic environment loads: session and request forgery checks. */
+    public static function guard(): void
+    {
+        $auth = App::get()->auth();
+        if (!$auth->account()) self::fail('Not signed in.', 401);
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            if (!$auth->checkCsrf($_SERVER['HTTP_X_U5_TOKEN'] ?? null)) self::fail('Session token missing or expired. Reload the backend.', 403);
+        }
+    }
+
+    public static function input(): array
+    {
+        $raw = file_get_contents('php://input');
+        $data = json_decode((string)$raw, true);
+        return is_array($data) ? $data : [];
+    }
+
+    public static function dispatch(string $action): void
+    {
+        $post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+        $map = [
+            'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'],
+            'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
+            'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'],
+            'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
+            'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'],
+        ];
+        if (!isset($map[$action])) self::fail('Unknown action.', 404);
+        if ($map[$action][0] !== $post) self::fail('Wrong request method.', 405);
+        try {
+            self::{$map[$action][1]}($post ? self::input() : $_GET);
+        } catch (\Throwable $e) {
+            error_log('u5CMS NG API ' . $action . ': ' . $e->getMessage());
+            self::fail(Text::fromCp1252($e->getMessage()), 500);
+        }
+    }
+
+    // ---------------------------------------------------------------- read
+
+    private static function boot(array $in): void
+    {
+        $app = App::get();
+        $site = $app->site();
+        $db = $app->db();
+        $inserts = [];
+        foreach ($db->all("SELECT cat, human, source1, source2, insstring, isblockelement FROM inserts WHERE COALESCE(cat,'') NOT IN ('', 'X') ORDER BY cat, human") as $r) {
+            $inserts[] = ['cat' => Text::decode($r['cat']), 'label' => trim(Text::decode(strip_tags((string)$r['human']))), 'open' => Text::decode($r['source1']),
+                'close' => Text::decode($r['source2']), 'sample' => (string)$r['insstring'], 'block' => (int)$r['isblockelement']];
+        }
+        $langs = [];
+        foreach ($site->codes() as $slot => $code) {
+            $langs[] = ['slot' => $slot, 'code' => $code, 'name' => $site->names()[$slot], 'active' => in_array($slot, $site->activeSlots(), true)];
+        }
+        $pending = is_file($app->path('r/runonce.php'));
+        $version = null;
+        try { $version = $db->value("SELECT v FROM u5ng_meta WHERE k='version'"); } catch (\Throwable $e) {}
+        self::json(['ok' => true, 'version' => U5NG_VERSION, 'installed' => $version, 'updatePending' => $pending,
+            'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
+            'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
+            'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata')]]);
+    }
+
+    private static function listObjects(array $in): void
+    {
+        $rows = App::get()->db()->all("SELECT name, typ, deleted, hidden, lastmut, operator, ishomepage, title_1, title_2, title_3, title_4, title_5,
+              (TRIM(COALESCE(logins,''))!='') AS protected FROM resources WHERE deleted!=1 ORDER BY name");
+        $out = [];
+        foreach ($rows as $r) {
+            $title = '';
+            foreach ([1, 2, 3, 4, 5] as $i) if (trim((string)$r['title_' . $i]) !== '') { $title = Text::decode($r['title_' . $i]); break; }
+            $out[] = ['name' => $r['name'], 'typ' => $r['typ'], 'archived' => (int)$r['deleted'] === 2, 'hidden' => (int)$r['hidden'],
+                'lastmut' => (int)$r['lastmut'], 'operator' => (string)$r['operator'], 'home' => (int)$r['ishomepage'] === 1,
+                'title' => $title, 'protected' => (bool)$r['protected']];
+        }
+        self::json(['ok' => true, 'objects' => $out]);
+    }
+
+    private static function row(string $name): array
+    {
+        $row = App::get()->db()->one('SELECT * FROM resources WHERE deleted!=1 AND name=?', [$name]);
+        if (!$row) self::fail('The object does not exist (any more).', 404);
+        return $row;
+    }
+
+    private static function object(array $in): void
+    {
+        $app = App::get();
+        $row = self::row((string)($in['name'] ?? ''));
+        $fields = [];
+        foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = (string)($row[$f . '_' . $i] ?? '');
+        $files = [];
+        $dir = $app->path('r/' . $row['name']);
+        if ($row['typ'] !== 'p' && $row['typ'] !== 'c' && is_dir($dir)) {
+            foreach (scandir($dir) ?: [] as $f) {
+                if ($f === '' || $f[0] === '.') continue;
+                $files[] = ['name' => $f, 'size' => (int)@filesize($dir . '/' . $f), 'mtime' => (int)@filemtime($dir . '/' . $f)];
+            }
+        }
+        self::json(['ok' => true, 'object' => ['name' => $row['name'], 'typ' => $row['typ'], 'archived' => (int)$row['deleted'] === 2,
+            'hidden' => (int)$row['hidden'], 'logins' => (string)$row['logins'], 'lastmut' => (int)$row['lastmut'],
+            'operator' => (string)$row['operator'], 'home' => (int)$row['ishomepage'] === 1, 'fields' => $fields, 'files' => $files]]);
+    }
+
+    private static function versions(array $in): void
+    {
+        $rows = App::get()->db()->all('SELECT lastmut, operator, typ, deleted, CHAR_LENGTH(COALESCE(content_1,\'\'))+CHAR_LENGTH(COALESCE(content_2,\'\'))+CHAR_LENGTH(COALESCE(content_3,\'\'))+CHAR_LENGTH(COALESCE(content_4,\'\'))+CHAR_LENGTH(COALESCE(content_5,\'\')) AS size
+            FROM resources_log WHERE name=? ORDER BY lastmut DESC LIMIT 200', [(string)($in['name'] ?? '')]);
+        self::json(['ok' => true, 'versions' => array_map(static fn($r) => ['lastmut' => (int)$r['lastmut'], 'operator' => (string)$r['operator'], 'size' => (int)$r['size']], $rows)]);
+    }
+
+    private static function version(array $in): void
+    {
+        $row = App::get()->db()->one('SELECT * FROM resources_log WHERE name=? AND lastmut=? AND operator=? LIMIT 1',
+            [(string)($in['name'] ?? ''), (int)($in['lastmut'] ?? 0), (string)($in['operator'] ?? '')]);
+        if (!$row) self::fail('This text version no longer exists.', 404);
+        $fields = [];
+        foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = (string)($row[$f . '_' . $i] ?? '');
+        self::json(['ok' => true, 'fields' => $fields, 'logins' => (string)$row['logins'], 'hidden' => (int)$row['hidden']]);
+    }
+
+    private static function requireFormdata(): void
+    {
+        if (!App::get()->auth()->may('formdata')) self::fail('Form data requires higher admin rights.', 403);
+    }
+
+    private static function forms(array $in): void
+    {
+        self::requireFormdata();
+        $rows = App::get()->db()->all('SELECT formname, status, COUNT(*) n, MAX(time) latest FROM formdata GROUP BY formname, status ORDER BY formname');
+        $forms = [];
+        foreach ($rows as $r) {
+            $f = &$forms[$r['formname']];
+            $f ??= ['name' => $r['formname'], 'total' => 0, 'byStatus' => [], 'latest' => 0];
+            $f['total'] += (int)$r['n'];
+            $f['byStatus'][(string)$r['status']] = (int)$r['n'];
+            $f['latest'] = max($f['latest'], (int)$r['latest']);
+            unset($f);
+        }
+        self::json(['ok' => true, 'forms' => array_values($forms)]);
+    }
+
+    private static function records(array $in): void
+    {
+        self::requireFormdata();
+        $db = App::get()->db();
+        $form = (string)($in['form'] ?? '');
+        $where = 'formname=?';
+        $args = [$form];
+        if (($in['status'] ?? '') !== '') { $where .= ' AND status=?'; $args[] = (int)$in['status']; }
+        $limit = min(500, max(1, (int)($in['limit'] ?? 100)));
+        $offset = max(0, (int)($in['offset'] ?? 0));
+        $total = (int)$db->value("SELECT COUNT(*) FROM formdata WHERE $where", $args);
+        $rows = $db->all("SELECT * FROM formdata WHERE $where ORDER BY id DESC LIMIT $limit OFFSET $offset", $args);
+        $columns = [];
+        $out = [];
+        foreach ($rows as $r) {
+            $rec = Dat::record($r);
+            foreach (array_keys($rec) as $k) $columns[$k] = true;
+            $out[] = ['id' => (int)$r['id'], 'status' => (int)$r['status'], 'time' => (int)$r['time'], 'humantime' => (string)$r['humantime'],
+                'authuser' => (string)$r['authuser'], 'notes' => str_replace(',.', ';', (string)$r['notes']), 'lastmut' => (int)$r['lastmut'],
+                'ip' => explode(' ', (string)$r['ip'])[0], 'fields' => array_map([Text::class, 'decode'], $rec)];
+        }
+        self::json(['ok' => true, 'total' => $total, 'columns' => array_keys($columns), 'records' => $out]);
+    }
+
+    private static function report(array $in): void
+    {
+        $db = App::get()->db();
+        $report = null;
+        try { $report = json_decode((string)$db->value("SELECT v FROM u5ng_meta WHERE k='update_report'"), true); } catch (\Throwable $e) {}
+        $tables = $db->all("SELECT TABLE_NAME name, ENGINE engine, TABLE_COLLATION collation, TABLE_ROWS n FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME");
+        $root = App::get()->root;
+        $checks = [
+            ['id' => 'c_r', 'ok' => is_writable($root . '/r')],
+            ['id' => 'c_fv', 'ok' => is_writable($root . '/fileversions')],
+            ['id' => 'c_runonce', 'ok' => !is_file($root . '/r/runonce.php')],
+            ['id' => 'c_php', 'v' => PHP_VERSION, 'ok' => PHP_VERSION_ID >= 80200],
+            ['id' => 'c_ext', 'ok' => extension_loaded('mbstring') && extension_loaded('gd')],
+            ['id' => 'c_intl', 'ok' => extension_loaded('intl'), 'optional' => true],
+            ['id' => 'c_short', 'ok' => CleanUrls::enabled($root), 'optional' => true, 'toggle' => true],
+        ];
+        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'server' => $db->value('SELECT VERSION()')]);
+    }
+
+    private static function log(array $in): void
+    {
+        if (!App::get()->auth()->may('viewtrxlist')) self::fail('The transaction list requires higher admin rights.', 403);
+        $rows = App::get()->db()->all('SELECT operator, trx, ts FROM trxlog ORDER BY id DESC LIMIT 200');
+        self::json(['ok' => true, 'log' => $rows]);
+    }
+
+    // ---------------------------------------------------------------- write
+
+    /** Same gate as u5admin/resource-mutation.inc.php, answering in JSON. */
+    private static function beginMutation(): void
+    {
+        $root = App::get()->root;
+        require_once $root . '/resource-activity.inc.php';
+        require_once $root . '/index-work.inc.php';
+        require_once $root . '/u5admin/resource-save.inc.php';
+        require_once $root . '/provision-changes.inc.php';
+        try {
+            $release = \u5ResourceActivityLock($root);
+        } catch (\U5ResourceBusyException $e) {
+            header('Retry-After: 2');
+            self::fail('A Rename is in progress. Nothing was changed; try again in a moment.', 409);
+        }
+        $writeRelease = \u5ResourceWriteActivity($root);
+        $dirty = static function () use ($root) {
+            try { \u5IndexMarkDirty($root); } catch (\RuntimeException $e) { error_log('u5CMS search update marker: ' . $e->getMessage()); }
+        };
+        $dirty();
+        register_shutdown_function(static function () use ($dirty, $writeRelease, $release) {
+            try { $dirty(); } finally { $writeRelease(); $release(); }
+        });
+    }
+
+    private static function operator(): string
+    {
+        return (string)\u5flatidnlower($_SERVER['PHP_AUTH_USER'] ?? '');
+    }
+
+    private static function requireRights(array $snapshot): void
+    {
+        $auth = App::get()->auth();
+        if ((string)$snapshot['deleted'] === '2' && !$auth->may('archive')) self::fail('Archived objects require higher admin rights.', 403);
+        if ($snapshot['typ'] === 'c' && !$auth->may('css')) self::fail('Code objects require higher admin rights.', 403);
+    }
+
+    private static function save(array $in): void
+    {
+        $name = (string)($in['name'] ?? '');
+        if ($name === '' || !is_array($in['fields'] ?? null)) self::fail('Incomplete request.');
+        self::beginMutation();
+        $cpName = Text::toCp1252($name);
+        try { $snap = \u5SaveSnapshot($cpName); } catch (\RuntimeException $e) { self::fail($e->getMessage(), 404); }
+        self::requireRights($snap);
+
+        $changes = ['typ' => $snap['typ'], 'operator' => self::operator(), 'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? '')];
+        foreach ($in['fields'] as $field => $value) {
+            if (!preg_match('/^(content|title|desc|key)_[1-5]$/D', (string)$field) || !is_string($value)) self::fail('Invalid field: ' . $field);
+            // Browsers post textareas with CRLF line ends; keep the stored form identical.
+            $changes[$field] = Text::toCp1252(preg_replace('/\r\n|\r|\n/', "\r\n", $value));
+        }
+        if (array_key_exists('logins', $in)) $changes['logins'] = Text::toCp1252(trim((string)$in['logins']));
+        if (array_key_exists('hidden', $in)) {
+            if (!in_array((int)$in['hidden'], [-1, 0, 1, 2], true)) self::fail('Invalid publicity status.');
+            $changes['hidden'] = (string)(int)$in['hidden'];
+        }
+        if ($snap['typ'] === 'c' && in_array($name, ['htmltemplate', 'htmltemplate!html'], true) && isset($changes['content_1'])) {
+            $t = strtolower(preg_replace('/\s+/', ' ', $changes['content_1']));
+            if (strpos('xxx' . $t, '<body id="body"') < 1) self::fail('The template was not saved: its body tag must start with <body id="body" ...>.');
+        }
+
+        global $checksaveversionconflictinbackend;
+        $policy = (string)$checksaveversionconflictinbackend;
+        $coco = (int)($in['lastmut'] ?? 0);
+        $foreign = trim((string)\u5flatidnlower($snap['operator'])) !== trim(self::operator());
+        $stale = $coco < (int)$snap['lastmut'] && (($policy !== 'none' && $policy !== 'foreign') || ($policy === 'foreign' && $foreign));
+        $revision = \u5SaveNextRevision($snap);
+        // "force" is the editor's explicit overwrite after it showed the newer version.
+        $conflict = ($stale && empty($in['force'])) ? true : !\u5SaveResource($snap, $changes, $revision);
+
+        // Text version (as coding2.php): unedited columns are copied inside the database.
+        $history = $changes;
+        $history['operator'] = ($_SERVER['PHP_AUTH_USER'] ?? '') . ($conflict ? '(!)' : '');
+        $history['lastmut'] = $conflict ? time() : $revision;
+        $cols = $vals = [];
+        foreach (\u5SaveFields() as $f) {
+            $col = \u5RenameStorageIdentifier($f);
+            $cols[] = $col;
+            $vals[] = array_key_exists($f, $history) ? "'" . mysql_real_escape_string((string)$history[$f]) . "'" : $col;
+        }
+        $ok = mysql_query('INSERT INTO resources_log (' . implode(',', $cols) . ') SELECT ' . implode(',', $vals)
+            . " FROM resources WHERE name='" . mysql_real_escape_string($cpName) . "' AND deleted=" . (int)$snap['deleted'] . ' LIMIT 1');
+        if (!$ok) self::fail('The text version could not be recorded. Reopen the object to check the saved content.', 500);
+
+        if ($conflict) {
+            \trxlog('saved(!) ' . $cpName);
+            $now = \u5SaveSnapshot($cpName);
+            self::fail('Someone saved a newer version while you were editing.', 409, ['conflict' => true,
+                'operator' => Text::fromCp1252((string)$now['operator']), 'lastmut' => (int)$now['lastmut']]);
+        }
+        if ($snap['typ'] === 'c') {
+            ob_start();
+            try { require App::get()->path('u5admin/putcss.inc.php'); } finally { ob_end_clean(); }
+        }
+        \trxlog(($snap['typ'] === 'c' ? 'code ' : 'saved ') . $cpName);
+        self::json(['ok' => true, 'lastmut' => (int)$revision, 'index' => $snap['typ'] !== 'c']);
+    }
+
+    private static function create(array $in): void
+    {
+        $name = (string)($in['name'] ?? '');
+        $typ = (string)($in['typ'] ?? 'p');
+        if (!preg_match('/^[a-z0-9!]{4,20}$/D', $name)) self::fail('Names use a-z, 0-9 and ! and have 4 to 20 characters.');
+        if (in_array($name, self::RESERVED, true)) self::fail('This name is reserved for the template.');
+        if (!in_array($typ, self::TYPES, true) || $typ === 's') self::fail('Unknown object type.');
+        if ($typ === 'c' && !App::get()->auth()->may('css')) self::fail('Code objects require higher admin rights.', 403);
+        self::beginMutation();
+        $db = App::get()->db();
+        if ($db->one('SELECT name FROM resources WHERE deleted!=1 AND name=?', [$name])) self::fail('An object with this name already exists.', 409);
+        \u5ProvisionPrepare(App::get()->root, $name, null, $name);
+        $q = static fn(string $s) => "'" . mysql_real_escape_string($s) . "'";
+        if ($db->one('SELECT name FROM resources WHERE deleted=1 AND name=?', [$name])) {
+            $ok = mysql_query('UPDATE resources SET deleted=0, typ=' . $q($typ) . ' WHERE name=' . $q($name));
+        } else {
+            $vals = $q($name) . ',' . $q(self::operator()) . ',' . $q((string)($_SERVER['REMOTE_ADDR'] ?? '')) . ",'" . time() . "',0," . $q($typ);
+            $ok = mysql_query('INSERT INTO resources (name,operator,ip,lastmut,deleted,typ) VALUES (' . $vals . ')')
+               && mysql_query('INSERT INTO resources_log (name,operator,ip,lastmut,deleted,typ) VALUES (' . $vals . ')');
+        }
+        if (!$ok) self::fail('The object could not be created.', 500);
+        \trxlog('new ' . $name);
+        self::json(['ok' => true, 'name' => $name]);
+    }
+
+    private static function delete(array $in): void
+    {
+        $name = (string)($in['name'] ?? '');
+        if (in_array($name, ['htmltemplate', 'htmltemplate!html'], true)) self::fail('The template cannot be deleted.', 403);
+        self::beginMutation();
+        $cp = Text::toCp1252($name);
+        try { $snap = \u5SaveSnapshot($cp); } catch (\RuntimeException $e) { self::fail($e->getMessage(), 404); }
+        self::requireRights($snap);
+        if ((int)(App::get()->db()->value('SELECT ishomepage FROM resources WHERE deleted!=1 AND name=?', [$name]) ?? 0) === 1) {
+            self::fail('This is the homepage. Define another homepage first.', 409);
+        }
+        \u5ProvisionPrepare(App::get()->root, $cp);
+        // (name, deleted) is the key: an older deleted row of the same name gives way.
+        mysql_query("DELETE FROM resources WHERE deleted=1 AND name='" . mysql_real_escape_string($cp) . "'");
+        if (!mysql_query("UPDATE resources SET deleted=1 WHERE deleted!=1 AND name='" . mysql_real_escape_string($cp) . "'")) self::fail('The object could not be deleted.', 500);
+        \trxlog('deleted ' . $cp);
+        self::json(['ok' => true]);
+    }
+
+    private static function archive(array $in): void
+    {
+        $name = (string)($in['name'] ?? '');
+        if (!App::get()->auth()->may('archive')) self::fail('Archiving requires higher admin rights.', 403);
+        self::beginMutation();
+        $cp = Text::toCp1252($name);
+        try { $snap = \u5SaveSnapshot($cp); } catch (\RuntimeException $e) { self::fail($e->getMessage(), 404); }
+        $to = (string)$snap['deleted'] === '2' ? 0 : 2;
+        if (!mysql_query('UPDATE resources SET deleted=' . $to . " WHERE deleted!=1 AND name='" . mysql_real_escape_string($cp) . "'")) self::fail('The archive status could not be changed.', 500);
+        \trxlog(($to === 2 ? '' : 'un') . 'archive ' . $cp);
+        self::json(['ok' => true, 'archived' => $to === 2]);
+    }
+
+    /** Status and staff notes of a form record (classic statussave.php / notesave.php). */
+    private static function record(array $in): void
+    {
+        self::requireFormdata();
+        $id = (int)($in['id'] ?? 0);
+        if ($id < 1) self::fail('No record selected.');
+        if (array_key_exists('status', $in)) {
+            $status = (int)$in['status'];
+            if ($status < 0 || $status > 9) self::fail('Invalid status.');
+            \trxlog('status ' . $status . ': ' . $id);
+            if (!mysql_query("UPDATE formdata SET lastmut='" . time() . "', status='" . $status . "' WHERE id='" . $id . "'")) self::fail('The status could not be saved.', 500);
+            @file_put_contents(App::get()->path('fileversions/lastsave.txt'), (string)time());
+        }
+        if (array_key_exists('notes', $in)) {
+            $notes = Text::toCp1252(str_replace(';', ',.', (string)$in['notes']));
+            if (!mysql_query("UPDATE formdata SET notes='" . mysql_real_escape_string($notes) . "' WHERE id='" . $id . "'")) self::fail('The note could not be saved.', 500);
+        }
+        self::json(['ok' => true]);
+    }
+
+    private static function cleanUrls(array $in): void
+    {
+        if (!App::get()->auth()->isSuperAdmin()) self::fail('Requires higher admin rights.', 403);
+        $r = CleanUrls::set(App::get(), !empty($in['enable']));
+        self::json(['ok' => $r['ok'], 'message' => $r['message'], 'enabled' => CleanUrls::enabled(App::get()->root)], $r['ok'] ? 200 : 409);
+    }
+}

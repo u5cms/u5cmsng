@@ -49,6 +49,14 @@ final class Front
 
     public function row(): ?array { return $this->pageRow; }
 
+    /** Backend preview: render the page with unsaved field values. */
+    public function override(array $row): void
+    {
+        $this->pageRow = $row;
+        $this->fellBack = false;
+        $this->app->site()->page = (string)$row['name'];
+    }
+
     // ------------------------------------------------------------------ page
 
     public function page(string $preamble = ''): string
@@ -64,7 +72,7 @@ final class Front
         $c = Text::h(preg_replace('/[^A-Za-z0-9!]/', '', $site->page));
         $l = Text::h(preg_replace('/[^A-Za-z0-9!]/', '', $site->lang));
         $corner = '<div id="u5clkycrnr" style="width:30px;height:30px;position:fixed;top:0;left:0;z-index:999;cursor:pointer" '
-            . 'onclick="if(typeof clickycorner===\'undefined\')clickycorner=0;clickycorner++;if(clickycorner>1){window.open(\'admin/?edit=' . $c . '&l=' . $l . '\');clickycorner=0}"></div>';
+            . 'onclick="if(typeof clickycorner===\'undefined\')clickycorner=0;clickycorner++;if(clickycorner>1){window.open(\'u5/?edit=' . $c . '&l=' . $l . '\');clickycorner=0}"></div>';
         $template = str_replace(['</html>', '</body>'], ['', $preamble . $corner], $template)
             . "</body>\n<!-- This site runs with u5CMS NG " . U5NG_VERSION . " from https://yuba.ch/u5cms -->\n</html>";
 
