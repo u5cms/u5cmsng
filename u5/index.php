@@ -15,6 +15,18 @@ header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 
+// $forcehttpsonbackend='yes' (config.php), with the installation's own HTTPS test.
+if ((string)$app->config->get('forcehttpsonbackend') === 'yes') {
+    $httpsisinuse = false;
+    eval((string)$app->config->get('evaluateifhttpsisinuse', ''));
+    if (!$httpsisinuse) {
+        $url = str_replace((string)$app->config->get('searchforthisinhttpsurl', ''), (string)$app->config->get('replacewiththisinhttpsurl', ''),
+            'https://' . ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? ''));
+        header('Location: ' . $url);
+        exit;
+    }
+}
+
 if (isset($_GET['logout'])) {
     if ($auth->checkCsrf($_GET['logout'])) $auth->logout();
     header('Location: ./');

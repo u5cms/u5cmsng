@@ -1,3 +1,9 @@
 config.php
 temp/
 __pycache__/
+# runtime state of a running installation (never part of a package)
+fileversions/*.txt
+fileversions/*.php
+fileversions/.u5-provision/
+fileversions/u5ng-backup-*
+fileversions/*.updatedone

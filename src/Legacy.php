@@ -14,7 +14,9 @@ namespace U5;
  *
  * The classic environment (connect.inc.php: mysql_* shim, def(), ehtml(),
  * render(), $lan1na ... globals) is loaded by the entry script in the global
- * scope before NG boots, exactly like the classic index.php did.
+ * scope before NG boots, exactly like the classic index.php did. Page PHP and
+ * classic template slots are executed by src/run-pieces.php at that same top
+ * level, so "global $x" inside page functions behaves as it always did.
  */
 final class Legacy
 {
@@ -38,55 +40,39 @@ final class Legacy
     }
 
     /**
-     * Execute rendered output that contains PHP (legacy: eval('?>'.$echo)),
-     * in the global scope and in Windows-1252, and return UTF-8.
+     * DAT parameters (classic renderspecialphp): PHP may appear in a parameter,
+     * escaped as &lt;?php outside [h:] sections. As before it runs in a function
+     * scope that sees $executephp and $row_a.
      */
-    public static function evalOutput(string $html, ?array $row = null): string
-    {
-        if (!self::hasPhp($html) || !self::phpAllowed($row)) return $html;
-        return self::globalEval('?>' . $html);
-    }
-
-    /** DAT parameters (legacy renderspecialphp): PHP may appear escaped as &lt;? */
     public static function runSnippet(string $s): string
     {
         if (strpos('x' . $s, '&lt;?') === false && strpos('x' . $s, '<?') === false) return $s;
         $row = $GLOBALS['row_a'] ?? null;
         if (!self::phpAllowed(is_array($row) ? $row : null)) return $s;
-        return self::globalEval('?>' . str_replace(['&lt;', '&gt;'], ['<', '>'], $s));
-    }
-
-    public static function globalEval(string $code): string
-    {
-        self::prepareRuntime();
-        $cp = Text::toCp1252($code);
+        self::prepare();
+        if (!function_exists('u5ng_snippet_eval')) require_once U5NG_ROOT . '/src/global-functions.php';
         try {
-            $out = \u5ng_global_eval($cp);
+            $out = \u5ng_snippet_eval(Text::toCp1252('?>' . str_replace(['&lt;', '&gt;'], ['<', '>'], $s)));
         } catch (\Throwable $e) {
-            $out = getenv('U5NG_DEBUG') === '1' ? '<pre>' . htmlspecialchars((string)$e) . '</pre>' : '<!-- PHP error in page code -->';
+            error_log('u5CMS page code: ' . $e->getMessage());
+            $out = '';
         }
         return Text::fromCp1252($out);
     }
 
-    /** Run a classic include (u5sys.*.php etc.) and capture its output as UTF-8. */
-    public static function includeFile(string $file, array $vars = []): string
+    /** State that classic page code and classic includes rely on. */
+    public static function prepare(): void
     {
-        self::prepareRuntime();
-        foreach ($vars as $k => $v) $GLOBALS[$k] = $v;
-        return Text::fromCp1252(\u5ng_global_include($file));
-    }
-
-    /** Variables that classic page code relies on. */
-    private static function prepareRuntime(): void
-    {
-        $site = App::get()->site();
-        $_GET['c'] = $site->page;
-        $_GET['l'] = $site->lang;
         if (self::loaded() && !isset($GLOBALS['result_b'])) {
             $GLOBALS['result_b'] = mysql_query("SELECT * FROM inserts WHERE source1 NOT like '[' AND source1 NOT like '[h:]' ORDER BY length(source1) DESC");
             $GLOBALS['num_b'] = $GLOBALS['result_b'] ? mysql_num_rows($GLOBALS['result_b']) : 0;
         }
-        if (!function_exists('u5ng_global_eval')) require_once U5NG_ROOT . '/src/global-functions.php';
+    }
+
+    /** Output-buffer callback: classic code writes Windows-1252, the page is UTF-8. */
+    public static function convertBuffer(string $buffer): string
+    {
+        return Text::fromCp1252($buffer);
     }
 
     // ------------------------------------------------------------- SELF records

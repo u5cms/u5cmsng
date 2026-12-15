@@ -33,9 +33,4 @@ require_once 'htaccessandindexer.inc.php';
 $u5ngPreamble = U5\Text::fromCp1252((string)ob_get_clean());
 
 $u5ngFront = new U5\Front(U5\App::get());
-$u5ngFront->resolve();
-$row_a = $u5ngFront->row();   // classic page code reads $row_a
-$u5ngHtml = $u5ngFront->page($u5ngPreamble);
-
-if (!headers_sent()) header('Content-Type: text/html; charset=UTF-8');
-echo $u5ngHtml;
+require __DIR__ . '/src/run-pieces.php';

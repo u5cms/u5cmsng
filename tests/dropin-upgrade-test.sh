@@ -67,5 +67,7 @@ sql "SELECT v FROM u5ng_meta WHERE k='version'" | grep -q . || fail "version not
 echo "update ran twice: tables InnoDB/utf8mb4, one backup, report stored, config untouched"
 
 python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --show 12 || fail "visitor pages differ"
+# Special pages, fallbacks and request-driven DAT selection.
+python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --show 12 --queries "c=_search&l=de&q=Schuh c=_search&l=de&q=Shcuh c=_search&l=en&q=Gotthard,Tunnel c=_sitemap&l=de c=_sitemap&l=fr c=_login&l=fr c=&l=de l=en c=doesnotexist&l=de c=zzdat&l=de&id=102 c=zzdat&l=de&notes=staff&sort=ORDER%20BY%20id%20DESC c=start&l=de&q=Schuh c=start c=start&l=2 c=gotthard&l=xx c=news c=navigation&l=de n=formular&l=en" || fail "special requests differ"
 cleanup
 echo "PASS: drop-in upgrade"

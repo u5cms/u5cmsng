@@ -72,6 +72,14 @@ echo ''<p id="db">''.ehtml($t[''title_1'']).'' – ''.strlen(''ü'').''</p>'';
 Text with ü, €, “quotes”, &#945; and a [b]bold[/] word.
 [$$$:zzinclude]','','','PHP corpus','PHP corpus'),
 
+('zzscope','p',0,0,1765000000,'test','[h:]<?php
+$zzprobe = ''outer '' . $_GET[''c''];
+if (!function_exists(''zzprobe'')) { function zzprobe() { global $zzprobe, $lan1na, $row_a; return $zzprobe . ''/'' . $lan1na . ''/'' . $row_a[''name''] . ''/'' . strlen(''ü''); } }
+echo ''<p id="scope">'' . zzprobe() . ''</p>'';
+$zzshared = isset($zzshared) ? $zzshared + 1 : 1;
+?>[:h]
+Counter slot test: [$$$:zzinclude]','','','Scope','Scope'),
+
 ('zzinclude','p',0,0,1765000000,'test','Included: [i]it[/] <?php echo "not executed"; ?>
 [h:]<p id="incl"><?php echo isset($shared) ? $shared : ''unset''; ?></p>[:h]','','','','');
 

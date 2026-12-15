@@ -6,23 +6,36 @@ use U5\Render\Markup;
 use U5\Render\Navigation;
 
 /**
- * Visitor-facing page assembly: template, {{{placeholders}}}, page content.
+ * Visitor-facing page assembly: template, {{{slots}}}, page content.
  *
- * Template slots handled natively: meta, content, navigation, languages,
- * right, responsivecontrols and every other {{{name}}} that names a page
- * object. A slot backed by a classic u5sys.<name>.php file without a native
- * implementation (search box, news, _login, _sitemap, _searchsi, or a file
- * a site added itself) runs through the classic bridge, so custom slots keep
+ * pieces() yields the page in template order. A piece is either finished
+ * HTML (UTF-8) or a task for the classic runtime:
+ *
+ *     ['eval', code]      rendered output that contains page PHP
+ *     ['include', file]   a classic u5sys.<slot>.php file
+ *
+ * The entry script (index.php, via src/run-pieces.php) executes those tasks
+ * at the top level of the request - the real global scope - exactly where
+ * the classic index.php ran them, and converts their Windows-1252 output.
+ * Because the generator advances slot by slot, state that classic code or an
+ * earlier slot changes ($_GET['c'], global variables) is visible to the
+ * slots that follow, in the same order as before.
+ *
+ * Native slots: meta, content, navigation, languages, right,
+ * responsivecontrols and every {{{name}}} that names a page object. A slot
+ * backed by a classic u5sys.<name>.php file without a native implementation
+ * (search box, news, _login, _sitemap, _search, _searchsi, or a file a site
+ * added itself) runs through the classic runtime, so custom slots keep
  * working after the upgrade.
  */
 final class Front
 {
-    private const NATIVE = ['meta', 'content', 'navigation', 'languages', 'right', 'responsivecontrols', '_search'];
+    private const SPECIAL = ['_search', '_searchsi', '_sitemap', '_login'];
 
     private App $app;
     private Markup $markup;
-    private ?array $pageRow = null;
-    private bool $fellBack = false;
+    private ?array $override = null;
+    public string $headInsert = '';
 
     public function __construct(App $app)
     {
@@ -30,66 +43,64 @@ final class Front
         $this->markup = new Markup($app);
     }
 
-    /** Language and page of this request (after the classic aclan/chglang handling). */
-    public function resolve(): void
-    {
-        $site = $this->app->site();
-        $site->setLanguage((string)($_GET['l'] ?? ''));
-        $c = (string)($_GET['c'] ?? '');
-        if ($c === '' && isset($_GET['n'])) $c = (string)$_GET['n'];
-        $site->page = $c;
-        $row = $c !== '' ? $site->resource($c) : null;
-        if (!$row || str_replace(' ', '', (string)$row['name']) === '') {
-            $row = $site->homepage();
-            $this->fellBack = true;
-            if (!in_array($c, ['_search', '_searchsi', '_sitemap', '_login'], true)) $site->page = (string)($row['name'] ?? '');
-        }
-        $this->pageRow = $row;
-    }
-
-    public function row(): ?array { return $this->pageRow; }
-
-    /** Backend preview: render the page with unsaved field values. */
+    /** Backend preview: render this object with unsaved field values. */
     public function override(array $row): void
     {
-        $this->pageRow = $row;
-        $this->fellBack = false;
+        $this->override = $row;
         $this->app->site()->page = (string)$row['name'];
+    }
+
+    /** The requested object, or the homepage when it does not exist (no state change). */
+    private function pageRow(?bool &$fellBack = null): ?array
+    {
+        $site = $this->app->site();
+        $fellBack = false;
+        if ($this->override !== null && $site->page === $this->override['name']) return $this->override;
+        $row = $site->page !== '' ? $site->resource($site->page) : null;
+        if (!$row || str_replace(' ', '', (string)$row['name']) === '') {
+            $fellBack = true;
+            return $site->homepage();
+        }
+        return $row;
+    }
+
+    /** A resource row as classic page code expects it in $row_a (Windows-1252). */
+    private static function classicRow(?array $row): ?array
+    {
+        return $row === null ? null : array_map(static fn($v) => is_string($v) ? Text::toCp1252($v) : $v, $row);
     }
 
     // ------------------------------------------------------------------ page
 
-    public function page(string $preamble = ''): string
+    public function pieces(string $preamble = ''): \Generator
     {
         $site = $this->app->site();
         $template = $this->template();
         Layout::useTemplate($template);
 
-        $logo = $site->file('logo');
-        $logoPath = 'r/logo/' . $logo;
+        $logoPath = 'r/logo/' . $site->file('logo');
         $template = str_replace('[_logo_]', $logoPath . '?t=' . @filemtime($this->app->path($logoPath)), $template);
 
-        $c = Text::h(preg_replace('/[^A-Za-z0-9!]/', '', $site->page));
+        $c = Text::h(preg_replace('/[^A-Za-z0-9!]/', '', (string)($_GET['c'] ?? '')));
         $l = Text::h(preg_replace('/[^A-Za-z0-9!]/', '', $site->lang));
-        $corner = '<div id="u5clkycrnr" style="width:30px;height:30px;position:fixed;top:0;left:0;z-index:999;cursor:pointer" '
+        $corner = $site->previewMode ? '' : '<div id="u5clkycrnr" style="width:30px;height:30px;position:fixed;top:0;left:0;z-index:999;cursor:pointer" '
             . 'onclick="if(typeof clickycorner===\'undefined\')clickycorner=0;clickycorner++;if(clickycorner>1){window.open(\'u5/?edit=' . $c . '&l=' . $l . '\');clickycorner=0}"></div>';
         $template = str_replace(['</html>', '</body>'], ['', $preamble . $corner], $template)
             . "</body>\n<!-- This site runs with u5CMS NG " . U5NG_VERSION . " from https://yuba.ch/u5cms -->\n</html>";
 
-        $out = '';
         foreach (explode('{{{', $template) as $item) {
             if (strpos($item, '}}}') > 1) {
                 $part = explode('}}}', $item, 2);
-                $out .= $this->slot($part[0]) . $part[1];
+                yield from $this->slot($part[0]);
+                yield $part[1];
             } else {
-                $out .= $item;
+                yield $item;
             }
         }
-        return $this->finish($out);
     }
 
-    /** Output adjustments: UTF-8 declarations, forms posting to classic handlers. */
-    private function finish(string $html): string
+    /** Final adjustments to the complete page (output-buffer callback of the entry script). */
+    public function finish(string $html): string
     {
         $html = preg_replace('/charset\s*=\s*["\']?(?:windows-1252|iso-8859-1)/i', 'charset=UTF-8', $html);
         // Classic form handlers expect Windows-1252 posts; browsers then send
@@ -97,6 +108,7 @@ final class Front
         $html = preg_replace_callback('/<form\b(?![^>]*accept-charset)([^>]*)>/i', static fn($m) => '<form accept-charset="windows-1252"' . $m[1] . '>', $html);
         // Script exports of the CMS (r/...) are Windows-1252 files.
         $html = preg_replace_callback('/<script\b(?![^>]*\bcharset\s*=)([^>]*\bsrc\s*=\s*["\'](?:f\.php\?f=)?r\/[^>]*)>/i', static fn($m) => '<script charset="windows-1252"' . $m[1] . '>', $html);
+        if ($this->headInsert !== '') $html = preg_replace('/<head([^>]*)>/i', '<head$1>' . $this->headInsert, $html, 1);
         return $html;
     }
 
@@ -109,29 +121,45 @@ final class Front
         $site = $this->app->site();
         $row = $site->resource('htmltemplate') ?? $site->resource('htmltemplate!html');
         if ($row) return (string)$row['content_1'];
-        return "<!DOCTYPE html>\n{{{meta}}}\n</head><body>{{{navigation}}}<main>{{{content}}}</main></body></html>";
+        return "<!DOCTYPE html>\n{{{meta}}}\n</head><body id=\"body\">{{{navigation}}}<main id=\"content\">{{{content}}}</main></body></html>";
     }
 
-    public function slot(string $name): string
+    private function slot(string $name): \Generator
     {
         $site = $this->app->site();
-        if ($name === 'content' && in_array($site->page, ['_search', '_searchsi', '_sitemap', '_login'], true)) {
-            $name = $site->page;
-        }
+        if ($name === 'content' && in_array($site->page, self::SPECIAL, true)) $name = $site->page;
         switch ($name) {
-            case 'meta': return $this->meta();
-            case 'content': return $this->content();
-            case 'navigation': return (new Navigation($this->app))->render();
-            case 'languages': return $this->languages();
-            case 'right': return $this->right();
-            case 'responsivecontrols': return $this->responsiveControls();
-            case '_search': return (new Search($this->app))->page();
+            case 'meta': yield $this->meta(); return;
+            case 'content': yield from $this->content(); return;
+            case 'navigation': yield (new Navigation($this->app))->render(); return;
+            case 'languages': yield $this->languages(); return;
+            case 'right': yield from $this->right(); return;
+            case 'responsivecontrols': yield $this->responsiveControls(); return;
+            case '_search':
+                // The classic search (with spelling suggestions) stays the default.
+                // $u5ng_search='phrase' selects the NG phrase search instead.
+                if ((string)$this->app->config->get('u5ng_search', 'classic') === 'phrase') { yield (new Search($this->app))->page(); return; }
+                break;
         }
         $file = $this->app->path('u5sys.' . $name . '.php');
         if (preg_match('/^[A-Za-z0-9_!.\-]+$/', $name) && is_file($file) && Legacy::loaded()) {
-            return Legacy::includeFile($file);
+            Legacy::prepare();
+            yield ['include', $file];
+            return;
         }
-        return $this->any($name);
+        yield from $this->any($name);
+    }
+
+    /** Rendered output; when it contains page PHP and PHP is allowed, a task for the classic runtime. */
+    private function output(string $html, ?array $row): \Generator
+    {
+        if (Legacy::hasPhp($html) && Legacy::phpAllowed($row)) {
+            Legacy::prepare();
+            $GLOBALS['row_a'] = self::classicRow($row);
+            yield ['eval', '?>' . Text::toCp1252($html)];
+        } else {
+            yield $html;
+        }
     }
 
     // ------------------------------------------------------------------ slots
@@ -140,8 +168,8 @@ final class Front
     {
         $site = $this->app->site();
         $cfg = $this->app->config;
-        $row = $this->pageRow ?? [];
-        $lang = $site->lang;
+        $row = $this->pageRow($fellBack) ?? [];
+        $lang = $site->codes()[$site->slot];
         $o = '<html lang="' . Text::h($lang) . "\">\n<head>\n<meta charset=\"UTF-8\" />\n"
            . '<meta http-equiv="content-language" content="' . Text::h($lang) . "\" />\n";
         $desc = Text::ehtml($site->field($row, 'desc'));
@@ -153,60 +181,59 @@ final class Front
         $o .= "<link rel=\"stylesheet\" href=\"fallback.css\" type=\"text/css\" />\n";
         $canon = (string)$cfg->get('canonicalprotocolanddomain');
         if (preg_match('~^https?://~', $canon)) {
-            $isHome = ($this->fellBack || (int)($row['ishomepage'] ?? 0) === 1) && !in_array($site->page, ['_search', '_sitemap'], true);
+            $isHome = ($fellBack || (int)($row['ishomepage'] ?? 0) === 1) && !in_array($site->page, ['_search', '_sitemap'], true);
             $url = $isHome ? $canon : $canon . str_replace('index.php', '', (string)($_SERVER['REQUEST_URI'] ?? ''));
             if (strpos($url, '?') < 1) $url .= '?';
             if (!preg_match('/(?:^|&)l=/', substr($url, strpos($url, '?') + 1))) $url .= '&l=' . $lang;
             $url = str_replace(['//?', '?&'], ['/?', '?'], $url);
-            $o .= '<link rel="canonical" href="' . Text::h($url) . "\" />\n";
+            $o .= '<link rel="canonical" href="' . $url . "\" />\n";
             [$path, $query] = explode('?', $url, 2) + ['', ''];
             foreach ($site->codes() as $slot => $code) {
                 if (!in_array($slot, $site->activeSlots(), true)) continue;
-                $alt = $path . '?' . preg_replace('/(^|&)l=[^&]*/', '${1}l=' . rawurlencode($code), $query);
-                $o .= '<link rel="alternate" hreflang="' . Text::h($code) . '" href="' . Text::h($alt) . '" />';
+                $o .= '<link rel="alternate" hreflang="' . $code . '" href="' . $path . '?' . preg_replace('/(^|&)l=[^&]*/', '${1}l=' . rawurlencode($code), $query) . '" />';
             }
         }
         return $o;
     }
 
-    private function content(): string
+    /** {{{content}}} - as u5sys.content.php, including the persistent homepage fallback. */
+    private function content(): \Generator
     {
         $site = $this->app->site();
-        $row = $this->pageRow;
-        if (!$row) return Text::ehtml($site->phrase('notpub'));
-        if ((int)$row['hidden'] < 1) {
+        $row = $this->pageRow();
+        if ($row) $site->page = (string)$row['name'];
+        if (!$row) {
+            yield Text::ehtml($site->phrase('notpub'));
+        } elseif ((int)$row['hidden'] < 1) {
             $html = $row['typ'] !== 'p'
                 ? $this->markup->render('[' . $row['name'] . ']')
                 : $this->markup->render($site->field($row, 'content'));
-            $html = Legacy::evalOutput($html, $row);
+            yield from $this->output($html, $row);
         } else {
-            $html = Text::ehtml($site->phrase('notpub'));
+            yield Text::ehtml($site->phrase('notpub'));
         }
-        $q = trim((string)($_GET['q'] ?? ''));
-        if ($q !== '') $html .= Search::highlightScript();
-        return $html;
+        if (trim((string)($_GET['q'] ?? '')) !== '') yield self::HIGHLIGHT;
     }
 
-    private function right(): string
+    /** {{{right}}}: the object "<page>r" when it exists, otherwise "news". */
+    private function right(): \Generator
     {
         $site = $this->app->site();
+        if ($site->page === '') $site->page = (string)($site->homepage()['name'] ?? '');
         $row = $site->resource($site->page . 'r') ?? $site->resource('news');
-        if (!$row) return '';
+        if (!$row) return;
         $prefix = $row['typ'] !== 'p' ? '[' . $row['name'] . ']' : '';
-        if ((int)$row['hidden'] < 1) {
-            $html = $this->markup->render($prefix . ' ' . $site->field($row, 'content'));
-        } else {
-            $html = Text::ehtml($site->phrase('notpub'));
-        }
-        return Legacy::evalOutput(str_replace('[]', '', $html), $row);
+        $html = (int)$row['hidden'] < 1
+            ? $this->markup->render($prefix . ' ' . $site->field($row, 'content'))
+            : Text::ehtml($site->phrase('notpub'));
+        yield from $this->output(str_replace('[]', '', $html), $row);
     }
 
-    private function any(string $name): string
+    private function any(string $name): \Generator
     {
         $row = $this->app->site()->resource($name);
-        if (!$row) return '';
-        $html = $this->markup->render($this->app->site()->field($row, 'content'));
-        return Legacy::evalOutput($html, $row);
+        if (!$row) return;
+        yield from $this->output($this->markup->render($this->app->site()->field($row, 'content')), $row);
     }
 
     private function responsiveControls(): string
@@ -223,12 +250,10 @@ final class Front
         $codes = $site->codes();
         $names = array_map([Text::class, 'ehtml'], $site->names());
         $cur = $site->slot;
-        $showActive = $this->app->config->is('u5showlinkofactivelanguageinmetanavi');
         $order = match ($cur) { 1 => [3, 2, 4, 5], 2 => [1, 3, 4, 5], 3 => [1, 2, 4, 5], 4 => [1, 2, 3, 5], default => [1, 2, 3, 4] };
-        if ($showActive) $order = [1, 2, 3, 4, 5];
-        $others = array_diff([1, 2, 3, 4, 5], [$cur]);
+        if ($this->app->config->is('u5showlinkofactivelanguageinmetanavi')) $order = [1, 2, 3, 4, 5];
         $nbsp = '';
-        foreach ($others as $o) if ($names[$o] !== '') { $nbsp = '&nbsp;&nbsp;&nbsp;'; break; }
+        foreach (array_diff([1, 2, 3, 4, 5], [$cur]) as $o) if ($names[$o] !== '') { $nbsp = '&nbsp;&nbsp;&nbsp;'; break; }
         $links = [];
         foreach ($order as $s) $links[] = '<a href="' . self::chglang($codes[$s], $codes) . '">' . $names[$s] . '</a>';
         return implode($nbsp, $links);
@@ -243,4 +268,30 @@ final class Front
         $u .= '&l=' . $l;
         return str_replace(['&&', '?&'], ['&', '?'], $u);
     }
+
+    /** Highlights the search terms on a result's target page (unchanged from u5sys.content.php). */
+    private const HIGHLIGHT = <<<'HTML'
+<script type="text/javascript" src="js/jquery-highlight1.js"></script>
+<script type="text/javascript">
+function hglgtsrts() {
+sela=document.getElementById('search_Input').value.split('"');
+tem='';
+for(i=0;i<sela.length;i++) {
+if(Math.abs(i % 2) == 1) {
+tem+=' '+sela[i].replace(/ /g,'_')+' ';	
+}
+else tem+=tem+=' '+sela[i]+' ';
+}	
+tem=tem.replace(/  /,' ').replace(/  /,' ').replace(/  /,' ');	
+	
+for(i=0;i<tem.split(' ').length;i++) {
+if(tem.split(' ')[i].replace(/ /g,'')!='')jQuery("body").highlight(tem.split(' ')[i].replace(/_/g,' '), true);
+}
+}
+jQuery(document).ready(function() {
+if(document.getElementById('search_Input'))hglgtsrts();
+});
+</script>
+
+HTML;
 }

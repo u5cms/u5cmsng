@@ -16,11 +16,33 @@ final class Site
     private ?array $titleSuffix = null;
     private array $resourceCache = [];
 
-    /** Request state, equivalent to $_GET['c'] / $_GET['l'] in earlier releases. */
-    public string $page = '';
-    public string $lang = '';
-    public int $slot = 1;
-    public int $previewMode = 0;   // legacy p=1 (editor preview) / p=2
+    /**
+     * Request state. As in earlier releases $_GET['c'] and $_GET['l'] are the
+     * single source of truth: template slots and classic page code may change
+     * them while a page is assembled (the content slot falls back to the
+     * homepage, the navigation fills an empty page name, ...), and everything
+     * rendered afterwards sees the new value.
+     *
+     * @property string $page  current object name ($_GET['c'])
+     * @property string $lang  language code as requested ($_GET['l'])
+     * @property-read int $slot language slot 1..5 (1 when the code is unknown)
+     */
+    public int $previewMode = 0;   // 1 = backend preview (forms disabled), 2 = classic p=2
+
+    public function __get(string $name)
+    {
+        if ($name === 'page') return is_string($_GET['c'] ?? null) ? $_GET['c'] : '';
+        if ($name === 'lang') return is_string($_GET['l'] ?? null) ? $_GET['l'] : '';
+        if ($name === 'slot') return $this->slotOf($this->lang) ?? 1;
+        throw new \LogicException('Unknown site property ' . $name);
+    }
+
+    public function __set(string $name, $value): void
+    {
+        if ($name === 'page') { $_GET['c'] = (string)$value; return; }
+        if ($name === 'lang') { $_GET['l'] = (string)$value; return; }
+        throw new \LogicException('Unknown site property ' . $name);
+    }
 
     public function __construct(App $app) { $this->app = $app; }
 
@@ -74,13 +96,6 @@ final class Site
     {
         $row = $this->languageRow();
         return (string)Text::pick([$row[$key . '_1'] ?? '', $row[$key . '_2'] ?? '', $row[$key . '_3'] ?? '', $row[$key . '_4'] ?? '', $row[$key . '_5'] ?? ''], $this->slot);
-    }
-
-    public function setLanguage(string $code): void
-    {
-        $slot = $this->slotOf($code);
-        $this->slot = $slot ?? 1;
-        $this->lang = $slot ? $code : $this->codes()[1];
     }
 
     // ------------------------------------------------------------ other settings

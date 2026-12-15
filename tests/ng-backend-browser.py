@@ -133,6 +133,37 @@ with sync_playwright() as p:
     r = page.evaluate("n=>fetch('api.php?a=delete',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify({name:n})}).then(r=>r.json())", name)
     ok('object deleted', r.get('ok'), r)
 
+    # --- NG extensions of :dat (sorting and filtering by submitted fields), via a temporary page
+    post = """([a,b])=>fetch('api.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify(b)}).then(r=>r.json())"""
+    dn = 'zzdn' + str(int(time.time()) % 100000)
+    page.evaluate(post, ['create', {'name': dn, 'typ': 'p'}])
+    src = ('[h:]<p id="asc">[name|ngfields|ALL||1|| ||~name ASC:dat]</p><p id="num">[name,age|ngfields|ALL||1||;|=|~age DESC LIMIT 2:dat]</p>'
+           '<p id="eq">[name|ngfields|ALL|~age=19|1:dat]</p><p id="has">[name|ngfields|ALL|~name~=RN|1:dat]</p><p id="bad">[name|ngfields|ALL||1||||nosuchcolumn ASC:dat]</p><p id="after">still here</p>[:h]')
+    o = page.evaluate("n=>fetch('api.php?a=object&name='+n,{credentials:'same-origin'}).then(r=>r.json())", dn)
+    r = page.evaluate(post, ['save', {'name': dn, 'lastmut': o['object']['lastmut'], 'fields': {'content_1': src}}])
+    ok('temporary DAT page saved', r.get('ok'), r)
+    html_ = ctx.request.get(BASE + '/index.php?c=' + dn + '&l=de').text()
+    import re as _re
+    def part(i):
+        m = _re.search('<p id="' + i + '">(.*?)</p>', html_, _re.S); return m.group(1) if m else None
+    ok('DAT ~field sort uses language-aware order (adam, Ärni, Zoë)', part('asc') is not None and _re.sub(r'&[a-z]+;', '?', part('asc')).replace(' ', '').startswith('adam'), part('asc'))
+    ok('DAT ~field numeric sort with LIMIT (42, 19)', part('num') is not None and '=42;' in part('num') and part('num').index('=42') < part('num').index('=19') and '=7' not in part('num'), part('num'))
+    ok('DAT ~field equality filter', part('eq') == 'adam', part('eq'))
+    ok('DAT ~field contains filter is case-insensitive', part('has') is not None and 'rni' in part('has') and 'adam' not in part('has'), part('has'))
+    ok('a failing DAT command no longer breaks the rest of the page', part('after') == 'still here' and part('bad') is not None, part('bad'))
+    page.evaluate(post, ['delete', {'name': dn}])
+
+    # --- code object: save exports the stylesheet and declares its encoding when needed
+    css = page.evaluate("fetch('api.php?a=object&name=cssstyle',{credentials:'same-origin'}).then(r=>r.json())")['object']
+    r = page.evaluate(post, ['save', {'name': 'cssstyle', 'lastmut': css['lastmut'], 'fields': {'content_1': css['fields']['content_1'] + '\n/* Prüfung » */\n'}}])
+    ok('stylesheet saved', r.get('ok'), r)
+    exported = ctx.request.get(BASE + '/r/cssstyle.css').body()
+    ok('export declares Windows-1252 for non-ASCII stylesheets', exported.startswith(b'@charset "windows-1252";') and 'Prüfung »'.encode('cp1252') in exported, exported[:60])
+    r2 = page.evaluate(post, ['save', {'name': 'cssstyle', 'lastmut': r.get('lastmut'), 'fields': {'content_1': css['fields']['content_1']}}])
+    ok('stylesheet restored', r2.get('ok'), r2)
+    plain = ctx.request.get(BASE + '/r/csstable.css').body()
+    ok('ASCII stylesheet export stays untouched', not plain.startswith(b'@charset'), plain[:40])
+
     # --- form data
     page.click('.views button:nth-child(2)'); page.wait_for_selector('table.records tbody tr', timeout=10000)
     ok('form data table with decoded fields', page.locator('table.records th').count() > 5)

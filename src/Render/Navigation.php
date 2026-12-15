@@ -20,6 +20,7 @@ final class Navigation
     public function render(): string
     {
         $site = $this->app->site();
+        if ($site->page === '') $site->page = (string)($site->homepage()['name'] ?? '');   // as u5sys.navigation.php
         $row = $site->resource('navigation');
         $source = $site->field($row, 'content');
         preg_match_all('/#*\[.*:.*\]/', $source, $mm);

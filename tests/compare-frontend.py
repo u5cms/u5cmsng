@@ -5,6 +5,7 @@ entities are resolved and deliberate, documented differences are normalised
 away. Usage:
 
     compare-frontend.py CLASSIC_URL NG_URL [--names a,b] [--show N] [--db NAME] [--dbuser USER] [--langs de,en,fr]
+                        [--queries "c=_search&l=de&q=x c=_sitemap&l=en"]
 
 Exit status 1 when a page differs.
 """
@@ -45,6 +46,7 @@ def main():
     names = None
     show = 0
     db, dbuser, langs = "u5legacy", None, ["de", "en", "fr"]
+    queries = None
     args = sys.argv[3:]
     while args:
         k = args.pop(0)
@@ -53,15 +55,18 @@ def main():
         elif k == "--db": db = args.pop(0)
         elif k == "--dbuser": dbuser = args.pop(0)
         elif k == "--langs": langs = args.pop(0).split(",")
-    if names is None:
+        elif k == "--queries": queries = args.pop(0).split(" ")
+    if queries is not None:
+        names = []
+    elif names is None:
         cmd = ["mariadb", "-N"] + (["-u" + dbuser, "-h127.0.0.1"] if dbuser else []) + [db, "-e",
             "SELECT name FROM resources WHERE deleted!=1 AND typ NOT IN ('c') ORDER BY name"]
         out = subprocess.check_output(cmd).decode()
         names = [n for n in out.split("\n") if n]
     bad = 0; total = 0
-    for n in names:
-        for l in langs:
-            q = "index.php?c=" + urllib.parse.quote(n) + "&l=" + l
+    todo = ["index.php?c=" + urllib.parse.quote(n) + "&l=" + l for n in names for l in langs] + ["index.php?" + q for q in (queries or [])]
+    for q in todo:
+        if True:
             total += 1
             try:
                 x, y = norm(fetch(a + "/" + q)), norm(fetch(b + "/" + q))
