@@ -20,12 +20,13 @@ def fetch(url):
     return raw.decode(enc, errors="replace")
 
 DROP = [
+    (r'<script charset="windows-1252"', "<script"),             # local scripts keep the encoding they were read with
     (r"<!-- This site runs with u5CMS[^>]*-->", ""),
     (r'<div id="u5clkycrnr".*?</div>', ""),
     (r"<script>if\(!opener&&top===self\).*?</script><script defer src=\"js/u5-background-work.js\"></script>", ""),
     (r'<meta http-equiv="Content-Type" content="text/html; charset=WINDOWS-1252" />', '<meta charset="UTF-8" />'),
+    (r'<script>/\* u5CMS NG: forms post Windows-1252 to the classic handlers \*/.*?</script>', ""),
     (r' accept-charset="windows-1252"', ""),
-    (r'<script charset="windows-1252"', "<script"),             # exports of the CMS keep their encoding
     (r'<embed src="m/mediaplayer.swf"[^>]*/>', ""),          # Flash fallback not emitted by NG
     (r"</html><!---->", "</html><!--"),                         # throttle page: mail marker depends on request order
     (r"http://127\.0\.0\.1:\d+/", "http://HOST/"),

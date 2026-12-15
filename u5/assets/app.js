@@ -329,7 +329,7 @@
       var cats = {}; S.boot.inserts.forEach(function (i) { (cats[i.cat] = cats[i.cat] || []).push(i); });
       Object.keys(cats).forEach(function (cat) {
         var group = h('span', { class: 'tgroup' }, h('em', { text: cat.replace(/ /g, ' ') }));
-        cats[cat].forEach(function (i) { group.appendChild(btn(i.label ? i.label.replace(/&/g, '&amp;').replace(/</g, '&lt;') : i.open, i.open + ' … ' + i.close, function () { wrapSelection(i.open, i.close, i.sample); })); });
+        cats[cat].forEach(function (i) { group.appendChild(btn(escHtml(i.label || i.open), i.open + ' … ' + i.close, function () { wrapSelection(i.open, i.close, i.sample); })); });
         bar.appendChild(group);
       });
     }

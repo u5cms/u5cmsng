@@ -106,8 +106,12 @@ final class Front
         // Classic form handlers expect Windows-1252 posts; browsers then send
         // other characters as &#NNN; - exactly as on the earlier pages.
         $html = preg_replace_callback('/<form\b(?![^>]*accept-charset)([^>]*)>/i', static fn($m) => '<form accept-charset="windows-1252"' . $m[1] . '>', $html);
-        // Script exports of the CMS (r/...) are Windows-1252 files.
-        $html = preg_replace_callback('/<script\b(?![^>]*\bcharset\s*=)([^>]*\bsrc\s*=\s*["\'](?:f\.php\?f=)?r\/[^>]*)>/i', static fn($m) => '<script charset="windows-1252"' . $m[1] . '>', $html);
+        // Local script files keep the encoding they were always read with
+        // (the page used to be Windows-1252). Files with a byte order mark,
+        // such as the CMS's own exports, are unaffected by the attribute.
+        $html = preg_replace_callback('/<script\b(?![^>]*\bcharset\s*=)([^>]*\bsrc\s*=\s*["\'](?!(?:https?:)?\/\/|data:)[^>]*)>/i', static fn($m) => '<script charset="windows-1252"' . $m[1] . '>', $html);
+        // Forms that page scripts create or submit later follow the same rule.
+        $html = preg_replace('~</head\s*>~i', self::FORM_SHIM . '</head>', $html, 1);
         if ($this->headInsert !== '') $html = preg_replace('/<head([^>]*)>/i', '<head$1>' . $this->headInsert, $html, 1);
         return $html;
     }
@@ -268,6 +272,8 @@ final class Front
         $u .= '&l=' . $l;
         return str_replace(['&&', '?&'], ['&', '?'], $u);
     }
+
+    private const FORM_SHIM = '<script>/* u5CMS NG: forms post Windows-1252 to the classic handlers */(function(){function f(x){if(x&&x.tagName==="FORM"&&!x.getAttribute("accept-charset"))x.setAttribute("accept-charset","windows-1252")}document.addEventListener("submit",function(e){f(e.target)},true);var s=HTMLFormElement.prototype.submit;HTMLFormElement.prototype.submit=function(){f(this);return s.apply(this,arguments)}})();</script>';
 
     /** Highlights the search terms on a result's target page (unchanged from u5sys.content.php). */
     private const HIGHLIGHT = <<<'HTML'

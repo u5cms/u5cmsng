@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__.'/src/classic-input.php'; /* u5CMS NG: text from UTF-8 pages arrives as Windows-1252 again */ ?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=WINDOWS-1252" />

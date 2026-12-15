@@ -197,7 +197,8 @@ final class Api
             foreach (array_keys($rec) as $k) $columns[$k] = true;
             $out[] = ['id' => (int)$r['id'], 'status' => (int)$r['status'], 'time' => (int)$r['time'], 'humantime' => (string)$r['humantime'],
                 'authuser' => (string)$r['authuser'], 'notes' => str_replace(',.', ';', (string)$r['notes']), 'lastmut' => (int)$r['lastmut'],
-                'ip' => explode(' ', (string)$r['ip'])[0], 'fields' => array_map([Text::class, 'decode'], $rec)];
+                'ip' => explode(' ', (string)$r['ip'])[0], 'fields' => array_map([Text::class, 'decode'], $rec)]
+                + (!empty($in['raw']) ? ['raw' => bin2hex((string)$r['headcsv'] . "\n" . (string)$r['datacsv'])] : []);
         }
         self::json(['ok' => true, 'total' => $total, 'columns' => array_keys($columns), 'records' => $out]);
     }

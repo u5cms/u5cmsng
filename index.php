@@ -14,6 +14,7 @@
 if (in_array((string)($_GET['p'] ?? ''), ['1', '2'], true)) { require __DIR__ . '/index-classic.php'; exit; }
 
 require __DIR__ . '/src/clean-urls.php';
+require_once __DIR__ . '/src/classic-input.php';
 
 require_once 'connect.inc.php';
 require_once 'chglang.inc.php';
@@ -28,6 +29,7 @@ if (isset($_GET['u5classic']) && U5\App::get()->auth()->backendUser() !== null) 
 
 // Access gate, trusted browsers, cookie refresh and background indexing (classic).
 ob_start();
+if (($_COOKIE['hp'] ?? '') == '1' && ($_GET['p'] ?? '') != '') require_once 'hilite.inc.php';
 require_once 'login.inc.php';
 require_once 'htaccessandindexer.inc.php';
 $u5ngPreamble = U5\Text::fromCp1252((string)ob_get_clean());

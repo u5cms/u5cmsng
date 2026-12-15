@@ -57,7 +57,7 @@ final class Migrator
             $m->step('journal', fn() => $m->journal());
             $m->step('custom-syntax', fn() => $m->restoreInserts($state['custom_inserts'] ?? []));
             $m->step('database-utf8mb4-innodb', fn() => $m->convertDatabase());
-            $m->step('stylesheet-exports', fn() => $m->repairExports());
+            $m->step('code-exports', fn() => $m->repairExports());
             $m->step('inventory', fn() => $m->inventory());
             foreach ($state['errors'] ?? [] as $e) $m->steps[] = ['id' => 'pre', 'status' => 'error', 'detail' => $e];
             $report = ['version' => U5NG_VERSION, 'time' => time(), 'steps' => $m->steps];
@@ -247,26 +247,24 @@ final class Migrator
     }
 
     /**
-     * Stylesheet exports are written in Windows-1252 by the classic exporter.
-     * Visitor pages are UTF-8 now, so a stylesheet with non-ASCII characters
-     * declares its own encoding.
+     * Code exports (r/<name>.css) are written in Windows-1252 by the classic
+     * exporter, but visitor pages are UTF-8 now. Exports with non-ASCII
+     * characters become UTF-8 with a byte order mark, which browsers honour
+     * on UTF-8 and Windows-1252 pages alike (see u5StylesheetBytes()).
      */
     private function repairExports(): string
     {
+        require_once $this->app->path('u5admin/stylesheet-query.inc.php');
         $fixed = [];
-        foreach (glob($this->app->path('r/css*.css')) ?: [] as $file) {
-            if (self::declareStylesheetCharset($file)) $fixed[] = basename($file);
+        foreach ($this->db->all("SELECT name FROM resources WHERE typ='c' AND deleted!=1") as $r) {
+            $file = $this->app->path('r/' . $r['name'] . '.css');
+            if (!is_file($file) || !is_writable($file)) continue;
+            $bytes = (string)file_get_contents($file);
+            if (stripos($bytes, '@charset "windows-1252";') === 0) $bytes = ltrim(substr($bytes, 24), "\n");   // alpha builds
+            $new = \u5StylesheetBytes($r['name'], $bytes);
+            if ($new !== (string)file_get_contents($file) && file_put_contents($file, $new) !== false) $fixed[] = basename($file);
         }
-        return $fixed ? 'Declared the encoding of: ' . implode(', ', $fixed) : 'Stylesheet exports need no change.';
-    }
-
-    public static function declareStylesheetCharset(string $file): bool
-    {
-        $bytes = @file_get_contents($file);
-        if ($bytes === false || $bytes === '' || !preg_match('/[\x80-\xFF]/', $bytes)) return false;
-        if (str_starts_with($bytes, "\xEF\xBB\xBF") || stripos(ltrim(substr($bytes, 0, 64)), '@charset') === 0) return false;
-        if (mb_check_encoding($bytes, 'UTF-8')) return false;   // already UTF-8 text
-        return file_put_contents($file, '@charset "windows-1252";' . "\n" . $bytes) !== false;
+        return $fixed ? 'Re-encoded as UTF-8 with byte order mark: ' . implode(', ', $fixed) : 'Code exports need no change.';
     }
 
     /** What this installation uses: helps to plan the next steps after an update. */

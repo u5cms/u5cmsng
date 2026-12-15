@@ -44,15 +44,19 @@ function u5StylesheetExport($source,$stamp,$before,$after) {
 }
 
 /*
- * u5CMS NG: visitor pages are UTF-8, while exports keep the Windows-1252
- * bytes of the CMS. A stylesheet (css* object) that contains non-ASCII
- * characters therefore declares its encoding; browsers honour @charset
- * regardless of the page encoding. Scripts and the HTML template are not
- * changed here.
+ * u5CMS NG: visitor pages are UTF-8, while the CMS keeps code objects in
+ * Windows-1252. A stylesheet or script export that contains non-ASCII
+ * characters is therefore written as UTF-8 with a byte order mark. Browsers
+ * give the mark precedence over the page encoding, a charset attribute and
+ * the HTTP header, so the same file is read correctly by UTF-8 visitor pages
+ * and by the Windows-1252 pages of the classic backend. ASCII-only exports
+ * and the HTML template (read by PHP) keep their bytes.
  */
 function u5StylesheetBytes($name,$bytes) {
-    if (strpos((string)$name,'css')!==0 || !preg_match('/[\x80-\xFF]/',$bytes)) return $bytes;
-    if (strncmp($bytes,"\xEF\xBB\xBF",3)===0 || stripos(ltrim(substr($bytes,0,64)),'@charset')===0) return $bytes;
-    if (function_exists('mb_check_encoding') && mb_check_encoding($bytes,'UTF-8')) return $bytes;
-    return '@charset "windows-1252";'."\n".$bytes;
+    $name=(string)$name;
+    if ($name==='htmltemplate' || preg_match('/!(?:html|json)$/D',$name)) return $bytes;
+    if (!preg_match('/[\x80-\xFF]/',$bytes) || strncmp($bytes,"\xEF\xBB\xBF",3)===0) return $bytes;
+    if (!function_exists('mb_convert_encoding')) return $bytes;
+    if (!mb_check_encoding($bytes,'UTF-8')) $bytes=mb_convert_encoding($bytes,'UTF-8','Windows-1252');
+    return "\xEF\xBB\xBF".$bytes;
 }
