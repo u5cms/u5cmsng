@@ -1,0 +1,4 @@
+.hot {
+color: green;
+}
+ 
