@@ -1,4 +1,10 @@
-# u5CMS 12.10.46
+# u5CMS NG 20.0.0-alpha.1
+
+**[What is new in u5CMS NG →](docs/ng.md)** · [Update an installation](docs/ng/upgrade.md) · [The NG backend](docs/ng/backend.md) · [Compatibility](docs/ng/compatibility.md) · [Architecture and tests](docs/ng/architecture.md)
+
+u5CMS NG is a new u5CMS that you copy over an existing installation: UTF-8 visitor pages from a new renderer, a new backend at `u5/` with live preview and a visual editor, and an update script that converts the database after a backup. Stored pages, forms, records, logins and settings keep working, and the classic backend stays available at `u5admin/`. This branch builds on stable 12.10.48. It is an alpha: [update a copy first](docs/ng/upgrade.md#before-you-start).
+
+![The NG editor with the source of a page on the left and the live preview of the site on the right.](docs/images/ng/editor.png)
 
 **[Documentation & tutorials →](docs/README.md)** · [Downloads](https://github.com/u5cms/u5cms/releases) · [Branch guide](BRANCHES.md) · [u5CMS website](https://yuba.ch/u5cms/)
 
@@ -34,6 +40,8 @@ For other tasks, use the [handbook index](docs/README.md). The [branch guide](BR
 
 <details>
 <summary>Release notes and maintenance changes</summary>
+
+Version 20.0.0-alpha.1 is u5CMS NG. [Release notes](docs/release-20.0.0-alpha.1.md)
 
 Version 12.10.46 applies federated recovery policy and limits repeated failed reset attempts. [Release notes](docs/release-12.10.46.md)
 

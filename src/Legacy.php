@@ -87,7 +87,7 @@ final class Legacy
         }
         $user = (string)($_SERVER['PHP_AUTH_USER'] ?? '');
         if ($user === '') return ' AND 1=0';
-        return " AND authuser='" . substr(App::get()->db()->quote(mb_strtolower($user)), 1, -1) . "'";
+        return " AND authuser='" . substr(App::get()->db()->quote(mb_strtolower($user, 'UTF-8')), 1, -1) . "'";
     }
 
     public static function usesDomainOwnership(): bool

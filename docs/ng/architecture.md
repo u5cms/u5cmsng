@@ -1,0 +1,84 @@
+# Architecture and tests of u5CMS NG
+
+[u5CMS NG](../ng.md) · [Compatibility](compatibility.md) · [Update an installation](upgrade.md)
+
+## Summary
+
+NG is added to the classic tree and takes over one responsibility at a time. Today it owns the visitor front controller with its renderer, the update steps and a new backend. Everything else is classic code that keeps running against the same database. One boundary separates the two: NG works in UTF-8, classic code in Windows-1252, and text is converted where control passes from one to the other. Each replacement is accepted only when the classic release tests and the comparison tests pass.
+
+**For** maintainers and contributors. **Version** NG 20.0.0-alpha.1. **You need** PHP 8.2 or newer with `mysqli`, `pdo_mysql`, `mbstring` and `gd`; MariaDB or MySQL; Python 3 and, for browser tests, Playwright with Chrome.
+
+## Map of the tree
+
+| Path | Role |
+| --- | --- |
+| `index.php` | NG front controller. Loads the classic environment at the top level, then NG, then sends the page. |
+| `index-classic.php` | The classic front controller, unchanged. Used for the classic backend's previews (`p=1`, `p=2`) and for `&u5classic=1`. |
+| `bootstrap.php` | Autoloader for `src/`, loads `config.php` when the classic environment has not done so. |
+| `src/Front.php`, `src/run-pieces.php` | Page assembly as a generator of pieces; execution of classic tasks at the top level. |
+| `src/Render/` | `Markup` (source syntax), `Objects` (P, I, F, A, D, V, Y, E), `Navigation`, `Dat`, `Layout` (responsive opt-in), `Forms`. |
+| `src/Legacy.php`, `src/classic-input.php` | The encoding boundary and the classic session and ownership helpers. |
+| `src/Migrate/`, `r/runonce.php` | Update steps. |
+| `src/Admin/`, `u5/` | Backend API and interface. |
+| `src/Search.php` | Optional phrase search (`$u5ng_search='phrase'`). |
+| everything else | Classic 12.10.48. Changed classic files: `r/runonce.php`, `u5admin/stylesheet-query.inc.php`, `u5admin/putcss.inc.php`, `authuser.php`, `sendintranetlogin.php`. |
+
+## How a visitor page is built
+
+```mermaid
+flowchart TD
+    A["index.php (global scope)"] --> B["classic environment: connect, language, login gate"]
+    B --> C["Front::pieces() generator"]
+    C -->|"HTML piece"| E["output buffer"]
+    C -->|"task: page PHP or u5sys.slot.php"| D["executed at the top level, Windows-1252"]
+    D -->|"converted to UTF-8"| E
+    E --> F["Front::finish(): charset, form and script attributes"]
+```
+
+1. `index.php` includes `connect.inc.php`, `chglang.inc.php`, `aclan.inc.php`, `render.inc.php`, `login.inc.php` and `htaccessandindexer.inc.php` exactly as the classic file did. Language redirects, the access gate, cookie refresh, trusted browsers and background indexing therefore keep their code.
+2. `Front::pieces()` walks the template. For each `{{{slot}}}` it yields HTML, or a task: `['eval', code]` for rendered output that contains page PHP, `['include', file]` for a classic `u5sys.<slot>.php`.
+3. `src/run-pieces.php`, included by `index.php` at the top level, echoes HTML pieces and runs tasks with `eval` or `include` right there. Page code consequently runs in the real global scope: variables it creates are globals, `global $x` inside a page function finds them, and `exit` ends the request with everything sent so far.
+4. Two output buffers do the conversions: an inner one turns the Windows-1252 output of a task into UTF-8, the outer one applies `Front::finish()` to the whole page, also when page code exits.
+
+`$_GET['c']` and `$_GET['l']` remain the single source of truth for the current object and language (`Site::$page`, `Site::$lang`). Slots change them in the same order as the classic slot files did, for example when the content slot falls back to the homepage.
+
+## The renderer
+
+`Markup::render()` keeps the classic algorithm step by step, because stored pages depend on its exact string behaviour: raw `[h:]` sections; escaping, line breaks and the ordered `inserts` definitions for everything else; clean-up and automatic paragraphs; then every remaining `[…]` token that names an object. `Objects` replaces the repeated branches of the classic file with tables that map the number of leading colons to size and position. `Dat` is a native port of the `:dat` command with the [NG additions](dat.md).
+
+## Writing from the NG backend
+
+`u5/api.php` loads the classic backend environment, so the classic user check stays authoritative. A save calls the same primitives as the classic editors, in the same order: activity lock and write markers (`resource-activity.inc.php`, `index-work.inc.php`), `u5SaveSnapshot()`, the conflict policy, the digest-guarded `u5SaveResource()` with access provisioning, the text version, the transaction log and, for code objects, the export. The browser then asks `indexer.php?n=<name>` to index the object. Text travels to these functions as Windows-1252 with `&#NNN;` for other characters.
+
+## Run the tests
+
+Set the database variables first. The user needs the right to create databases.
+
+```text
+export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_PASSWORD=
+```
+
+| Command | What it proves |
+| --- | --- |
+| `tests/run-classic-suite.sh` | The non-browser release tests of the classic line pass on this tree (55 tests). Run it on a 12.10.48 tree for the baseline. |
+| `tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE` | A classic installation with seed and corpus, NG copied over, sign-in, update twice, then every visitor page and a set of special requests compared with the untouched copy. |
+| `tests/compare-frontend.py CLASSIC_URL NG_URL` | Page-by-page comparison of two installations on one database. `--show N` prints differing lines; `--queries "c=_sitemap&l=de …"` adds requests. |
+| `tests/ng-backend-browser.py NG_URL [SHOTS] [CLASSIC_URL]` | Sign-in, edit, preview, save, versions, conflict, visual round trip on every page, object lifecycle, `:dat` additions, code export, a form submitted in a real browser on NG and classic pages, form data and system views. |
+
+`tests/fixtures/corpus.sql` holds the comparison corpus: form records with semicolons, accents, markup and numeric references; a page with every `:dat` variant; pages with PHP that use `gfdf`, `def()`, `render()`, the database, shared variables and `global`; and a page with every syntax definition and object variant. Load it into a practice database only.
+
+## Rules for the next replacement
+
+1. Replace one responsibility behind its existing address or function, and keep the classic file until the replacement has run on real sites.
+2. Never rewrite stored business data in an update step. Add tables or columns; convert in place only when every stored byte survives.
+3. Extend the corpus with the stored forms of the feature first, compare classic and NG output, then switch.
+4. Keep text crossing into classic code in Windows-1252 and document every deliberate difference in [Compatibility](compatibility.md).
+
+## Candidates
+
+| Module | Why next |
+| --- | --- |
+| Uploads and media dialogs | Most frequent reason to leave the NG backend. |
+| Form handler (`formsave.php`) | Would let forms post UTF-8 and store Unicode directly once `$u5ng_legacy_safe_writes` can be switched off. |
+| Search | The V15 line's phrase search with suggestions can replace both search implementations. |
+| Session cookies | Salted password hashes and server-side sessions, after all sign-in paths go through one module. |

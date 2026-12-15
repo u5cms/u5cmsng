@@ -80,6 +80,12 @@ $zzshared = isset($zzshared) ? $zzshared + 1 : 1;
 ?>[:h]
 Counter slot test: [$$$:zzinclude]','','','Scope','Scope'),
 
+('zzcharset','p',0,0,1765000000,'test','[h:]<?php
+$zzs = ''Zürich – “café” €'';
+echo ''<p id="implicit">'' . htmlspecialchars($zzs) . ''|'' . htmlentities($zzs) . ''|'' . mb_strlen($zzs) . ''|'' . strlen($zzs) . ''|'' . mb_strtoupper($zzs) . ''|'' . mb_substr($zzs, 1, 3) . ''|'' . substr($zzs, 0, 2) . ''|'' . html_entity_decode(''&uuml;&euro;'') . ''|'' . ini_get(''default_charset'') . ''|'' . mb_internal_encoding() . ''|'' . ucfirst(''ärger'') . ''|'' . bin2hex(''ü'') . ''</p>'';
+echo ''<p id="posted">'' . htmlspecialchars(isset($_GET[''t'']) ? $_GET[''t''] : ''none'') . ''|'' . strlen(isset($_GET[''t'']) ? $_GET[''t''] : '''') . ''</p>'';
+?>[:h]','','','Charset','Charset'),
+
 ('zzinclude','p',0,0,1765000000,'test','Included: [i]it[/] <?php echo "not executed"; ?>
 [h:]<p id="incl"><?php echo isset($shared) ? $shared : ''unset''; ?></p>[:h]','','','','');
 

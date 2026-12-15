@@ -23,7 +23,6 @@ require_once 'render.inc.php';
 if (isset($_GET['q'])) $_GET['q'] = str_replace('</script', ' /script', str_replace(' ', ',', trim(str_replace(',', ' ', (string)$_GET['q']))));
 
 require __DIR__ . '/bootstrap.php';
-ini_set('default_charset', 'UTF-8');
 
 if (isset($_GET['u5classic']) && U5\App::get()->auth()->backendUser() !== null) { require __DIR__ . '/index-classic.php'; exit; }
 

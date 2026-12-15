@@ -1,0 +1,24 @@
+# u5CMS NG 20.0.0-alpha.1
+
+[u5CMS NG](ng.md) · [Update an installation](ng/upgrade.md) · [Compatibility](ng/compatibility.md)
+
+u5CMS NG is a new u5CMS that is copied over an existing installation and built on stable 12.10.48. It replaces the visitor front controller and renderer, adds a backend at `u5/` and extends the update script. All other modules are the classic code, unchanged apart from five files named in the [architecture guide](ng/architecture.md#map-of-the-tree).
+
+## New
+
+- Visitor pages are UTF-8. The renderer in `src/Render/` produces the markup of the classic renderer for the stored syntax, all object variants and `:dat` positions a–n.
+- Page PHP and a site's own template slots run in the classic runtime at the top level of the request, with their Windows-1252 semantics.
+- `:dat` can sort and filter by submitted form fields (`~field ASC`, `~field=value`); a command the database rejects no longer stops the page. [DAT additions](ng/dat.md)
+- A new backend at `u5/`: quick open, five-language editor with live preview at desktop and mobile widths, a visual editor on the same source, version comparison and recovery, conflict handling, object creation, archive and deletion, form-record status and notes, update report and checks. [The NG backend](ng/backend.md)
+- `r/runonce.php` runs the classic upgrade and then journalled NG steps: site-specific syntax rows are kept, the classic tables are converted to InnoDB and utf8mb4 after a backup, code exports with non-ASCII characters are written as UTF-8 with a byte order mark, and an inventory of the installation is recorded. [Update guide](ng/upgrade.md)
+- Optional short addresses (`/de/page`), switched on from the backend with a self-test and automatic restore.
+
+## Changed classic behaviour
+
+The update no longer converts every table to MyISAM, and it widens the `logins` and `mailsubject` columns only when they still have their old type. The [compatibility page](ng/compatibility.md#deliberate-differences) lists the differences in visitor pages.
+
+## Validation
+
+The 55 non-browser release tests of the classic line pass on the NG tree and on an InnoDB/utf8mb4 schema. A copy-over test installs 12.10.48 with its seed and a comparison corpus, copies NG over it, signs in and updates twice; 120 visitor pages and 18 special requests are identical before and after once the documented differences are normalised. A browser test covers the backend and submits a form on an NG page and on a classic page; the stored records are byte-identical. NG has not yet run on a production site: update a copy first.
+
+No setting in `config.php` changes. To go back, copy 12.10.48 over the installation; its code reads the converted tables.

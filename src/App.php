@@ -55,7 +55,7 @@ final class App
     {
         try {
             $this->db()->exec('INSERT INTO trxlog (operator, trx, ts, ip) VALUES (?,?,?,?)',
-                [$operator !== '' ? $operator : ($this->auth()->backendUser() ?? ''), mb_substr($trx, 0, 255), time(), $_SERVER['REMOTE_ADDR'] ?? '']);
+                [$operator !== '' ? $operator : ($this->auth()->backendUser() ?? ''), mb_substr($trx, 0, 255, 'UTF-8'), time(), $_SERVER['REMOTE_ADDR'] ?? '']);
         } catch (\Throwable $e) { /* logging must never break a request */ }
     }
 }

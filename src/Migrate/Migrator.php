@@ -93,7 +93,7 @@ final class Migrator
         try {
             if ($this->db->tableExists('u5ng_migrations')) {
                 $this->db->exec('REPLACE INTO u5ng_migrations (id, applied_at, status, detail) VALUES (?,?,?,?)',
-                    [$id, time(), $entry['status'], mb_substr((string)$entry['detail'], 0, 60000)]);
+                    [$id, time(), $entry['status'], mb_substr((string)$entry['detail'], 0, 60000, 'UTF-8')]);
             }
         } catch (\Throwable $e) { /* the journal is informational */ }
     }

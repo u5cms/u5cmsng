@@ -54,6 +54,23 @@ final class Text
         }, $s);
     }
 
+    /**
+     * Inverse of legacySafe() for editing: show &#NNN; references of characters
+     * that Windows-1252 lacks as the characters themselves. Only the canonical
+     * decimal form that legacySafe() writes is decoded, so loading and saving
+     * a text without changing it reproduces every stored byte. References to
+     * characters Windows-1252 has (&#91; for a bracket, &#8364;) stay as typed.
+     */
+    public static function fromLegacySafe(string $s): string
+    {
+        if (!str_contains($s, '&#')) return $s;
+        return preg_replace_callback('/&#([1-9][0-9]{2,6});/', static function ($m) {
+            $cp = (int)$m[1];
+            if ($cp < 0xA0 || $cp > 0x10FFFF || ($cp >= 0xD800 && $cp <= 0xDFFF) || self::inCp1252($cp)) return $m[0];
+            return mb_chr($cp, 'UTF-8');
+        }, $s);
+    }
+
     /** UTF-8 -> Windows-1252 bytes (unrepresentable characters as &#NNN;). */
     public static function toCp1252(string $s): string
     {

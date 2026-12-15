@@ -79,7 +79,8 @@ final class Dat
         }
         $fieldFilter = [];
         if (str_starts_with(ltrim($notes), '~')) {
-            foreach (explode('&&', $notes) as $c) {
+            // Outside [h:] sections the source has been entity-escaped ("&amp;&amp;").
+            foreach (explode('&&', Text::decode($notes)) as $c) {
                 if (preg_match('/^\s*~\s*([^=~\s]+)\s*(~?=)\s*(.*?)\s*$/s', $c, $cm)) {
                     $fieldFilter[] = [str_replace('*', '_mandatory', $cm[1]), $cm[2], $cm[3]];
                 }
@@ -249,7 +250,7 @@ final class Dat
     public static function cells(?string $csv): array
     {
         $cells = explode(';', (string)$csv);
-        return array_map(static fn($c) => mb_substr($c, 1), $cells);
+        return array_map(static fn($c) => mb_substr($c, 1, null, 'UTF-8'), $cells);
     }
 
     /** Field => value of a formdata row. */
@@ -270,7 +271,7 @@ final class Dat
                 $val = $rec[$f] ?? null;
                 if ($val === null) return false;
                 if ($op === '=' && trim($val) !== trim($v)) return false;
-                if ($op === '~=' && mb_stripos($val, $v) === false) return false;
+                if ($op === '~=' && mb_stripos($val, $v, 0, 'UTF-8') === false) return false;
             }
             return true;
         }));

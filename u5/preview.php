@@ -12,7 +12,6 @@ require_once 'connect.inc.php';
 require_once 'chglang.inc.php';
 require_once 'render.inc.php';
 require $u5ngRoot . '/bootstrap.php';
-ini_set('default_charset', 'UTF-8');
 header_remove('Location');
 
 $u5ngApp = U5\App::get();

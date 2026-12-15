@@ -13,5 +13,4 @@ U5\Admin\Api::guard();
 ob_start();                       // classic includes must not leak markup into the JSON answer
 require_once 'connect.inc.php';
 ob_end_clean();
-ini_set('default_charset', 'UTF-8');
 U5\Admin\Api::dispatch((string)($_GET['a'] ?? ''));

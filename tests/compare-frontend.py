@@ -5,14 +5,38 @@ entities are resolved and deliberate, documented differences are normalised
 away. Usage:
 
     compare-frontend.py CLASSIC_URL NG_URL [--names a,b] [--show N] [--db NAME] [--dbuser USER] [--langs de,en,fr]
-                        [--queries "c=_search&l=de&q=x c=_sitemap&l=en"]
+                        [--queries "c=_search&l=de&q=x c=_sitemap&l=en"] [--login user:password]
 
 Exit status 1 when a page differs.
 """
-import difflib, html, re, subprocess, sys, urllib.request, urllib.parse
+import difflib, html, re, subprocess, sys, urllib.error, urllib.request, urllib.parse
+
+COOKIES = {}
+
+def sign_in(base, login):
+    """Backend sign-in through the classic handler; the session cookies also open protected pages."""
+    user, pw = login.split(":", 1)
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k): return None
+    opener = urllib.request.build_opener(NoRedirect)
+    data = urllib.parse.urlencode({"u": user, "p": pw}).encode()
+    try:
+        r = opener.open(urllib.request.Request(base + "/loginsave.php?u=u5admin", data=data), timeout=60)
+        headers = r.headers.get_all("Set-Cookie") or []
+    except urllib.error.HTTPError as e:
+        headers = e.headers.get_all("Set-Cookie") or []
+    jar = {}
+    for h in headers:
+        k, _, v = h.split(";", 1)[0].partition("=")
+        jar[k.strip()] = v.strip()
+    if not jar.get("u") or not jar.get("p"): raise SystemExit("sign-in failed on " + base)
+    COOKIES[base] = "; ".join(k + "=" + v for k, v in jar.items())
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"Accept-Language": "de"})
+    headers = {"Accept-Language": "de"}
+    for base, cookie in COOKIES.items():
+        if url.startswith(base): headers["Cookie"] = cookie
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         raw = r.read()
         ctype = r.headers.get("Content-Type", "")
@@ -30,6 +54,7 @@ DROP = [
     (r'<embed src="m/mediaplayer.swf"[^>]*/>', ""),          # Flash fallback not emitted by NG
     (r"</html><!---->", "</html><!--"),                         # throttle page: mail marker depends on request order
     (r"http://127\.0\.0\.1:\d+/", "http://HOST/"),
+    (r"df\.php\?([^\"']*?)f=[0-9a-f]{40}_URL", r"df.php?\1f=HASH_URL"),
     (r"\?t=\d+", "?t=T"), (r"&t=\d+", "&t=T"), (r"\?\d{9,10}\"", "?T\""),
 ]
 
@@ -46,8 +71,9 @@ def main():
     a, b = sys.argv[1].rstrip("/"), sys.argv[2].rstrip("/")
     names = None
     show = 0
-    db, dbuser, langs = "u5legacy", None, ["de", "en", "fr"]
+    db, dbuser, langs = "u5legacy", None, None
     queries = None
+    login = None
     args = sys.argv[3:]
     while args:
         k = args.pop(0)
@@ -57,6 +83,7 @@ def main():
         elif k == "--dbuser": dbuser = args.pop(0)
         elif k == "--langs": langs = args.pop(0).split(",")
         elif k == "--queries": queries = args.pop(0).split(" ")
+        elif k == "--login": login = args.pop(0)
     if queries is not None:
         names = []
     elif names is None:
@@ -64,6 +91,11 @@ def main():
             "SELECT name FROM resources WHERE deleted!=1 AND typ NOT IN ('c') ORDER BY name"]
         out = subprocess.check_output(cmd).decode()
         names = [n for n in out.split("\n") if n]
+    if login:
+        sign_in(a, login); sign_in(b, login)
+    if langs is None:
+        cmd = ["mariadb", "-N"] + (["-u" + dbuser, "-h127.0.0.1"] if dbuser else []) + [db, "-e", "SELECT lan1na,lan2na,lan3na,lan4na,lan5na FROM languages"]
+        langs = [c for c in subprocess.check_output(cmd).decode().strip().split("\t") if c and c != "NULL"] or ["de"]
     bad = 0; total = 0
     todo = ["index.php?c=" + urllib.parse.quote(n) + "&l=" + l for n in names for l in langs] + ["index.php?" + q for q in (queries or [])]
     for q in todo:

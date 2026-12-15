@@ -134,7 +134,7 @@ final class Search
         $item = function (array $d) use ($site, $cfg, $r, $max, $q) {
             $row = $d['row'];
             $title = $d['title'] !== '' ? $d['title'] : $row['name'];
-            if (mb_strlen($title) > $max) $title = mb_substr($title, 0, $max - 1) . '…';
+            if (mb_strlen($title, 'UTF-8') > $max) $title = mb_substr($title, 0, $max - 1, 'UTF-8') . '…';
             $href = 'index.php?c=' . rawurlencode($row['name']) . '&amp;l=' . rawurlencode($site->lang) . '&amp;q=' . rawurlencode($q);
             $x = '<li><a href="' . $href . '">' . Text::h(Text::decode($title)) . '</a>';
             if (!$d['protected'] || $cfg->is('doesshowpreviewofsuchcontent')) {
@@ -164,12 +164,12 @@ final class Search
         $fold = self::fold($plain);
         $pos = 0;
         foreach ($needles as $n) {
-            $p = mb_strpos($fold, self::fold($n));
+            $p = mb_strpos($fold, self::fold($n), 0, 'UTF-8');
             if ($p !== false) { $pos = $p; break; }
         }
         $start = max(0, $pos - 80);
-        $snip = mb_substr($plain, $start, 240);
-        $h = Text::h(($start > 0 ? '… ' : '') . $snip . (mb_strlen($plain) > $start + 240 ? ' …' : ''));
+        $snip = mb_substr($plain, $start, 240, 'UTF-8');
+        $h = Text::h(($start > 0 ? '… ' : '') . $snip . (mb_strlen($plain, 'UTF-8') > $start + 240 ? ' …' : ''));
         foreach ($needles as $n) {
             if ($n === '') continue;
             $h = preg_replace('/(' . preg_quote(Text::h($n), '/') . ')/iu', '<mark>$1</mark>', $h);

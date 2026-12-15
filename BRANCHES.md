@@ -64,6 +64,7 @@ The stable default branch is [main](https://github.com/u5cms/u5cms/tree/main). T
 | [V15](https://github.com/u5cms/u5cms/tree/V15-Phrase-Search-and-OIDC) | Page search, destination highlighting, optional OpenID Connect, editor improvements and PHP compatibility |
 | [V16](https://github.com/u5cms/u5cms/tree/V16-Default-Design) | Standard and conference site design, style exports and reset templates |
 | [V17](https://github.com/u5cms/u5cms/tree/V17-New-Responsive-Layouts) | Responsive templates and a shared renderer for markup, resources and database table output |
+| [V20-NG](docs/ng.md) | u5CMS NG on stable 12.10.48: UTF-8 front controller and renderer, new backend at `u5/`, update steps with utf8mb4/InnoDB conversion. Copied over an existing installation. [Release notes](docs/release-20.0.0-alpha.1.md) |
 
 The [historical branch index](https://github.com/u5cms/u5cms/blob/d86b2a7ecac79d6b9df385d38396e7084b274b98/docs/17.0.0-historical-branches.md) records all 31 former branch names and their exact recoverable commits. The historical links below open the original source trees.
 

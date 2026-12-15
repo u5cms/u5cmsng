@@ -125,8 +125,10 @@ final class Api
     {
         $app = App::get();
         $row = self::row((string)($in['name'] ?? ''));
+        // The editor shows characters; storage keeps &#NNN; for those Windows-1252 lacks (raw=1: as stored).
+        $show = empty($in['raw']) ? [Text::class, 'fromLegacySafe'] : static fn($v) => $v;
         $fields = [];
-        foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = (string)($row[$f . '_' . $i] ?? '');
+        foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = $show((string)($row[$f . '_' . $i] ?? ''));
         $files = [];
         $dir = $app->path('r/' . $row['name']);
         if ($row['typ'] !== 'p' && $row['typ'] !== 'c' && is_dir($dir)) {
@@ -136,7 +138,7 @@ final class Api
             }
         }
         self::json(['ok' => true, 'object' => ['name' => $row['name'], 'typ' => $row['typ'], 'archived' => (int)$row['deleted'] === 2,
-            'hidden' => (int)$row['hidden'], 'logins' => (string)$row['logins'], 'lastmut' => (int)$row['lastmut'],
+            'hidden' => (int)$row['hidden'], 'logins' => $show((string)$row['logins']), 'lastmut' => (int)$row['lastmut'],
             'operator' => (string)$row['operator'], 'home' => (int)$row['ishomepage'] === 1, 'fields' => $fields, 'files' => $files]]);
     }
 
@@ -153,8 +155,8 @@ final class Api
             [(string)($in['name'] ?? ''), (int)($in['lastmut'] ?? 0), (string)($in['operator'] ?? '')]);
         if (!$row) self::fail('This text version no longer exists.', 404);
         $fields = [];
-        foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = (string)($row[$f . '_' . $i] ?? '');
-        self::json(['ok' => true, 'fields' => $fields, 'logins' => (string)$row['logins'], 'hidden' => (int)$row['hidden']]);
+        foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = Text::fromLegacySafe((string)($row[$f . '_' . $i] ?? ''));
+        self::json(['ok' => true, 'fields' => $fields, 'logins' => Text::fromLegacySafe((string)$row['logins']), 'hidden' => (int)$row['hidden']]);
     }
 
     private static function requireFormdata(): void

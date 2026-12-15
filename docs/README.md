@@ -8,6 +8,8 @@ If this is your first visit to the backend, start with [Create and publish your 
 
 ![The real workshop questionnaire used in the illustrated lesson, filled with its first practice response.](images/handbook/04-questionnaire-filled.png)
 
+**u5CMS NG:** this branch is [u5CMS NG](ng.md), copied over an existing installation. Start with [what changes](ng.md), [the update](ng/upgrade.md) and [the new backend](ng/backend.md).
+
 ## Learn through complete examples
 
 Each tutorial gives the page object names, complete source to paste, the next action and the result to check. Create new exercise objects on a practice installation. Keep existing pages and shared fragments until you have checked what uses them.

@@ -63,8 +63,10 @@ with sync_playwright() as p:
     ok('save button enabled', page.is_enabled('#savebtn'))
     page.keyboard.press('Control+s')
     page.wait_for_function("document.getElementById('savestate').textContent.match(/Gespeichert|Saved/)", timeout=10000)
-    stored = page.evaluate("fetch('api.php?a=object&name=zzinclude',{credentials:'same-origin'}).then(r=>r.json())")
+    stored = page.evaluate("fetch('api.php?a=object&name=zzinclude&raw=1',{credentials:'same-origin'}).then(r=>r.json())")
     de = stored['object']['fields']['content_1']
+    shown = page.evaluate("fetch('api.php?a=object&name=zzinclude',{credentials:'same-origin'}).then(r=>r.json())")['object']['fields']['content_1']
+    ok('editor shows the characters again after reloading', marker in shown, shown[-60:])
     ok('stored with CRLF line ends', '\r\n' in de)
     ok('emoji stored as numeric reference (classic-safe)', '&#128512;' in de and '😀' not in de, de[-60:])
     ok('Windows-1252 characters stored as characters', 'Zürich café € “x”' in de)

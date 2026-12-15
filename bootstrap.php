@@ -14,11 +14,11 @@ if (!defined('U5NG_VERSION')) {
         if (is_file($file)) require $file;
     });
 
-    $u5ngDebug = getenv('U5NG_DEBUG') === '1';
-    error_reporting($u5ngDebug ? E_ALL : (E_ALL & ~E_NOTICE & ~E_WARNING & ~E_DEPRECATED & ~E_USER_DEPRECATED));
-    ini_set('display_errors', $u5ngDebug ? '1' : '0');
-    ini_set('default_charset', 'UTF-8');
-    mb_internal_encoding('UTF-8');
+    // NG never relies on PHP's character-set defaults (default_charset,
+    // mbstring's internal encoding): classic code sets them to Windows-1252 and
+    // page PHP depends on that, e.g. htmlspecialchars($x) without a charset.
+    // NG passes 'UTF-8' explicitly and sends its own Content-Type headers.
+    if (getenv('U5NG_DEBUG') === '1') { error_reporting(E_ALL); ini_set('display_errors', '1'); }
 
     $u5ngConfigFile = getenv('U5NG_CONFIG') ?: __DIR__ . '/config.php';
     if (!is_file($u5ngConfigFile)) {

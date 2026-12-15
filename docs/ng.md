@@ -1,0 +1,56 @@
+# u5CMS NG (version 20)
+
+[Documentation home](README.md) · [Update an installation](ng/upgrade.md) · [The new backend](ng/backend.md) · [Compatibility](ng/compatibility.md) · [Architecture and tests](ng/architecture.md)
+
+## Summary
+
+u5CMS NG is a new u5CMS that you copy over an existing installation. Signing in to the backend once runs `r/runonce.php`, which brings the database up to date. Stored pages, forms, records, logins and settings keep working. Visitor pages are delivered as UTF-8 by a new renderer, and editors get a new backend at `u5/` with live preview, a visual editor and version comparison. The classic backend stays available at `u5admin/`.
+
+**For** site owners, editors and maintainers of an existing u5CMS. **Version** 20.0.0-alpha.1, built on stable 12.10.48. **Scope** one installation: its files, database and configuration.
+
+![The NG editor with the source of a page on the left and the live preview of the site on the right.](images/ng/editor.png)
+
+## Choose your task
+
+| I want to… | Guide |
+| --- | --- |
+| Update my site and know what the update changes | [Copy over, sign in, check](ng/upgrade.md) |
+| Edit pages in the new backend | [The NG backend](ng/backend.md) |
+| Know what behaves exactly as before and what differs deliberately | [Compatibility](ng/compatibility.md) |
+| Sort or filter a `:dat` list by a submitted form field | [DAT additions](ng/dat.md) |
+| Understand the code, run the tests or continue the work | [Architecture and tests](ng/architecture.md) |
+
+## What is new
+
+| Area | Classic 12.10 | NG 20 |
+| --- | --- | --- |
+| Visitor pages | Windows-1252 | UTF-8, same markup and same source syntax |
+| Renderer | `render.inc.php`, one function | `src/Render/` (markup, objects, navigation, `:dat`), with the stored pages of the seed and a compatibility corpus rendering identically |
+| A failing `:dat` command | Stops the whole page on PHP 8 | Shows its message where the command stands; the rest of the page renders |
+| `:dat` on submitted fields | Fixed columns only | `~field ASC` sorting and `~field=value` filters |
+| Backend | PIDVESA frames (`u5admin/`) | Single-page backend at `u5/`; the classic backend remains |
+| Editing | Source | Source and a visual editor on the same source, live preview of the real site |
+| Database | MyISAM, utf8mb3 | InnoDB, utf8mb4 (converted by `r/runonce.php` after a backup) |
+| Updates | One script | The same script plus journalled, repeatable NG steps and an update report |
+
+## What stays
+
+Everything a visitor or a classic module relies on stays in place: the addresses (`index.php?c=…&l=…`), the object model (P, I, D, V, E, S, A), the source syntax and its definitions in the database, `[h:]` sections with HTML and PHP, the `:dat` positions a–n, form storage (`headcsv`/`datacsv`), logins and intranet membership, session cookies, uploads, serial mail, the calendar, PayPal, SAML, the evidence box and `config.php`. These modules run unchanged; the [compatibility page](ng/compatibility.md) explains how the two halves share one installation.
+
+## How it was checked
+
+| Check | Result |
+| --- | --- |
+| Release test suite of the classic line (55 tests: Rename, indexing, backup and restore, mail queue, form evolution across 28 release lines, trusted browsers, provisioning, update regression) run against the NG tree | 55 passed |
+| The same suite on an InnoDB/utf8mb4 schema | 55 passed |
+| Copy-over test: classic installation, NG copied over, sign-in, update twice | Tables converted once, one backup, `config.php` untouched |
+| Visitor pages before and after the copy-over (every object of the seed and the corpus in three languages, plus search, sitemap, login, fallbacks and request-driven `:dat`) | 120 + 18 identical after normalising the documented differences |
+| Browser test of the NG backend and of a form submitted on an NG page and on a classic page | 39 checks passed; stored records byte-identical |
+
+[Architecture and tests](ng/architecture.md#run-the-tests) gives the commands.
+
+## Limits of this alpha
+
+- NG has been exercised on the standard seed, the conference seed's schema and a purpose-built corpus. It has not yet run on a production site. Update a copy first, as [the update guide](ng/upgrade.md#before-you-start) describes.
+- The NG backend edits objects, metadata, access, code objects and form-record status. Uploads, Rename, copy, "where used", mailings, backups, language and size settings open the classic dialogs.
+- With trusted browsers or SAML, sign in through `u5admin/` first; the NG backend then uses the same session.

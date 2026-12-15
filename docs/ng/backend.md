@@ -1,0 +1,64 @@
+# The NG backend
+
+[u5CMS NG](../ng.md) · [Update an installation](upgrade.md) · [Editing pages](../editing.md)
+
+## Summary
+
+Open `u5/` beneath your site's address and sign in with your backend account. Choose an object on the left, edit it in the middle and watch the real site on the right. **Save** (Ctrl+S) stores a text version each time. The classic backend at `u5admin/` uses the same session and the same data, so you can switch at any time.
+
+**For** editors and administrators. **Version** NG 20.0.0-alpha.1. **You need** a backend account; code objects, the archive and form data follow the same higher-admin-rights settings as in the classic backend.
+
+![The NG editor: object list, source with syntax toolbar, live preview with Desktop, Mobile and 1:1 widths.](../images/ng/editor.png)
+
+## Edit and publish a page
+
+| Click or enter | Check before continuing |
+| --- | --- |
+| Press **Ctrl+K**, type part of a name or title, press Enter. | The object opens; its name stands above the editor. |
+| Choose the language button (for example **EN**). A dashed button marks a language without text. | The status line under the editor tells you which language visitors see while this one is empty. |
+| Type in the source. | The preview on the right follows after a moment. Nothing is public yet. |
+| Choose **Save** or press **Ctrl+S**. | **Saved** and the time appear beside the button. The page is public now. |
+| Choose **View page**. | The visitor page opens in a new tab. |
+
+The toolbar above the source inserts the syntax definitions of your installation; select text first to wrap it. **Insert object…** finds a page, image, album, document or link and offers its variants, such as *Large, centred* for an image or *Include content* for a page.
+
+## Use the visual editor
+
+Choose **Visual** above the editor. Headings, bold, italic, lists and line breaks appear formatted. Everything else stays what it is: an image reference, a `:dat` command, a form or an `[h:]` section with HTML or PHP appears as a labelled block that you can move or delete, and double-click to edit its source.
+
+![The visual editor showing headings and paragraphs; object references and HTML sections appear as labelled blocks.](../images/ng/visual.png)
+
+The visual editor is a view of the same source. Switching back to **Code** shows what it wrote. If a source contains spacing or closing marks that the visual editor would write differently, it asks before opening and changes nothing when you decline.
+
+## Compare and recover versions
+
+1. Choose **Versions**. The list shows every saved version with its time and editor.
+2. Select a version. The comparison shows removed lines in red and added lines in green, for the language you are editing.
+3. Choose **Put this version into the editor**, check the preview and save.
+
+If someone else saved the object while you were editing, saving shows who and when. Your text is kept as a version marked `(!)`. Choose **Load the newer version**, **Keep editing** or **Overwrite with my version**. The installation's `$checksaveversionconflictinbackend` setting applies as in the classic backend.
+
+## Images, documents and other objects
+
+Select the type above the list (**Images**, **Documents**, …). The form shows the fields the renderer uses for that type, for example *Alt text*, *Short caption* and *Long caption* for an image, in the language you choose. **Upload / replace file…**, **Rename…**, **Copy…** and **Where is it used…** under **More** open the classic dialogs; the list refreshes when the dialog closes.
+
+**New** creates an object. Names use `a–z`, `0–9` and `!`, with 4 to 20 characters; a leading `!` makes an intranet object.
+
+## Form data
+
+Choose **Form data**, then a form. Each record shows its submitted fields in columns. Change the **status** in its row, or type **staff notes** and leave the field; both save at once. Export and the remaining tools open the classic form-data view.
+
+![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
+
+## System
+
+**System** shows the last update with its steps, checks of the installation and the engine and collation of each table. Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
+
+## If the result differs
+
+| What you see | Where to look |
+| --- | --- |
+| The sign-in page returns after signing in | Cookies for the site are blocked, or the installation uses SAML or trusted browsers: sign in at `u5admin/` and open `u5/` again. |
+| *Session token missing or expired* | Reload the backend page; unsaved text stays in the editor until you reload, so copy it first. |
+| The preview is empty | Sign in again; the preview needs the backend session. |
+| A type or the archive is missing | Your account lacks higher admin rights for that area (`…RqHIADRI` settings in `config.php`). |
