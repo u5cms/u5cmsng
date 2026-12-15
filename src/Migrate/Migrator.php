@@ -1,0 +1,296 @@
+<?php
+namespace U5\Migrate;
+
+use U5\App;
+use U5\Db;
+
+/**
+ * u5CMS NG migrations, run by r/runonce.php after the classic schema upgrade.
+ *
+ * Rules:
+ *  - Every step inspects the actual state and is safe to repeat; supplying
+ *    runonce.php again with a later package changes nothing that is current.
+ *  - Stored business data is never rewritten. The utf8mb3 -> utf8mb4
+ *    conversion keeps every stored byte (the encodings are identical for the
+ *    characters utf8mb3 can hold); tables in an unexpected state are left
+ *    alone and reported.
+ *  - A step that fails is recorded and the remaining steps continue.
+ *
+ * The outcome is kept in u5ng_meta ("update_report") and shown in the backend.
+ */
+final class Migrator
+{
+    /** Tables of the classic schema that may be converted. */
+    public const CORE_TABLES = [
+        'accounts', 'formdata', 'inserts', 'intranetmembers', 'intranetmembers_log', 'intranetsalt', 'languages',
+        'loginattempts', 'loginglobals', 'mailing', 'mailingcron', 'resources', 'resources_log', 'sizes',
+        'titlefixum', 'trxlog',
+    ];
+
+    private App $app;
+    private Db $db;
+    private array $steps = [];
+
+    private function __construct(App $app)
+    {
+        $this->app = $app;
+        $this->db = $app->db();
+    }
+
+    /** Before the classic upgrade: all syntax rows as they are now. */
+    public static function snapshotInserts(): array
+    {
+        $db = App::get()->db();
+        return $db->tableExists('inserts') ? $db->all('SELECT * FROM inserts ORDER BY id') : [];
+    }
+
+    public static function run(array $state = []): array
+    {
+        @set_time_limit(0);
+        @ignore_user_abort(true);
+        $m = new self(App::get());
+        $lock = 'u5ng_migrate_' . $m->app->config->get('db');
+        if (!(int)$m->db->value('SELECT GET_LOCK(?, 0)', [$lock])) {
+            return ['version' => U5NG_VERSION, 'time' => time(), 'steps' => [['id' => 'lock', 'status' => 'skipped', 'detail' => 'Another update is running.']]];
+        }
+        try {
+            $m->step('journal', fn() => $m->journal());
+            $m->step('custom-syntax', fn() => $m->restoreInserts($state['custom_inserts'] ?? []));
+            $m->step('database-utf8mb4-innodb', fn() => $m->convertDatabase());
+            $m->step('stylesheet-exports', fn() => $m->repairExports());
+            $m->step('inventory', fn() => $m->inventory());
+            foreach ($state['errors'] ?? [] as $e) $m->steps[] = ['id' => 'pre', 'status' => 'error', 'detail' => $e];
+            $report = ['version' => U5NG_VERSION, 'time' => time(), 'steps' => $m->steps];
+            $m->step('version', function () use ($m, &$report) {
+                $previous = $m->meta('version');
+                $m->setMeta('version', U5NG_VERSION);
+                if ($previous === null) $m->setMeta('installed', (string)time());
+                $m->app->trxlog('update to u5CMS NG ' . U5NG_VERSION, (string)($_SERVER['PHP_AUTH_USER'] ?? ''));
+                return $previous === null ? 'First u5CMS NG update of this installation.' : 'Previous version: ' . $previous;
+            });
+            $report['steps'] = $m->steps;
+            try { $m->setMeta('update_report', json_encode($report, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)); } catch (\Throwable $e) {}
+            return $report;
+        } finally {
+            try { $m->db->value('SELECT RELEASE_LOCK(?)', [$lock]); } catch (\Throwable $e) {}
+        }
+    }
+
+    private function step(string $id, callable $fn): void
+    {
+        $t = microtime(true);
+        try {
+            $detail = $fn();
+            $status = is_array($detail) ? ($detail['status'] ?? 'ok') : 'ok';
+            $entry = ['id' => $id, 'status' => $status, 'detail' => is_array($detail) ? ($detail['detail'] ?? '') : (string)$detail];
+            if (is_array($detail) && isset($detail['data'])) $entry['data'] = $detail['data'];
+        } catch (\Throwable $e) {
+            $entry = ['id' => $id, 'status' => 'error', 'detail' => $e->getMessage()];
+            error_log('u5CMS NG migration ' . $id . ': ' . $e->getMessage());
+        }
+        $entry['seconds'] = round(microtime(true) - $t, 3);
+        $this->steps[] = $entry;
+        try {
+            if ($this->db->tableExists('u5ng_migrations')) {
+                $this->db->exec('REPLACE INTO u5ng_migrations (id, applied_at, status, detail) VALUES (?,?,?,?)',
+                    [$id, time(), $entry['status'], mb_substr((string)$entry['detail'], 0, 60000)]);
+            }
+        } catch (\Throwable $e) { /* the journal is informational */ }
+    }
+
+    // ------------------------------------------------------------ steps
+
+    private function journal(): string
+    {
+        $this->db->exec('CREATE TABLE IF NOT EXISTS u5ng_migrations (
+            id VARCHAR(80) NOT NULL PRIMARY KEY, applied_at INT NOT NULL, status VARCHAR(20) NOT NULL, detail MEDIUMTEXT
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci');
+        $this->db->exec('CREATE TABLE IF NOT EXISTS u5ng_meta (
+            k VARCHAR(80) NOT NULL PRIMARY KEY, v MEDIUMTEXT
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci');
+        return 'Journal tables are present.';
+    }
+
+    public function meta(string $k): ?string
+    {
+        try { $v = $this->db->value('SELECT v FROM u5ng_meta WHERE k=?', [$k]); } catch (\Throwable $e) { return null; }
+        return $v === null ? null : (string)$v;
+    }
+
+    public function setMeta(string $k, string $v): void
+    {
+        $this->db->exec('REPLACE INTO u5ng_meta (k, v) VALUES (?,?)', [$k, $v]);
+    }
+
+    /** Re-add syntax rows the site defined itself (opening token unknown to the canonical set). */
+    private function restoreInserts(array $before): array
+    {
+        if (!$before) return ['status' => 'ok', 'detail' => 'No earlier syntax rows to compare.'];
+        $now = $this->db->all('SELECT source1, source2 FROM inserts');
+        $known = [];
+        foreach ($now as $r) $known[(string)$r['source1'] . "\x00" . (string)$r['source2']] = true;
+        $restored = [];
+        foreach ($before as $r) {
+            $key = (string)$r['source1'] . "\x00" . (string)$r['source2'];
+            if (isset($known[$key]) || trim((string)$r['source1']) === '') continue;
+            $this->db->exec('INSERT INTO inserts (cat, human, source1, target1, source2, target2, betweensources, betweentargets, insstring, ischaracter, isblockelement) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                [$r['cat'], $r['human'], $r['source1'], $r['target1'], $r['source2'], $r['target2'], $r['betweensources'], $r['betweentargets'], $r['insstring'], $r['ischaracter'], $r['isblockelement']]);
+            $known[$key] = true;
+            $restored[] = (string)$r['source1'];
+        }
+        return ['status' => 'ok', 'detail' => $restored ? 'Kept site-specific syntax definitions: ' . implode(' ', $restored) : 'No site-specific syntax definitions.', 'data' => $restored];
+    }
+
+    /**
+     * MyISAM/utf8mb3 -> InnoDB/utf8mb4_general_ci for the classic tables.
+     * Only tables in the expected classic state are touched, after a backup.
+     */
+    private function convertDatabase(): array
+    {
+        $cfg = $this->app->config;
+        if ((string)$cfg->get('u5ng_convert_database', 'yes') === 'no') {
+            return ['status' => 'skipped', 'detail' => "Disabled by \$u5ng_convert_database='no'."];
+        }
+        if (!(int)$this->db->value("SELECT COUNT(*) FROM INFORMATION_SCHEMA.ENGINES WHERE ENGINE='InnoDB' AND SUPPORT IN ('YES','DEFAULT')")) {
+            return ['status' => 'skipped', 'detail' => 'InnoDB is not available on this database server.'];
+        }
+        $todo = [];
+        $notes = [];
+        $bytes = 0;
+        foreach (self::CORE_TABLES as $t) {
+            $info = $this->db->one('SELECT ENGINE, TABLE_COLLATION, DATA_LENGTH + INDEX_LENGTH AS size FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?', [$t]);
+            if (!$info) continue;
+            $collations = array_column($this->db->all('SELECT DISTINCT COLLATION_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLLATION_NAME IS NOT NULL', [$t]), 'COLLATION_NAME');
+            $collations[] = $info['TABLE_COLLATION'];
+            $unexpected = array_diff(array_unique($collations), ['utf8mb3_general_ci', 'utf8_general_ci', 'utf8mb4_general_ci']);
+            if ($unexpected) {
+                $notes[] = $t . ' left unchanged (collation ' . implode(', ', $unexpected) . ')';
+                continue;
+            }
+            $needEngine = strcasecmp((string)$info['ENGINE'], 'InnoDB') !== 0;
+            $needCharset = (bool)array_diff(array_unique($collations), ['utf8mb4_general_ci']);
+            if ($needEngine || $needCharset) {
+                $todo[$t] = [$needEngine, $needCharset];
+                $bytes += (int)$info['size'];
+            }
+        }
+        if (!$todo) return ['status' => 'ok', 'detail' => 'All classic tables already use InnoDB and utf8mb4.' . ($notes ? ' ' . implode('; ', $notes) . '.' : '')];
+
+        $maxMb = (int)$cfg->get('u5ng_convert_database_max_mb', 2048);
+        if ($bytes > $maxMb * 1048576) {
+            return ['status' => 'skipped', 'detail' => 'The tables hold ' . round($bytes / 1048576) . " MB (limit $maxMb MB, \$u5ng_convert_database_max_mb). Run the conversion from the backend in a quiet window."];
+        }
+        $backup = $this->backup(array_keys($todo));
+        $done = [];
+        foreach ($todo as $t => [$needEngine, $needCharset]) {
+            try {
+                if ($needEngine) $this->db->exec("ALTER TABLE `$t` ENGINE=InnoDB ROW_FORMAT=DYNAMIC");
+                if ($needCharset) $this->db->exec("ALTER TABLE `$t` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+                $done[] = $t;
+            } catch (\Throwable $e) {
+                $notes[] = $t . ' not converted: ' . $e->getMessage();
+            }
+        }
+        return [
+            'status' => count($done) === count($todo) ? 'ok' : 'partial',
+            'detail' => 'Converted ' . count($done) . ' of ' . count($todo) . ' tables to InnoDB/utf8mb4. Backup: ' . $backup . '.'
+                . ($notes ? ' ' . implode('; ', $notes) . '.' : ''),
+            'data' => ['converted' => $done, 'backup' => $backup],
+        ];
+    }
+
+    /** SQL dump of the given tables into the protected fileversions/ directory. */
+    public function backup(array $tables): string
+    {
+        $dir = $this->app->path('fileversions');
+        if (!is_dir($dir) || !is_writable($dir)) throw new \RuntimeException('fileversions/ is not writable; no backup, no conversion.');
+        $gz = function_exists('gzopen');
+        $name = 'u5ng-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.sql' . ($gz ? '.gz' : '');
+        $path = $dir . '/' . $name;
+        $h = $gz ? gzopen($path, 'wb6') : fopen($path, 'wb');
+        if (!$h) throw new \RuntimeException('Cannot create the backup file; no conversion.');
+        $w = static function (string $s) use ($h, $gz) {
+            $n = $gz ? gzwrite($h, $s) : fwrite($h, $s);
+            if ($n === false || $n < strlen($s)) throw new \RuntimeException('Cannot write the backup file; no conversion.');
+        };
+        try {
+            $w("-- u5CMS NG backup before the utf8mb4/InnoDB conversion, " . date('c') . "\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
+            foreach ($tables as $t) {
+                $create = $this->db->one("SHOW CREATE TABLE `$t`");
+                $w("DROP TABLE IF EXISTS `$t`;\n" . ($create['Create Table'] ?? array_values($create)[1]) . ";\n");
+                $st = $this->db->pdo()->query("SELECT * FROM `$t`", \PDO::FETCH_NUM);
+                $batch = [];
+                $size = 0;
+                $flush = function () use (&$batch, &$size, $w, $t) {
+                    if ($batch) $w("INSERT INTO `$t` VALUES\n" . implode(",\n", $batch) . ";\n");
+                    $batch = [];
+                    $size = 0;
+                };
+                while (($row = $st->fetch()) !== false) {
+                    $vals = array_map(fn($v) => $v === null ? 'NULL' : $this->db->quote((string)$v), $row);
+                    $line = '(' . implode(',', $vals) . ')';
+                    $batch[] = $line;
+                    $size += strlen($line);
+                    if ($size > 512000) $flush();
+                }
+                $flush();
+                $w("\n");
+            }
+        } catch (\Throwable $e) {
+            $gz ? gzclose($h) : fclose($h);
+            @unlink($path);
+            throw $e;
+        }
+        $gz ? gzclose($h) : fclose($h);
+        @chmod($path, 0600);
+        return 'fileversions/' . $name;
+    }
+
+    /**
+     * Stylesheet exports are written in Windows-1252 by the classic exporter.
+     * Visitor pages are UTF-8 now, so a stylesheet with non-ASCII characters
+     * declares its own encoding.
+     */
+    private function repairExports(): string
+    {
+        $fixed = [];
+        foreach (glob($this->app->path('r/css*.css')) ?: [] as $file) {
+            if (self::declareStylesheetCharset($file)) $fixed[] = basename($file);
+        }
+        return $fixed ? 'Declared the encoding of: ' . implode(', ', $fixed) : 'Stylesheet exports need no change.';
+    }
+
+    public static function declareStylesheetCharset(string $file): bool
+    {
+        $bytes = @file_get_contents($file);
+        if ($bytes === false || $bytes === '' || !preg_match('/[\x80-\xFF]/', $bytes)) return false;
+        if (str_starts_with($bytes, "\xEF\xBB\xBF") || stripos(ltrim(substr($bytes, 0, 64)), '@charset') === 0) return false;
+        if (mb_check_encoding($bytes, 'UTF-8')) return false;   // already UTF-8 text
+        return file_put_contents($file, '@charset "windows-1252";' . "\n" . $bytes) !== false;
+    }
+
+    /** What this installation uses: helps to plan the next steps after an update. */
+    private function inventory(): array
+    {
+        $types = [];
+        foreach ($this->db->all('SELECT typ, deleted, COUNT(*) n FROM resources GROUP BY typ, deleted') as $r) {
+            $types[$r['typ'] . ($r['deleted'] == 2 ? ' (archived)' : ($r['deleted'] == 1 ? ' (deleted)' : ''))] = (int)$r['n'];
+        }
+        $like = static fn(string $needle) => "(content_1 LIKE '%$needle%' OR content_2 LIKE '%$needle%' OR content_3 LIKE '%$needle%' OR content_4 LIKE '%$needle%' OR content_5 LIKE '%$needle%')";
+        $count = fn(string $needle, string $extra = '') => (int)$this->db->value('SELECT COUNT(*) FROM resources WHERE deleted!=1 ' . $extra . ' AND ' . $like($needle));
+        $usage = [
+            'pages with PHP ([h:]<?php)' => $count('<?php'),
+            'pages with :dat commands' => $count(':dat]'),
+            'pages with forms ([fo:])' => $count('[fo:]'),
+            'pages with editable records ([mf]/[mfs])' => $count('[mf'),
+            'pages with file uploads' => $count('upload"></script>'),
+            'pages with HTML sections ([h:])' => $count('[h:]'),
+            'intranet objects (!name)' => (int)$this->db->value("SELECT COUNT(*) FROM resources WHERE deleted!=1 AND name LIKE '!%'"),
+            'objects with logins' => (int)$this->db->value("SELECT COUNT(*) FROM resources WHERE deleted!=1 AND TRIM(COALESCE(logins,''))!=''"),
+            'form records' => (int)$this->db->value('SELECT COUNT(*) FROM formdata'),
+            'forms with records' => (int)$this->db->value('SELECT COUNT(DISTINCT formname) FROM formdata'),
+        ];
+        $langs = $this->db->one('SELECT lan1na, lan2na, lan3na, lan4na, lan5na FROM languages') ?? [];
+        return ['status' => 'ok', 'detail' => 'Inventory recorded.', 'data' => ['objects' => $types, 'usage' => $usage, 'languages' => array_values(array_filter($langs, static fn($v) => trim((string)$v) !== ''))]];
+    }
+}

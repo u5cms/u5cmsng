@@ -42,3 +42,17 @@ function u5StylesheetExport($source,$stamp,$before,$after) {
     }
     return implode('',$parts);
 }
+
+/*
+ * u5CMS NG: visitor pages are UTF-8, while exports keep the Windows-1252
+ * bytes of the CMS. A stylesheet (css* object) that contains non-ASCII
+ * characters therefore declares its encoding; browsers honour @charset
+ * regardless of the page encoding. Scripts and the HTML template are not
+ * changed here.
+ */
+function u5StylesheetBytes($name,$bytes) {
+    if (strpos((string)$name,'css')!==0 || !preg_match('/[\x80-\xFF]/',$bytes)) return $bytes;
+    if (strncmp($bytes,"\xEF\xBB\xBF",3)===0 || stripos(ltrim(substr($bytes,0,64)),'@charset')===0) return $bytes;
+    if (function_exists('mb_check_encoding') && mb_check_encoding($bytes,'UTF-8')) return $bytes;
+    return '@charset "windows-1252";'."\n".$bytes;
+}

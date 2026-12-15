@@ -87,6 +87,8 @@ final class Front
         // Classic form handlers expect Windows-1252 posts; browsers then send
         // other characters as &#NNN; - exactly as on the earlier pages.
         $html = preg_replace_callback('/<form\b(?![^>]*accept-charset)([^>]*)>/i', static fn($m) => '<form accept-charset="windows-1252"' . $m[1] . '>', $html);
+        // Script exports of the CMS (r/...) are Windows-1252 files.
+        $html = preg_replace_callback('/<script\b(?![^>]*\bcharset\s*=)([^>]*\bsrc\s*=\s*["\'](?:f\.php\?f=)?r\/[^>]*)>/i', static fn($m) => '<script charset="windows-1252"' . $m[1] . '>', $html);
         return $html;
     }
 

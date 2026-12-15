@@ -1,53 +1,22 @@
 <?php
-$sql_a="SET storage_engine=MYISAM;";
-$result_a=mysql_query($sql_a);
-$sql_a="ALTER TABLE accounts ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE formdata ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE inserts ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE intranetmembers ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE intranetmembers_log ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE intranetsalt ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE languages ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE loginattempts ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE loginglobals ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE mailing ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE mailingcron ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE resources ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE resources_log ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE sizes ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE titlefixum ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
-
-$sql_a="ALTER TABLE trxlog ENGINE = MyISAM, DEFAULT CHARSET=utf8;";
-$result_a=mysql_query($sql_a);
+/*
+ * u5CMS update entry point (r/runonce.php).
+ *
+ * The backend runs this file once after an update package has been copied
+ * over an installation, then removes it (u5admin/zr.php, endrunonce.php).
+ * Supplying it again with a later package must always be safe.
+ *
+ *   1. src/Migrate/runonce-pre.php   remembers site-specific syntax rows
+ *   2. the classic schema upgrade    (unchanged from 12.10.48, except that it
+ *                                     no longer forces every table to MyISAM)
+ *   3. src/Migrate/runonce-post.php  u5CMS NG migrations: journal tables,
+ *                                     utf8mb4/InnoDB conversion with backup,
+ *                                     export repair and the update report
+ *
+ * Steps 1 and 3 never stop the classic upgrade: their errors are recorded in
+ * the update report (backend, "Update report") and in the PHP error log.
+ */
+require dirname(__DIR__) . '/src/Migrate/runonce-pre.php';
 
 // START: Fix language columns in PHP-code in content
 
@@ -593,7 +562,7 @@ $num_a = mysql_num_rows($result_a);
 for ($i_a=0; $i_a<$num_a; $i_a++) {
 $row_a = mysql_fetch_array($result_a);
 
-if (file_put_contents('../r/'.$row_a['name'].'.css',u5StylesheetExport($row_a['content_1'].' ',$t,$beforets,$afterts))) {
+if (file_put_contents('../r/'.$row_a['name'].'.css',u5StylesheetBytes($row_a['name'],u5StylesheetExport($row_a['content_1'].' ',$t,$beforets,$afterts)))) {
 echo '<!--w ../r/ ok -->';
 }
 else echo '<script>alert("PROBLEM: The server can store your data but not write the consequent output file '.$row_a['name'].'.\n\nEFFECTS: The data you typed is stored but you won\'t see any effects in the layout.\n\nSOLUTION: CHMOD the folder named \'r\' RECURSIVELY (incl. all its files, subfolders a.s.o.) e. g. to 777 e. g. with FileZilla.");</script>';
@@ -647,6 +616,7 @@ unlink('../js/jquery-3.3.1.min.js');
 require_once dirname(__DIR__).'/evidence/migrate.php';
 u5EvidenceMigrateSchema();
 include('../u5admin/putcss.inc.php');
+require dirname(__DIR__) . '/src/Migrate/runonce-post.php';
 ?>
 <script>
 setTimeout("alert('Your DB has been updated. If you are going to experience a loop now, delete the file runonce.php in the folder r of your u5CMS installation on your server!')",1111);
