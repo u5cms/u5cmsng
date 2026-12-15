@@ -61,11 +61,13 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | Command | What it proves |
 | --- | --- |
 | `tests/run-classic-suite.sh` | The non-browser release tests of the classic line pass on this tree (55 tests). Run it on a 12.10.48 tree for the baseline. |
-| `tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE` | A classic installation with seed and corpus, NG copied over, sign-in, update twice, then every visitor page and a set of special requests compared with the untouched copy. |
+| `tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE` | A classic installation with seed and corpus, NG copied over, sign-in, update twice, then every visitor page (signed out and signed in) and a set of special requests compared with the untouched copy. `U5_DROPIN_SEED=u5conference.sql` uses the conference seed. |
 | `tests/compare-frontend.py CLASSIC_URL NG_URL` | Page-by-page comparison of two installations on one database. `--show N` prints differing lines; `--queries "c=_sitemap&l=de …"` adds requests. |
-| `tests/ng-backend-browser.py NG_URL [SHOTS] [CLASSIC_URL]` | Sign-in, edit, preview, save, versions, conflict, visual round trip on every page, object lifecycle, `:dat` additions, code export, a form submitted in a real browser on NG and classic pages, form data and system views. |
+| `tests/ng-backend-browser.py NG_URL [SHOTS] [CLASSIC_URL]` | Sign-in, edit, preview, save, versions, conflict, visual round trip on every page, typing in the visual editor, object lifecycle, `:dat` additions, code export, a form submitted in a real browser on NG and classic pages, form data and system views. |
 
-`tests/fixtures/corpus.sql` holds the comparison corpus: form records with semicolons, accents, markup and numeric references; a page with every `:dat` variant; pages with PHP that use `gfdf`, `def()`, `render()`, the database, shared variables and `global`; and a page with every syntax definition and object variant. Load it into a practice database only.
+| `php tests/ng-text-roundtrip.php HOST USER PASSWORD DATABASE` | Every stored text of a database survives the editor's load and save conversion unchanged. |
+
+`tests/fixtures/corpus.sql` holds the comparison corpus: form records with semicolons, accents, markup and numeric references; a page with every `:dat` variant; pages with PHP that use `gfdf`, `def()`, `render()`, the database, shared variables, `global` and functions that depend on PHP's character-set defaults; and a page with every syntax definition and object variant. Load it into a practice database only.
 
 ## Rules for the next replacement
 

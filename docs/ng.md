@@ -43,9 +43,12 @@ Everything a visitor or a classic module relies on stays in place: the addresses
 | --- | --- |
 | Release test suite of the classic line (55 tests: Rename, indexing, backup and restore, mail queue, form evolution across 28 release lines, trusted browsers, provisioning, update regression) run against the NG tree | 55 passed |
 | The same suite on an InnoDB/utf8mb4 schema | 55 passed |
-| Copy-over test: classic installation, NG copied over, sign-in, update twice | Tables converted once, one backup, `config.php` untouched |
-| Visitor pages before and after the copy-over (every object of the seed and the corpus in three languages, plus search, sitemap, login, fallbacks and request-driven `:dat`) | 120 + 18 identical after normalising the documented differences |
-| Browser test of the NG backend and of a form submitted on an NG page and on a classic page | 39 checks passed; stored records byte-identical |
+| Copy-over test with the standard seed and with the conference seed: classic installation, NG copied over, sign-in, update twice | Tables converted once, one backup, `config.php` untouched; the backup restores byte-identical data |
+| Visitor pages before and after the copy-over: every object in every language, signed out and signed in, plus search, sitemap, login, fallbacks and request-driven `:dat` | Standard seed with corpus 123 + 123 + 18, conference seed 171 + 171, all identical after normalising the documented differences |
+| Browser test of the NG backend, of typing in the visual editor and of a form submitted on an NG page and on a classic page | 43 checks passed; stored records byte-identical |
+| Stored texts of both seeds through the editor's load and save conversion | 539 texts, all reproduced exactly |
+
+On the seed pages the NG front controller answered in 6.9 ms on average where the classic one took 12.5 ms (PHP built-in server, no opcode cache), because objects and syntax definitions are read once per request.
 
 [Architecture and tests](ng/architecture.md#run-the-tests) gives the commands.
 

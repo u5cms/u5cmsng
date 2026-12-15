@@ -13,12 +13,13 @@ Copy the NG package over the installation, keep your `config.php` and your `r/` 
 1. Make a copy of the site: all files and a database dump. Update the copy first and check the workflows your site uses.
 2. Note local changes to application files. Files you edited inside the CMS directory are overwritten when the package contains a file of the same name. `config.php`, `favicon.ico` and your `r/` and `fileversions/` content are not part of the package.
 3. Finish or cancel a running Rename.
+4. NG 20 builds on the stable line. An installation of a development line (V13–V17) is outside this alpha: its typed code objects, phrase search and OpenID Connect modules are not part of this tree. The update report shows a `base-line` warning for such an installation.
 
 ## Procedure
 
 | Step | Action | Check before continuing |
 | --- | --- | --- |
-| 1 | Unpack the package. Remove `r/` from the unpacked files **except** `r/runonce.php`. | The unpacked tree contains `r/runonce.php` and no other file under `r/`. |
+| 1 | Unpack `u5cms-ng-<version>-update.zip`. It contains `r/runonce.php` and nothing else under `r/`, and no `config.php`, `favicon.ico`, `fileversions/` or database seed. (From a full tree, remove those yourself.) | The unpacked tree contains `r/runonce.php` and no other file under `r/`. |
 | 2 | Copy the unpacked tree over the installation directory. | `index.php`, `index-classic.php`, `bootstrap.php`, `src/` and `u5/` exist beside your `config.php`. |
 | 3 | Open `u5/` (or `u5admin/`) beneath the installation address and sign in. | In `u5/` a banner reports the waiting update. Choose **Run update now**. The classic backend runs it on sign-in. |
 | 4 | Open **System** in the NG backend. | **Last update** lists the steps with `ok`; **Checks** shows `r/runonce.php` as processed. |
@@ -32,6 +33,7 @@ Copy the NG package over the installation, keep your `config.php` and your `r/` 
 | --- | --- | --- |
 | *(classic upgrade)* | The schema upgrade of 12.10.48: language columns, login tables, syntax definitions, template dependencies, stylesheet export. | Unchanged, with two refinements: it no longer converts every table to MyISAM, and it widens `logins` and `mailsubject` only when they still have their old type. |
 | `journal` | Creates `u5ng_migrations` and `u5ng_meta`. | No change when present. |
+| `base-line` | Checks that the installation belongs to the stable line. | Reports a warning for a development-line installation. |
 | `custom-syntax` | Restores rows of the `inserts` table that your site added. The classic upgrade replaces the table with the canonical definitions. | Lists the restored opening tokens. |
 | `database-utf8mb4-innodb` | Writes `fileversions/u5ng-backup-<date>.sql.gz`, then converts the classic tables to InnoDB and `utf8mb4_general_ci`. Stored bytes do not change. A table with another collation is left alone and named in the report. | Tables already converted are skipped; no second backup. |
 | `code-exports` | Writes exported stylesheets and scripts that contain non-ASCII characters as UTF-8 with a byte order mark. | No change when current. |

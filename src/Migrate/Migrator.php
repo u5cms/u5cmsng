@@ -55,6 +55,7 @@ final class Migrator
         }
         try {
             $m->step('journal', fn() => $m->journal());
+            $m->step('base-line', fn() => $m->baseLine());
             $m->step('custom-syntax', fn() => $m->restoreInserts($state['custom_inserts'] ?? []));
             $m->step('database-utf8mb4-innodb', fn() => $m->convertDatabase());
             $m->step('code-exports', fn() => $m->repairExports());
@@ -109,6 +110,21 @@ final class Migrator
             k VARCHAR(80) NOT NULL PRIMARY KEY, v MEDIUMTEXT
           ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci');
         return 'Journal tables are present.';
+    }
+
+    /**
+     * NG 20 builds on the stable 12.10 line. The development lines V14-V17
+     * rename code objects (base!css, htmltemplate!html) and add modules that
+     * this tree does not contain; such an installation is reported.
+     */
+    private function baseLine(): array
+    {
+        $typed = (int)$this->db->value("SELECT COUNT(*) FROM resources WHERE typ='c' AND deleted!=1 AND name REGEXP '![a-z]+$'");
+        $files = array_filter(['codeassets.inc.php', 'search-core.inc.php', 'oidc.inc.php', 'render/markup.inc.php'], fn($f) => is_file($this->app->path($f)));
+        if (!$typed && !$files) return ['status' => 'ok', 'detail' => 'Installation of the stable line.'];
+        return ['status' => 'warning', 'detail' => 'This installation carries features of a development line (V14-V17): '
+            . ($typed ? $typed . ' typed code objects' : '') . ($typed && $files ? ', ' : '') . implode(', ', $files)
+            . '. u5CMS NG 20 is built on stable 12.10.48 and does not include those modules; check the backend for code objects and restore the matching release if they are needed.'];
     }
 
     public function meta(string $k): ?string

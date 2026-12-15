@@ -164,7 +164,7 @@ table.records { border-collapse: collapse; font-size: 13px; background: var(--pa
 .steps b { font-family: var(--mono); font-size: 12.5px; }
 .steps i { font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
 .steps li.error i { background: var(--bad-soft); color: var(--bad); }
-.steps li.skipped i, .steps li.partial i { background: var(--soft); color: var(--warn); }
+.steps li.skipped i, .steps li.partial i, .steps li.warning i { background: var(--soft); color: var(--warn); }
 .kv { margin-top: 10px; font-size: 13px; border-collapse: collapse; }
 .kv td { padding: 2px 14px 2px 0; }
 .kv td:last-child { font-family: var(--mono); text-align: right; }

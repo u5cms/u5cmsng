@@ -3,6 +3,7 @@
 #
 #   tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE [WORKDIR]
 #   U5_DROPIN_SEED=u5conference.sql tests/dropin-upgrade-test.sh ...   (the conference seed)
+#   U5_DROPIN_PACKAGE=/path/to/unpacked-update-zip tests/dropin-upgrade-test.sh ...   (test the package itself)
 #
 # 1. Installs the classic release into WORKDIR with its standard database
 #    (plus the compatibility corpus), lets its own runonce.php run and records
@@ -45,13 +46,20 @@ echo "classic installation ready ($(sql 'SELECT COUNT(*) FROM resources') resour
 cp -r "$WORK/site" "$WORK/classic"
 kill "$PID_A"; wait "$PID_A" 2>/dev/null
 ( cd "$WORK/classic" && exec php -S 127.0.0.1:$PORT_A >"$WORK/classic.log" 2>&1 ) & PID_A=$!
-( cd "$NG" && tar --exclude=.git --exclude=./config.php --exclude='./r/*' --exclude=./tests --exclude=./temp -cf - . ) | ( cd "$WORK/site" && tar -xf - ) || fail "copy over"
-cp "$NG/r/runonce.php" "$WORK/site/r/runonce.php"
+if [ -n "${U5_DROPIN_PACKAGE:-}" ]; then
+  # An unpacked update package is copied exactly as it is.
+  ( cd "$U5_DROPIN_PACKAGE" && tar -cf - . ) | ( cd "$WORK/site" && tar -xf - ) || fail "copy over"
+  RUNONCE="$U5_DROPIN_PACKAGE/r/runonce.php"
+else
+  ( cd "$NG" && tar --exclude=.git --exclude=./config.php --exclude='./r/*' --exclude=./tests --exclude=./temp -cf - . ) | ( cd "$WORK/site" && tar -xf - ) || fail "copy over"
+  RUNONCE="$NG/r/runonce.php"
+  cp "$RUNONCE" "$WORK/site/r/runonce.php"
+fi
 ( cd "$WORK/site" && exec php -S 127.0.0.1:$PORT_B >"$WORK/ng.log" 2>&1 ) & PID_B=$!
 sleep 1
 
 for run in 1 2; do
-  cp "$NG/r/runonce.php" "$WORK/site/r/runonce.php"
+  cp "$RUNONCE" "$WORK/site/r/runonce.php"
   login "http://127.0.0.1:$PORT_B" "$WORK/jar-b"
   code=$(curl -s -b "$WORK/jar-b" -o "$WORK/ng-zr-$run.html" -w '%{http_code}' "http://127.0.0.1:$PORT_B/u5admin/zr.php")
   [ "$code" = 200 ] || fail "zr.php returned $code (run $run)"

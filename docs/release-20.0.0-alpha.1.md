@@ -19,6 +19,6 @@ The update no longer converts every table to MyISAM, and it widens the `logins` 
 
 ## Validation
 
-The 55 non-browser release tests of the classic line pass on the NG tree and on an InnoDB/utf8mb4 schema. A copy-over test installs 12.10.48 with its seed and a comparison corpus, copies NG over it, signs in and updates twice; 120 visitor pages and 18 special requests are identical before and after once the documented differences are normalised. A browser test covers the backend and submits a form on an NG page and on a classic page; the stored records are byte-identical. NG has not yet run on a production site: update a copy first.
+The 55 non-browser release tests of the classic line pass on the NG tree and on an InnoDB/utf8mb4 schema. A copy-over test installs 12.10.48 with a seed and a comparison corpus, copies NG over it, signs in and updates twice. With the standard seed 123 visitor pages signed out, the same 123 signed in and 18 special requests are identical before and after once the documented differences are normalised; with the conference seed 171 pages signed out and signed in. A browser test with 43 checks covers the backend, types in the visual editor and submits a form on an NG page and on a classic page; the stored records are byte-identical. NG has not yet run on a production site: update a copy first.
 
 No setting in `config.php` changes. To go back, copy 12.10.48 over the installation; its code reads the converted tables.
