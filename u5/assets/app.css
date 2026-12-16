@@ -193,3 +193,10 @@ body.login { display: grid; place-items: center; }
   .vwrap { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+.pv-fit { margin-left: auto; align-self: center; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.pv-fit.ok::before { content: "\2713  "; color: #1a7f4f; }
+.pv-fit.warn { color: #9a5b00; }
+.pv-fit.warn::before { content: "\26A0  "; }
+#smallscreens p { margin: 8px 0; }
+#fitlist a { color: inherit; }

@@ -246,6 +246,26 @@ with sync_playwright() as p:
     vers = page.evaluate("fetch('api.php?a=versions&name=cssresponsive',{credentials:'same-origin'}).then(r=>r.json())")
     ok('each switch is an ordinary saved version of cssresponsive', len(vers.get('versions', [])) >= 3, len(vers.get('versions', [])))
 
+    # --- does every page fit a phone? One page with a box of fixed width does not.
+    wn = 'zzfi' + str(int(time.time()) % 100000)
+    page.evaluate(post, ['create', {'name': wn, 'typ': 'p'}])
+    made = page.evaluate("n=>fetch('api.php?a=object&name='+n,{credentials:'same-origin'}).then(r=>r.json())", wn)['object']
+    page.evaluate(post, ['save', {'name': wn, 'lastmut': made['lastmut'], 'fields': {'content_1': '[h:]<div id="fixedbox" style="width:900px;background:#eee">A box of fixed width</div>[:h]', 'title_1': 'Fit'}}])
+    page.goto(BASE + '/u5/'); page.click('.views button:nth-child(3)'); page.wait_for_selector('#fitcheck', timeout=10000)
+    page.click('#fitcheck'); page.wait_for_selector('#fitresult', timeout=180000)
+    listed = page.locator('#fitlist li b').all_inner_texts()
+    ok('the check of all pages at phone width names the page with the fixed box', wn in listed and 'fixedbox' in page.locator('#fitlist').inner_text(), listed)
+    ok('pages whose wide content scrolls in its own frame or wraps are not named', 'zzwide' not in listed and 'start' not in listed and 'formular' not in listed, listed)
+    shot(page, '07b-fitcheck')
+    page.goto(BASE + '/u5/?edit=' + wn); page.wait_for_selector('#code'); page.click('.pv-modes button:nth-child(2)')
+    page.wait_for_selector('#pvfit.warn', timeout=10000)
+    ok('the editor says so while the page is edited (preview at phone width)', 'fixedbox' in page.locator('#pvfit').inner_text(), page.locator('#pvfit').inner_text())
+    page.fill('#code', '[h:]<div id="fixedbox" style="max-width:900px;background:#eee">A box that follows the window</div>[:h]'); page.wait_for_selector('#pvfit.ok', timeout=10000)
+    ok('and withdraws the hint as soon as the source is corrected', True)
+    page.click('.pv-modes button:nth-child(3)'); page.wait_for_function("document.getElementById('pvfit').textContent.indexOf('820') >= 0", timeout=10000)
+    ok('tablet preview: 820 pixels', '820' in page.locator('#pvfit').inner_text(), page.locator('#pvfit').inner_text())
+    page.click('.pv-modes button:nth-child(1)'); page.evaluate(post, ['delete', {'name': wn}])
+
     # --- narrow screen
     page.set_viewport_size({'width': 420, 'height': 800}); page.click('.views button:nth-child(1)'); page.wait_for_timeout(1200)
     shot(page, '08-mobile')

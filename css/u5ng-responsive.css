@@ -171,22 +171,97 @@
   text-decoration: none;
 }
 
+/* A row is the link and, where the page has subpages, the switch that opens them in place. */
+.u5r #u5r-nav li {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.u5r #u5r-nav li > a {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.u5r #u5r-nav li > ul {
+  display: none;
+  flex: 0 0 100%;
+}
+
+.u5r #u5r-nav .u5r-sub {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.u5r #u5r-nav .u5r-sub + label {
+  display: block;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 3.25rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--u5r-line);
+  border-left: 1px solid var(--u5r-line);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.u5r #u5r-nav .u5r-sub + label::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - .4rem);
+  left: calc(50% - .3rem);
+  width: .5rem;
+  height: .5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .18s ease;
+}
+
+.u5r #u5r-nav .u5r-sub:checked + label::before { transform: translateY(.25rem) rotate(225deg); }
+.u5r #u5r-nav .u5r-sub:checked ~ ul { display: block; }
+.u5r #u5r-nav .u5r-sub:focus-visible + label { outline: 3px solid var(--u5r-focus); outline-offset: -3px; }
+
 .u5r #u5r-nav ul ul a { padding-left: 2.25rem; }
 .u5r #u5r-nav ul ul ul a { padding-left: 3.25rem; }
 .u5r #u5r-nav ul ul ul ul a { padding-left: 4.25rem; }
 .u5r #u5r-nav li.active > a { font-weight: 600; }
 .u5r #u5r-nav a.activeItem { color: var(--u5r-accent); font-weight: 700; }
 
-.u5r #u5r-tools {
+.u5r #u5r-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
   margin: 0;
   padding: 1.25rem 1.25rem 0;
+}
+
+.u5r #u5r-nav #u5r-langs a {
+  min-width: 2.75rem;
+  padding: .7rem .9rem;
+  border: 1px solid var(--u5r-line);
+  border-radius: .4rem;
+  text-align: center;
+}
+
+.u5r #u5r-tools {
+  margin: 0;
+  padding: .75rem 1.25rem 0;
   font-size: .875rem;
 }
 
 .u5r #u5r-tools a {
-  display: inline-block;
-  min-height: 0;
-  padding: .5rem 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
   border: 0;
   text-decoration: underline;
   opacity: .8;
@@ -278,7 +353,8 @@
 @media (prefers-reduced-motion: reduce) {
   .u5r #u5r-burger::before,
   .u5r #u5r-burger::after,
-  .u5r #u5r-burger i { transition: none; }
+  .u5r #u5r-burger i,
+  .u5r #u5r-nav .u5r-sub + label::before { transition: none; }
 }
 
 /* Paper is a narrow window: it gets the one-column layout, without the bar. */

@@ -6,7 +6,7 @@
   // ------------------------------------------------------------------ i18n
   var L = {
     en: {
-      objects: 'Content', pvDesktop: 'Desktop', pvMobile: 'Mobile', pvFit: '1:1',
+      objects: 'Content', pvDesktop: 'Desktop', pvMobile: 'Mobile', pvTablet: 'Tablet', pvFit: '1:1', fitOk: 'fits {w}px', fitBad: 'sticks out at {w}px: {what}', fitPage: 'the page', fitCheck: 'Check all pages at phone width', fitRunning: 'Checking {n} of {m}…', fitDone: '{m} pages checked at 360px, {bad} with content wider than the screen', fitAllOk: '{m} pages checked at 360px: all fit', fitHelp: 'Loads every page in a window 360 pixels wide and lists what is wider than the screen.', fitStop: 'Stop',
       c_r: 'r/ is writable (exports, uploads)', c_fv: 'fileversions/ is writable (versions, backups, index state)', c_runonce: 'r/runonce.php has been processed', c_php: 'PHP {v} (8.2 or newer)', c_front: 'Visitor pages come from u5CMS NG (no fileversions/u5ng-off.txt)', c_ext: 'mbstring and gd available', c_intl: 'intl available (accent-insensitive search)', c_short: 'Short addresses active',
       pages: 'Pages', images: 'Images', free: 'Free images', albums: 'Albums', docs: 'Documents', media: 'Audio/Video', youtube: 'YouTube',
       links: 'Links', code: 'Code', special: 'Special', all: 'All', filter: 'Filter by name or title…', archived: 'Archive', newObj: 'New',
@@ -34,7 +34,7 @@
       wUnits: 'Width (px)', hUnits: 'Height (px)', help: 'Handbook', trx: 'Transactions', by: 'by'
     },
     de: {
-      objects: 'Inhalte', pvDesktop: 'Desktop', pvMobile: 'Mobil', pvFit: '1:1',
+      objects: 'Inhalte', pvDesktop: 'Desktop', pvMobile: 'Mobil', pvTablet: 'Tablet', pvFit: '1:1', fitOk: 'passt auf {w}px', fitBad: 'ragt bei {w}px hinaus: {what}', fitPage: 'die Seite', fitCheck: 'Alle Seiten in Handybreite prüfen', fitRunning: 'Prüfe {n} von {m}…', fitDone: '{m} Seiten bei 360px geprüft, {bad} mit Inhalt breiter als der Bildschirm', fitAllOk: '{m} Seiten bei 360px geprüft: alle passen', fitHelp: 'Lädt jede Seite in einem 360 Pixel breiten Fenster und listet auf, was breiter ist als der Bildschirm.', fitStop: 'Stopp',
       c_r: 'r/ ist beschreibbar (Exporte, Uploads)', c_fv: 'fileversions/ ist beschreibbar (Versionen, Sicherungen, Indexstatus)', c_runonce: 'r/runonce.php ist verarbeitet', c_php: 'PHP {v} (8.2 oder neuer)', c_front: 'Besucherseiten kommen von u5CMS NG (kein fileversions/u5ng-off.txt)', c_ext: 'mbstring und gd vorhanden', c_intl: 'intl vorhanden (akzentunabhängige Suche)', c_short: 'Kurzadressen aktiv',
       pages: 'Seiten', images: 'Bilder', free: 'Freie Bilder', albums: 'Alben', docs: 'Dokumente', media: 'Audio/Video', youtube: 'YouTube',
       links: 'Links', code: 'Code', special: 'Spezial', all: 'Alle', filter: 'Nach Name oder Titel filtern…', archived: 'Archiv', newObj: 'Neu',
@@ -272,9 +272,10 @@
     else { pane.appendChild(metaForm(Object.keys(fields))); pane.appendChild(accessForm()); pane.appendChild(filesBox()); }
     split.appendChild(pane);
     if (S.preview && !isCode) {
-      var modes = h('div', { class: 'pv-modes' }, [['desktop', t('pvDesktop')], ['mobile', t('pvMobile')], ['fit', t('pvFit')]].map(function (m) {
-        return h('button', { class: 'small' + (S.pv === m[0] ? ' on' : ''), text: m[1], onclick: function () { S.pv = m[0]; store('u5ng.pv', m[0]); [].forEach.call(modes.children, function (b) { b.classList.toggle('on', b.textContent === m[1]); }); fitPreview(); } });
+      var modes = h('div', { class: 'pv-modes' }, [['desktop', t('pvDesktop')], ['mobile', t('pvMobile')], ['tablet', t('pvTablet')], ['fit', t('pvFit')]].map(function (m) {
+        return h('button', { class: 'small' + (S.pv === m[0] ? ' on' : ''), text: m[1], onclick: function () { S.pv = m[0]; store('u5ng.pv', m[0]); [].forEach.call(modes.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.textContent === m[1]); }); fitPreview(); setTimeout(fitHint, 350); } });
       }));
+      modes.appendChild(h('span', { id: 'pvfit', class: 'pv-fit' }));
       split.appendChild(h('div', { class: 'pane preview' }, modes, h('div', { class: 'pv-stage', id: 'pvstage' }, h('iframe', { name: 'u5preview', id: 'u5preview', title: t('preview') }))));
     }
     main.appendChild(split);
@@ -451,13 +452,63 @@
   /* Desktop: a 1280px page scaled to the pane. Mobile: 390px. 1:1: the pane's own width. */
   function fitPreview() {
     var f = document.getElementById('u5preview'), stage = document.getElementById('pvstage'); if (!f || !stage) return;
-    var w = stage.clientWidth, hgt = stage.clientHeight, target = S.pv === 'desktop' ? 1280 : S.pv === 'mobile' ? 390 : w;
+    var w = stage.clientWidth, hgt = stage.clientHeight, target = S.pv === 'desktop' ? 1280 : S.pv === 'mobile' ? 390 : S.pv === 'tablet' ? 820 : w;
     var scale = Math.min(1, w / target);
     f.style.width = target + 'px'; f.style.height = Math.round(hgt / scale) + 'px';
     f.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
     f.style.marginLeft = target < w ? Math.round((w - target) / 2) + 'px' : '0';
   }
   window.addEventListener('resize', fitPreview);
+
+  /* What is wider than the window of a page? Elements of the content that stick out, or a page that scrolls sideways.
+     An element inside a frame that scrolls by itself (a wide table, an album) is fine. */
+  function sticksOut(win) {
+    var doc = win.document, vw = doc.documentElement.clientWidth, out = [];
+    if (doc.documentElement.scrollWidth > vw + 1) out.push({ what: t('fitPage'), by: doc.documentElement.scrollWidth - vw });
+    [].forEach.call(doc.querySelectorAll('#content *'), function (el) {
+      if (out.length > 4) return;
+      var cs = win.getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') return;
+      var r = el.getBoundingClientRect(); if (!r.width || !r.height || (r.right <= vw + 1 && r.left >= -1)) return;
+      for (var p = el.parentElement; p && p !== doc.body; p = p.parentElement) { var o = win.getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return; }
+      if (out.some(function (x) { return x.el && x.el.contains(el); })) return;
+      out.push({ el: el, what: el.tagName.toLowerCase() + (el.id ? '#' + el.id : el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''), by: Math.round(Math.max(r.right - vw, -r.left)) });
+    });
+    return out.map(function (x) { return x.what + ' (+' + x.by + 'px)'; });
+  }
+  /* Below the preview buttons: does the page as it is being edited fit the phone or tablet width? */
+  function fitHint() {
+    var f = document.getElementById('u5preview'), hint = document.getElementById('pvfit'); if (!f || !hint) return;
+    hint.textContent = ''; hint.className = 'pv-fit';
+    if (S.pv !== 'mobile' && S.pv !== 'tablet') return;
+    try {
+      var w = f.contentWindow.document.documentElement.clientWidth, out = sticksOut(f.contentWindow);
+      hint.textContent = out.length ? t('fitBad', { w: w, what: out.join(', ') }) : t('fitOk', { w: w });
+      hint.className = 'pv-fit ' + (out.length ? 'warn' : 'ok');
+    } catch (e) {}
+  }
+  /* System: every page in a hidden window of 360 pixels. */
+  var fitRun = 0;
+  function checkAllPages(box) {
+    var run = ++fitRun, pages = (S.objects || []).filter(function (o) { return o.typ === 'p' && !o.archived; }), lang = langs()[0].code, bad = [], i = 0;
+    var frame = h('iframe', { style: 'position:absolute;left:-9999px;top:0;width:360px;height:740px;border:0', title: 'fit check', 'aria-hidden': 'true', tabindex: '-1' });
+    var status = h('p', { id: 'fitstatus', class: 'muted' }), list = h('ul', { id: 'fitlist', class: 'steps' });
+    box.innerHTML = ''; box.appendChild(status); box.appendChild(list); document.body.appendChild(frame);
+    function finish() { frame.remove(); status.id = 'fitresult'; status.textContent = t(bad.length ? 'fitDone' : 'fitAllOk', { m: i, bad: bad.length }); status.className = bad.length ? '' : 'muted'; }
+    function next() {
+      if (run !== fitRun || i >= pages.length) { finish(); return; }
+      var o = pages[i++], done = false; status.textContent = t('fitRunning', { n: i, m: pages.length });
+      function settle() {
+        if (done) return; done = true;
+        var out = []; try { if (!frame.contentWindow.document.getElementById('nevermobile')) out = sticksOut(frame.contentWindow); } catch (e) {}
+        if (out.length) { bad.push(o.name); list.appendChild(h('li', { class: 'warning' }, h('b', {}, h('a', { href: './?edit=' + encodeURIComponent(o.name), text: o.name })), h('i', { text: '360px' }), h('span', { text: out.join(', ') }))); }
+        next();
+      }
+      frame.onload = function () { setTimeout(settle, 120); };
+      setTimeout(settle, 8000);
+      frame.src = '../index.php?c=' + encodeURIComponent(o.name) + '&l=' + encodeURIComponent(lang) + '&u5fit=' + run;
+    }
+    next();
+  }
   var previewTimer;
   function schedulePreview(ms) { clearTimeout(previewTimer); previewTimer = setTimeout(doPreview, ms === undefined ? 700 : ms); }
   function doPreview() {
@@ -469,7 +520,7 @@
     add('token', BOOT.token); add('name', S.cur.name); add('l', langOf(S.slot).code);
     ['content', 'title', 'desc', 'key'].forEach(function (f) { for (var i = 1; i <= 5; i++) add(f + '_' + i, S.cur.fields[f + '_' + i] || ''); });
     document.body.appendChild(form);
-    frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} };
+    frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} setTimeout(fitHint, 150); };
     form.submit(); form.remove();
   }
 
@@ -659,15 +710,18 @@
       if (S.boot.admin) chk.appendChild(h('p', {}, h('span', { text: t('shortUrls') + ': ' }), h('button', { text: on ? t('disable') : t('enable'), onclick: function () { api('cleanurls', null, { enable: !on }).then(function (x) { toast(x.message || x.error, !x.ok); S.view = 'system'; shell(); }); } })));
       var lay = r.layout || {}, resp = lay.mode === 'responsive';
       var layText = lay.mode === 'template' ? t('layTemplate') : resp ? t('layResponsive', { bp: (lay.breakpoint || 999) + 1 }) : lay.object ? t('layClassic') : t('layNone');
-      var layLine = h('p', { id: 'layoutstate' }, h('span', { text: t('smallScreens') + ': ' + layText + ' ' }));
+      var layLine = h('p', { id: 'layoutstate' }, h('span', { text: layText.charAt(0).toUpperCase() + layText.slice(1) + '. ' }));
       if (S.boot.admin && lay.object && lay.switchable) {
         layLine.appendChild(h('button', { id: 'layoutswitch', text: resp ? t('useClassic') : t('useResponsive'), onclick: function () { api('layout', null, { enable: !resp }).then(function (x) { toast(x.ok ? t('saved') : x.error, !x.ok); S.view = 'system'; shell(); }); } }));
         layLine.appendChild(document.createTextNode(' '));
         layLine.appendChild(h('a', { class: 'btn', href: './?edit=cssresponsive', text: t('editRules') }));
       }
-      chk.appendChild(layLine);
       chk.appendChild(h('p', { class: 'muted', text: 'MariaDB/MySQL ' + r.server }));
       grid.appendChild(chk);
+      var fitBox = h('div', { id: 'fitbox' });
+      grid.appendChild(h('section', { class: 'card', id: 'smallscreens' }, h('h2', { text: t('smallScreens') }), layLine,
+        h('p', {}, h('button', { id: 'fitcheck', text: t('fitCheck'), onclick: function () { (S.objects ? Promise.resolve() : loadList()).then(function () { checkAllPages(fitBox); }); } })),
+        h('p', { class: 'muted', text: t('fitHelp') }), fitBox));
       grid.appendChild(h('section', { class: 'card wide' }, h('h2', { text: t('tables') }), h('div', { class: 'tablewrap' }, h('table', { class: 'records' }, h('thead', {}, h('tr', {}, h('th', { text: 'Table' }), h('th', { text: 'Engine' }), h('th', { text: 'Collation' }), h('th', { text: 'Rows' }))),
         h('tbody', {}, r.tables.map(function (x) { return h('tr', {}, h('td', { text: x.name }), h('td', { text: x.engine }), h('td', { text: x.collation }), h('td', { text: String(x.n) })); }))))));
     });

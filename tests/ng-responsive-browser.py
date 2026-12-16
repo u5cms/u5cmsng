@@ -138,8 +138,20 @@ async def main():
         wide = await page.locator('#navLeft a, #navLeftSubTop a').count()
         inbar = await page.locator('#u5r-nav ul a').count()
         check(wide > 0 and wide == inbar, f'the navigation lists all {wide} links of the wide navigation', f'{inbar} of {wide}')
-        heights = await page.locator('#u5r-nav ul a:visible').evaluate_all('els => els.map(e => e.getBoundingClientRect().height)')
-        check(heights and min(heights) >= 44, f'{len(heights)} visible links are at least 44px high', str(heights))
+        heights = await page.locator('#u5r-nav a:visible, #u5r-nav label:visible').evaluate_all('els => els.map(e => e.getBoundingClientRect().height)')
+        check(heights and min(heights) >= 44, f'{len(heights)} visible links and switches are at least 44px high', str(heights))
+        # every level is within reach without loading a page: a closed branch opens in place
+        closed = page.locator('#u5r-nav .u5r-sub:not(:checked) + label:visible')
+        if await closed.count():
+            before = await page.locator('#u5r-nav ul a:visible').count()
+            for _ in range(12):
+                if not await closed.count(): break
+                await closed.first.tap()
+            after = await page.locator('#u5r-nav ul a:visible').count()
+            check(after > before and after == inbar, f'switches open the closed branches in place: all {inbar} links within reach', f'{before} -> {after} of {inbar}')
+        head = await page.locator('#languages a').evaluate_all('els => els.filter(e => e.textContent.trim()).length')
+        row = await page.locator('#u5r-langs a:visible').count()
+        check(head == row and (row == 0 or min(await page.locator('#u5r-langs a').evaluate_all('els => els.map(e => e.getBoundingClientRect().height)')) >= 44), f'the navigation offers the {row} other languages as buttons', f'{row} of {head}')
         bar = await page.locator('#u5r-bar').bounding_box(); nav = await page.locator('#u5r-nav').bounding_box()
         check(abs(nav['y'] - (bar['y'] + bar['height'])) <= 1 and nav['width'] >= 359 and nav['y'] + nav['height'] >= 739, 'the open navigation fills the window below the bar', str(nav))
         if SHOTS: await page.screenshot(path=f'{SHOTS}/responsive-nav-open.png')

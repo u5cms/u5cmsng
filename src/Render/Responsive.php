@@ -35,6 +35,7 @@ final class Responsive
     public int $breakpoint = 999;
     public bool $desktopChosen = false;
     private string $navigation = '';
+    private string $languages = '';
     private bool $hasSearch = false;
 
     public function __construct(App $app) { $this->app = $app; }
@@ -84,13 +85,44 @@ final class Responsive
         if ($this->navigation === '') $this->navigation = $html;
     }
 
+    public function languages(string $html): void
+    {
+        if ($this->languages === '') $this->languages = $html;
+    }
+
     private const TEXT = [
-        'de' => ['Navigation', 'Website durchsuchen', 'Desktop-Ansicht anzeigen', 'Mobile Ansicht anzeigen'],
-        'fr' => ['Navigation', 'Rechercher sur le site', 'Afficher la version pour ordinateur', 'Afficher la version mobile'],
-        'it' => ['Navigazione', 'Cerca nel sito', 'Mostra la versione desktop', 'Mostra la versione mobile'],
-        'es' => ['Navegación', 'Buscar en el sitio', 'Mostrar la versión de escritorio', 'Mostrar la versión móvil'],
-        'en' => ['Navigation', 'Search website', 'Show desktop view', 'Show mobile view'],
+        'de' => ['Navigation', 'Website durchsuchen', 'Desktop-Ansicht anzeigen', 'Mobile Ansicht anzeigen', 'Unterseiten', 'Sprache'],
+        'fr' => ['Navigation', 'Rechercher sur le site', 'Afficher la version pour ordinateur', 'Afficher la version mobile', 'Sous-pages', 'Langue'],
+        'it' => ['Navigazione', 'Cerca nel sito', 'Mostra la versione desktop', 'Mostra la versione mobile', 'Sottopagine', 'Lingua'],
+        'es' => ['Navegación', 'Buscar en el sitio', 'Mostrar la versión de escritorio', 'Mostrar la versión móvil', 'Subpáginas', 'Idioma'],
+        'en' => ['Navigation', 'Search website', 'Show desktop view', 'Show mobile view', 'Subpages', 'Language'],
     ];
+
+    /**
+     * The navigation for the bar: the markup of {{{navigation}}} with every
+     * level within reach. A branch the wide navigation keeps closed until its
+     * page is opened gets a switch (checkbox and label, no script) that opens
+     * it in place; the branch of the current page starts open.
+     */
+    private function tree(string $subpages): string
+    {
+        $n = 0;
+        $html = (string)preg_replace_callback('~(<a\b[^>]*>(.*?)</a>)(\s*)<ul\b([^>]*)>~s', static function ($m) use (&$n, $subpages) {
+            $n++;
+            $open = stripos($m[4], 'display:none') === false;
+            $label = Text::h($subpages . ': ' . trim(html_entity_decode(strip_tags($m[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            return $m[1] . '<input type="checkbox" class="u5r-sub" id="u5r-sub' . $n . '" autocomplete="off" aria-label="' . $label . '"' . ($open ? ' checked' : '') . '>'
+                . '<label for="u5r-sub' . $n . '" aria-hidden="true"></label>' . $m[3] . '<ul>';
+        }, $this->navigation);
+        return (string)preg_replace('~(<(?:ul|li)\b[^>]*?)\s+style="display:none"~i', '$1', $html);
+    }
+
+    /** The language links of {{{languages}}} as a row of buttons; empty when the site has one language. */
+    private function languageRow(string $title): string
+    {
+        if (!preg_match_all('~<a\b[^>]*\bhref="[^"]*"[^>]*>\s*[^<\s][^<]*</a>~', $this->languages, $m)) return '';
+        return '<p id="u5r-langs" aria-label="' . $title . '">' . implode('', $m[0]) . '</p>';
+    }
 
     private function text(): array
     {
@@ -110,7 +142,7 @@ final class Responsive
     {
         if ($this->mode !== 'responsive') return $html;
         if (preg_match('~\bid\s*=\s*(["\']?)nevermobile\1[\s>/]~i', $html)) return $html;
-        [$tNav, $tSearch, $tDesktop, $tMobile] = array_map([Text::class, 'h'], $this->text());
+        [$tNav, $tSearch, $tDesktop, $tMobile, $tSub, $tLang] = array_map([Text::class, 'h'], $this->text());
 
         if ($this->desktopChosen) {
             $back = '<a id="u5r-mobile" href="' . $this->href(['mobile' => 'on']) . '" rel="nofollow" style="position:fixed;left:0;bottom:1rem;z-index:99999;padding:.7rem 1rem;'
@@ -139,15 +171,15 @@ final class Responsive
                 . ($this->hasSearch ? '<a id="u5r-search" href="' . $this->href([], '_search') . '" aria-label="' . $tSearch . '" title="' . $tSearch . '">'
                     . '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>' : '')
                 . '</div>'
-                . '<nav id="u5r-nav" hidden style="display:none" aria-label="' . $tNav . '">' . $this->navigation
+                . '<nav id="u5r-nav" hidden style="display:none" aria-label="' . $tNav . '">' . $this->tree($this->text()[4]) . $this->languageRow($tLang)
                 . '<p id="u5r-tools"><a href="' . $this->href(['mobile' => 'off']) . '" rel="nofollow">' . $tDesktop . '</a></p></nav>';
             // Keyboard and assistive technology: the bar announces its state, Escape closes it,
             // and a page restored from the browser's cache starts closed. The bar works without this.
-            $bar .= '<script>(function(){var t=document.getElementById("u5r-toggle");if(!t)return;function s(){t.setAttribute("aria-expanded",t.checked?"true":"false")}'
-                . 't.setAttribute("role","button");s();t.addEventListener("change",s);'
-                . 't.addEventListener("keydown",function(e){if(e.key==="Enter"){t.checked=!t.checked;s();e.preventDefault()}});'
-                . 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&t.checked){t.checked=false;s();t.focus()}});'
-                . 'window.addEventListener("pageshow",function(){t.checked=false;s()})})()</script>';
+            $bar .= '<script>(function(){var t=document.getElementById("u5r-toggle");if(!t)return;function s(x){x.setAttribute("aria-expanded",x.checked?"true":"false")}'
+                . '[t].concat([].slice.call(document.querySelectorAll("#u5r-nav .u5r-sub"))).forEach(function(x){x.setAttribute("role","button");s(x);x.addEventListener("change",function(){s(x)});'
+                . 'x.addEventListener("keydown",function(e){if(e.key==="Enter"){x.checked=!x.checked;s(x);e.preventDefault()}})});'
+                . 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&t.checked){t.checked=false;s(t);t.focus()}});'
+                . 'window.addEventListener("pageshow",function(e){if(e.persisted){t.checked=false;s(t)}})})()</script>';
         }
 
         $html = (string)preg_replace_callback('~<html\b([^>]*)>~i', static function ($m) {

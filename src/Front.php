@@ -145,7 +145,11 @@ final class Front
                 if ($this->responsive) $this->responsive->navigation($html);
                 yield $html;
                 return;
-            case 'languages': yield $this->languages(); return;
+            case 'languages':
+                $html = $this->languages();
+                if ($this->responsive) $this->responsive->languages($html);
+                yield $html;
+                return;
             case 'right': yield from $this->right(); return;
             case 'responsivecontrols': yield $this->responsiveControls(); return;
             case '_search':

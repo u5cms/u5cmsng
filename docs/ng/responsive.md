@@ -17,7 +17,8 @@ u5CMS NG lays out phones, tablets and narrow windows with CSS. The script that t
 | Decision for the small-screen layout | Width of the device's screen, read by a script | Width of the window, by CSS media query; the layout follows when a window is resized or a tablet is turned |
 | First paint on a phone | The page is hidden until a helper script from another server has loaded and rewritten it, for up to 3.3 seconds | The page appears in its final layout |
 | Without JavaScript, or when the helper cannot be reached | Wide layout on the phone | Small-screen layout, navigation included |
-| Navigation | Menu built by script | Bar at the top that stays in view; opens with a tap, with Space or Enter; Escape closes; links at least 44 pixels high |
+| Navigation | Menu built by script; a subpage appears after its parent page has been loaded | Bar at the top that stays in view; opens with a tap, with Space or Enter; Escape closes. Every level is within reach: a switch beside a page opens its subpages in place, without loading a page and without JavaScript. Links and switches are at least 44 pixels high |
+| Languages | Small links in the header | The same links, and a row of buttons below the navigation |
 | Search | Magnifier added by script | Magnifier in the bar, leading to the search page |
 | Images, video, tables, forms | Widths set by script after measuring | Images and players never exceed the column; a wide table scrolls in its own frame; fields end at the column |
 | Window between the small-screen threshold and the design width (stock design: 1000 to 1346 pixels) | Page scrolls sideways | Stock design: the columns follow the window, below 1141 pixels the news column moves under the text |
@@ -78,7 +79,16 @@ Translated rules carry `!important` because a style set by script outranks every
 | Keep the whole site on the classic script regardless of the object | `$u5ng_layout = 'classic';` in `config.php` or `config.ng.php`. |
 | Review a translation that was switched off | Open `cssresponsive`, read the list at its end, move what those statements did into CSS or into a script of your own, then set `on`. |
 
-Check the result in the editor: **Preview › Mobile** shows any page at phone width.
+## Find content that does not fit
+
+| Task | Do this | Result |
+| --- | --- | --- |
+| Check the page you are editing | **Preview › Mobile** (390 pixels) or **Tablet** (820 pixels) | Beside the buttons: `fits 390px`, or what sticks out and by how much, for example `div#fixedbox (+556px)`. The hint follows your typing. |
+| Check the whole site | **System › Small screens › Check all pages at phone width** | Every page is loaded in a window 360 pixels wide. Pages with content wider than the screen are listed with the element and a link to the editor. |
+
+A table or an album that scrolls in its own frame counts as fitting. The usual finding is a fixed width that an author wrote into a page (`style="width:900px"`): replace it with `max-width`.
+
+![System, card Small screens: state, switch and the result of checking all pages at phone width.](../images/ng/fitcheck.png)
 
 ## What NG adds to a page
 
@@ -89,7 +99,7 @@ When `cssresponsive` says `on`, NG adds to each page:
 | `class="u5r"` on `<html>` | Prefix of every responsive rule, so that it outranks the desktop rule for the same element |
 | `<link … href="css/u5ng-responsive.css" media="(max-width: 999px)">` | General rules: navigation bar, images, players, tables, forms |
 | `<link … href="r/cssresponsive.css">` | Your site's rules |
-| Checkbox `#u5r-toggle`, bar `#u5r-bar`, navigation `#u5r-nav` at the start of `<body>` | The small-screen navigation; hidden in wide windows. It repeats the markup of `{{{navigation}}}`. |
+| Checkbox `#u5r-toggle`, bar `#u5r-bar`, navigation `#u5r-nav` at the start of `<body>` | The small-screen navigation; hidden in wide windows. It repeats the markup of `{{{navigation}}}` with a switch (`.u5r-sub`) for each branch, the links of `{{{languages}}}` (`#u5r-langs`) and the link to the desktop view (`#u5r-tools`). |
 | A stub in place of `<script src="r/jsmobilespecific.css">` | Defines `u5mkmobile()` as an empty function and `u5cmsswitchtowebapp` as `false`, so that templates and pages that refer to them keep working |
 | `style="width:min(100%,Wpx);height:auto;aspect-ratio:W/H"` on video, audio and embedded players | The configured size becomes the preferred maximum size |
 

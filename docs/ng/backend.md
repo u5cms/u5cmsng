@@ -24,7 +24,7 @@ The toolbar above the source inserts the syntax definitions of your installation
 
 ![The editor with the preview set to Mobile: the page in a 390-pixel window shows its small-screen layout.](../images/ng/preview-phone.png)
 
-**Preview › Mobile** loads the page in a window 390 pixels wide, so it shows what a phone shows; **Desktop** uses 1280 pixels.
+**Preview › Mobile** loads the page in a window 390 pixels wide, so it shows what a phone shows; **Tablet** uses 820 pixels, **Desktop** 1280. At phone and tablet width the editor tells you beside the buttons whether the page fits, or which element is wider than the screen.
 
 ## Use the visual editor
 
@@ -56,7 +56,7 @@ Choose **Form data**, then a form. Each record shows its submitted fields in col
 
 ## System
 
-**System** shows the last update with its steps, checks of the installation and the engine and collation of each table. The line **Small screens** tells whether pages are responsive by stylesheet or use the classic mobile script, and switches between the two; **Edit the rules** opens the code object `cssresponsive` ([Small screens](responsive.md)). Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
+**System** shows the last update with its steps, checks of the installation and the engine and collation of each table. The line **Small screens** tells whether pages are responsive by stylesheet or use the classic mobile script, and switches between the two; **Edit the rules** opens the code object `cssresponsive`, and **Check all pages at phone width** lists the pages with content wider than a phone ([Small screens](responsive.md#find-content-that-does-not-fit)). Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
 
 ## If the result differs
 
