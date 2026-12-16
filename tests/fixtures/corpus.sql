@@ -93,3 +93,15 @@ DELETE FROM resources WHERE name='zzsyntax';
 INSERT INTO resources (name,typ,deleted,hidden,lastmut,operator,content_1,title_1) SELECT 'zzsyntax','p',0,0,1765000000,'test',
  CONCAT('[[[[All inserts]]]]\r\n', GROUP_CONCAT(insstring ORDER BY id SEPARATOR '\r\n'), '\r\n[::::gotthard]\r\n[:::gotthard]\r\n[::gotthard]\r\n[:gotthard]\r\n[gotthard]\r\n[Linktext:gotthard]\r\n[::::::::album]\r\n[:::::::album]\r\n[::::::album]\r\n[:::::album]\r\n[::::album]\r\n[:::album]\r\n[::album]\r\n[:album]\r\n[album]\r\n[::afreestyleimage]\r\n[:afreestyleimage]\r\n[afreestyleimage]\r\n[shortreference]\r\n[:Button:shortreference]\r\n[::::::testmp3]\r\n[:::testmp3]\r\n[testmp3]\r\n[:Audio:testmp3]\r\n[::::::eyetrackingvideo]\r\n[eyetrackingvideo]\r\n[:::::trottinettevideo]\r\n[trottinettevideo]\r\n[mailtome]\r\n[Write:mailtome]\r\n[u5cmsusermanual]\r\n[:Go:start]\r\n[start?x=1&y=2]\r\n[_pagename_] [_language_] [_mymail_]\r\nfirst paragraph\r\n\r\nsecond paragraph\r\n\\\r\n[unknownobject] [1] [] [:]'),
  'Syntax' FROM inserts WHERE insstring IS NOT NULL AND insstring!='';
+
+-- Responsive layout: a page that must never be converted, and content that is wider than a phone.
+DELETE FROM resources WHERE name IN ('zznevermobile','zzwide');
+INSERT INTO resources (name,typ,deleted,hidden,lastmut,operator,content_1,content_2,content_3,title_1,title_2) VALUES
+('zznevermobile','p',0,0,1765000000,'test','[h:]<span id="nevermobile"></span>[:h]
+This page keeps the wide layout on every screen.','','','Never mobile','Never mobile'),
+('zzwide','p',0,0,1765000000,'test','[[[Wide content]]]
+[h:]<table id="widetable" border="1"><tr><th>Number</th><th>Description of the item</th><th>Quantity</th><th>Unit price</th><th>Discount</th><th>Amount</th><th>Remark for the warehouse</th><th>Delivery date</th></tr>
+<tr><td>1000234</td><td>Cross-country ski boots</td><td>12</td><td>189.00</td><td>5.5%</td><td>2143.26</td><td>fragile, keep dry</td><td>2026-01-15</td></tr></table>
+<pre id="widepre">A preformatted line that is considerably longer than the screen of a phone and therefore has to wrap or scroll in its own frame.</pre>
+<p id="longword">Donaudampfschifffahrtsgesellschaftskapitaensmuetzenabzeichenhersteller https://example.org/a/very/long/address/that/does/not/contain/any/space/at/all/and/goes/on</p>
+<p><input id="widefield" type="text" size="80" value="a field with size 80"> <select id="wideselect"><option>An option with a rather long label that would make the select wider than a phone screen</option></select></p>[:h]','','','Wide','Wide');

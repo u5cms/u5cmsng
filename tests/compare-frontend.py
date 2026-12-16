@@ -43,7 +43,21 @@ def fetch(url):
     enc = "utf-8" if "utf-8" in ctype.lower() else "cp1252"
     return raw.decode(enc, errors="replace")
 
-DROP = [
+# Responsive layout (object cssresponsive "on"): NG adds a class, two stylesheets and the
+# navigation bar, replaces the classic mobile script by a stub and writes media sizes as
+# preferred maximum sizes. Wide windows render pixel-identically (tests/ng-responsive-browser.py).
+RESPONSIVE = [
+    (r'<html class="u5r"', "<html"),
+    (r'<link rel="stylesheet" href="css/u5ng-responsive\.css\?\d*" media="[^"]*">(<link rel="stylesheet" href="r/cssresponsive\.css\?\d*">|<style>.*?</style>)', ""),
+    (r'<input type="checkbox" id="u5r-toggle".*?</nav><script>.*?</script>', ""),
+    (r'<script>/\* u5CMS NG: small screens are laid out by r/cssresponsive\.css \*/.*?</script>', "<MOBILESCRIPT>"),
+    (r'<script src="r/jsmobilespecific\.css\?\d+"></script>', "<MOBILESCRIPT>"),
+    (r'style="width:min\(100%,(\d+)px\);height:auto;aspect-ratio:\d+/(\d+)"', r'style="width:\1px;height:\2px"'),
+    (r'style="width:min\(100%,(\d+)px\);height:(\d+)px"', r'style="width:\1px;height:\2px"'),
+    (r' class="u5-video-frame" style="width:\d+px;height:\d+px"', ""),
+]
+
+DROP = RESPONSIVE + [
     (r'<script charset="windows-1252"', "<script"),             # local scripts keep the encoding they were read with
     (r"<!-- This site runs with u5CMS[^>]*-->", ""),
     (r'<div id="u5clkycrnr".*?</div>', ""),

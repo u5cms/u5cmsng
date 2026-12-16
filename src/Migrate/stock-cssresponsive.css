@@ -1,0 +1,193 @@
+
+/* ---------------------------------------------------------------------------
+   Windows narrower than the design width (1330px): the three columns stay,
+   the page follows the window instead of scrolling sideways.
+   --------------------------------------------------------------------------- */
+@media (max-width: 1346px) {
+  .u5r #main,
+  .u5r #header {
+    width: auto;
+    max-width: 1330px;
+  }
+  .u5r #outer {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 851px) minmax(0, 212px);
+    float: none;
+    width: auto;
+    padding: clamp(16px, 2.3vw, 30px);
+  }
+  .u5r #navigation,
+  .u5r #content,
+  .u5r #news {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+  .u5r #content {
+    padding-right: clamp(24px, 4vw, 70px);
+  }
+  .u5r #footer {
+    grid-column: 2 / -1;
+    margin-left: 0;
+  }
+  .u5r #content img:not(.formdataimg),
+  .u5r #news img {
+    max-width: 100%;
+    height: auto;
+  }
+  .u5r #content :is(iframe, video, audio, pre, fieldset, dl, dt, dd, dt > div) {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+}
+
+/* The news column moves below the text. */
+@media (max-width: 1140px) {
+  .u5r #outer {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .u5r #content {
+    padding-right: 0;
+    border-right: 0;
+    min-height: 0;
+  }
+  .u5r #news {
+    grid-column: 2;
+    margin: 40px 0 0;
+    padding: 16px 0 0;
+    border-top: 1px dotted lightblue;
+  }
+  .u5r #footer {
+    grid-column: 2;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Small screens: one column. The navigation opens from the bar at the top
+   (css/u5ng-responsive.css), the search is the magnifier in that bar.
+   --------------------------------------------------------------------------- */
+@media (max-width: 999px) {
+  .u5r {
+    --u5r-bar-background: #fafafa;
+    --u5r-accent: #e63320;
+  }
+  .u5r #main {
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+  .u5r #header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: none;
+    height: auto;
+    min-height: 5.5rem;
+    padding: 1rem;
+  }
+  .u5r #slogan {
+    order: 1;
+    padding: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .u5r #metanavi {
+    order: 2;
+    float: none;
+    margin: 0;
+    padding: 0;
+    font-size: .9375rem;
+    white-space: nowrap;
+  }
+  .u5r #search {
+    display: none;
+  }
+  .u5r #languages {
+    float: none;
+    margin: 0;
+  }
+  .u5r #languages a {
+    display: inline-block;
+    padding: .25rem .125rem;
+  }
+  .u5r #languages a:empty {
+    display: none;
+  }
+  .u5r #header img {
+    max-width: 40%;
+    height: auto;
+  }
+  .u5r #outer {
+    display: block;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .u5r #content {
+    min-height: 0;
+    margin: 0;
+    padding: 1rem 1rem 1.5rem;
+    border-right: 0;
+  }
+  .u5r:has(#checkboxlang) #content {
+    margin-top: 111px;
+  }
+  .u5r #content,
+  .u5r #content p,
+  .u5r #content li {
+    line-height: 1.7;
+  }
+  .u5r h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+    overflow-wrap: break-word;
+  }
+  .u5r h2 {
+    font-size: clamp(1.5rem, 6.5vw, 2rem);
+  }
+  .u5r h3 {
+    font-size: clamp(1.25rem, 5.5vw, 1.6rem);
+  }
+  .u5r #content fieldset {
+    width: auto;
+    padding: 1.25rem 1rem;
+  }
+  .u5r #content fieldset legend {
+    margin-left: -1rem;
+  }
+  .u5r #content blockquote {
+    margin: 1.5em 0;
+    padding-right: 1.5rem;
+  }
+  .u5r #news {
+    margin: 0;
+    padding: 1rem;
+    border-top: 0;
+    background: #fafafa;
+  }
+  .u5r #footer {
+    margin: 0;
+    padding: 1.25rem 1rem;
+    line-height: 1.8;
+  }
+  .u5r #clickhome {
+    width: auto;
+  }
+  .u5r #bit {
+    margin-left: 10%;
+  }
+  .u5r #vline1,
+  .u5r #vline2 {
+    display: none;
+  }
+}
+
+/* Phones: a picture with caption takes the full width instead of squeezing the text beside it. */
+@media (max-width: 480px) {
+  .u5r #content :is(.imgBoxLeft, .imgBoxRight, .freeImgLeft, .freeImgRight) {
+    float: none;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

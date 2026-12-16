@@ -4,6 +4,7 @@ namespace U5;
 use U5\Render\Layout;
 use U5\Render\Markup;
 use U5\Render\Navigation;
+use U5\Render\Responsive;
 
 /**
  * Visitor-facing page assembly: template, {{{slots}}}, page content.
@@ -36,6 +37,7 @@ final class Front
     private Markup $markup;
     private ?array $override = null;
     public string $headInsert = '';
+    private ?Responsive $responsive = null;
 
     public function __construct(App $app)
     {
@@ -76,7 +78,9 @@ final class Front
     {
         $site = $this->app->site();
         $template = $this->template();
-        Layout::useTemplate($template);
+        $this->responsive = new Responsive($this->app);
+        $this->responsive->decide($template);
+        $template = $this->responsive->template($template);
 
         $logoPath = 'r/logo/' . $site->file('logo');
         $template = str_replace('[_logo_]', $logoPath . '?t=' . @filemtime($this->app->path($logoPath)), $template);
@@ -112,6 +116,7 @@ final class Front
         $html = preg_replace_callback('/<script\b(?![^>]*\bcharset\s*=)([^>]*\bsrc\s*=\s*["\'](?!(?:https?:)?\/\/|data:)[^>]*)>/i', static fn($m) => '<script charset="windows-1252"' . $m[1] . '>', $html);
         // Forms that page scripts create or submit later follow the same rule.
         $html = preg_replace('~</head\s*>~i', self::FORM_SHIM . '</head>', $html, 1);
+        if ($this->responsive) $html = $this->responsive->apply($html);
         if ($this->headInsert !== '') $html = preg_replace('/<head([^>]*)>/i', '<head$1>' . $this->headInsert, $html, 1);
         return $html;
     }
@@ -135,7 +140,11 @@ final class Front
         switch ($name) {
             case 'meta': yield $this->meta(); return;
             case 'content': yield from $this->content(); return;
-            case 'navigation': yield (new Navigation($this->app))->render(); return;
+            case 'navigation':
+                $html = (new Navigation($this->app))->render();
+                if ($this->responsive) $this->responsive->navigation($html);
+                yield $html;
+                return;
             case 'languages': yield $this->languages(); return;
             case 'right': yield from $this->right(); return;
             case 'responsivecontrols': yield $this->responsiveControls(); return;

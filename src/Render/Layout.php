@@ -21,6 +21,9 @@ final class Layout
 
     public static function responsive(): bool { return self::$responsive; }
 
+    /** Media sizes as preferred maximum sizes (also used by the stylesheet-driven responsive mode). */
+    public static function fluid(bool $on): void { self::$responsive = $on; }
+
     public static function mediaStyle($w, $h, string $kind): string
     {
         $legacy = 'width:' . $w . 'px;height:' . $h . 'px';

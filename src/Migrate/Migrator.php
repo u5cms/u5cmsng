@@ -59,6 +59,7 @@ final class Migrator
             $m->step('custom-syntax', fn() => $m->restoreInserts($state['custom_inserts'] ?? []));
             $m->step('database-utf8mb4-innodb', fn() => $m->convertDatabase());
             $m->step('code-exports', fn() => $m->repairExports());
+            $m->step('responsive-layout', fn() => $m->responsiveLayout());
             $m->step('inventory', fn() => $m->inventory());
             foreach ($state['errors'] ?? [] as $e) $m->steps[] = ['id' => 'pre', 'status' => 'error', 'detail' => $e];
             $report = ['version' => U5NG_VERSION, 'time' => time(), 'steps' => $m->steps];
@@ -281,6 +282,80 @@ final class Migrator
             if ($new !== (string)file_get_contents($file) && file_put_contents($file, $new) !== false) $fixed[] = basename($file);
         }
         return $fixed ? 'Re-encoded as UTF-8 with byte order mark: ' . implode(', ', $fixed) : 'Code exports need no change.';
+    }
+
+    /** Result of translating the stock mobile script of every release since 12.9.5 (MobileScript::signature()). */
+    private const STOCK_MOBILE = '3a5c819dcf1b7e631e42162860c344e2';
+
+    /**
+     * Small screens by stylesheet: writes the code object "cssresponsive"
+     * from the site's mobile script (see MobileScript). An existing object is
+     * never changed. The object's first line switches the layout on or off.
+     */
+    private function responsiveLayout(): array
+    {
+        $have = $this->db->one("SELECT content_1, deleted FROM resources WHERE name='cssresponsive' AND deleted!=1");
+        if ($have) {
+            $d = \U5\Render\Responsive::directive((string)$have['content_1']);
+            return ['status' => 'ok', 'detail' => 'The object cssresponsive exists and was not changed (' . ($d && $d['on'] && (int)$have['deleted'] === 0 ? 'responsive layout on' : 'responsive layout off') . ').'];
+        }
+        $template = (string)$this->db->value("SELECT content_1 FROM resources WHERE name='htmltemplate' AND deleted!=1");
+        if (\U5\Render\Layout::useTemplate($template)) return ['status' => 'ok', 'detail' => 'The template declares its own responsive layout; nothing to add.'];
+        $script = $this->db->value("SELECT content_1 FROM resources WHERE name='jsmobilespecific' AND typ='c' AND deleted=0");
+        $loads = (bool)preg_match('~<script\b[^>]*\bjsmobilespecific\b~i', (string)preg_replace('~<!--.*?-->~s', '', $template));
+
+        $date = date('Y-m-d');
+        $head = static fn(string $state, int $bp, string $note) => "/* u5ng-responsive: $state; breakpoint: {$bp}px\n"
+            . "   u5CMS NG lays out small screens with this stylesheet and css/u5ng-responsive.css,\n"
+            . "   without the script jsmobilespecific. Change \"$state\" to \"" . ($state === 'on' ? 'off' : 'on') . "\" in the line above to "
+            . ($state === 'on' ? 'return to the classic mobile script' : 'switch the responsive layout on') . ".\n"
+            . "   $note */\n";
+
+        if ($script === null || !$loads) {
+            $css = $head('off', 999, "Written by the update on $date. The template does not load the classic mobile script,\n   so the update left small screens as they were.");
+            $this->writeCodeObject('cssresponsive', $css . "@media (max-width: 999px) {\n  /* rules of this site for small screens */\n}\n");
+            return ['status' => 'ok', 'detail' => 'This site did not use the classic mobile script. The object cssresponsive was created switched off; small screens are unchanged.'];
+        }
+        $t = MobileScript::translate((string)$script);
+        $bp = max(320, $t->threshold - 1);
+        if ($t->threshold < 320) {
+            $css = $head('off', 999, "Written by the update on $date. jsmobilespecific had the mobile view disabled\n   (u5cmsswitchtowebappifscreennarrowerthan = {$t->threshold}).");
+            $this->writeCodeObject('cssresponsive', $css . "@media (max-width: 999px) {\n" . $t->css() . "}\n");
+            return ['status' => 'ok', 'detail' => 'The mobile view was disabled in jsmobilespecific. The object cssresponsive was created switched off; small screens are unchanged.'];
+        }
+        $notes = '';
+        if ($t->dropped) $notes .= "\n/* Not carried over, because the navigation bar replaces the former web-app menu:\n   " . implode("\n   ", array_map(static fn($d) => str_replace('*/', '* /', $d), $t->dropped)) . " */\n";
+        if (!$t->complete()) {
+            $notes .= "\n/* Statements of jsmobilespecific that are not styles and were not translated:\n   " . implode("\n   ", array_map(static fn($d) => str_replace('*/', '* /', $d), $t->unknown)) . " */\n";
+            $css = $head('off', $bp, "Written by the update on $date from jsmobilespecific. The script does more than set styles\n   (see the end of this object), so the classic mobile script stays in charge until you switch.");
+            $this->writeCodeObject('cssresponsive', $css . "@media (max-width: {$bp}px) {\n" . $t->css() . "}\n" . $notes);
+            return ['status' => 'warning', 'detail' => 'jsmobilespecific contains ' . count($t->unknown) . ' statement(s) that are not styles; ' . count($t->rules)
+                . ' style rules were translated into the object cssresponsive, which is switched off. The classic mobile script stays active. Review the object and change "off" to "on" in its first line.',
+                'data' => $t->unknown];
+        }
+        if ($t->signature() === self::STOCK_MOBILE && $bp === 999 && is_file($stock = $this->app->path('src/Migrate/stock-cssresponsive.css'))) {
+            $css = $head('on', 999, "Written by the update on $date: the stock design of u5CMS.") . file_get_contents($stock);
+            $this->writeCodeObject('cssresponsive', $css);
+            return ['status' => 'ok', 'detail' => 'Stock mobile script recognised. Small screens are now laid out by the object cssresponsive (responsive layout on, breakpoint 999px); jsmobilespecific is no longer loaded by NG pages.'];
+        }
+        $css = $head('on', $bp, "Written by the update on $date from the " . count($t->rules) . " style settings of jsmobilespecific.");
+        $this->writeCodeObject('cssresponsive', $css . "@media (max-width: {$bp}px) {\n" . $t->css() . "}\n" . $notes);
+        return ['status' => 'ok', 'detail' => count($t->rules) . ' style settings of jsmobilespecific were translated into the object cssresponsive (responsive layout on, breakpoint ' . $bp
+            . 'px). jsmobilespecific is no longer loaded by NG pages.', 'data' => $t->dropped];
+    }
+
+    /** A new code object with its text version and its export in r/. */
+    private function writeCodeObject(string $name, string $content): void
+    {
+        $content = str_replace(["\r\n", "\n"], ["\n", "\r\n"], $content);                 // stored like a browser posts it
+        $now = time();
+        $this->db->exec("DELETE FROM resources WHERE name=? AND deleted=1", [$name]);
+        foreach (['resources', 'resources_log'] as $table) {
+            $this->db->exec("INSERT INTO $table (name, content_1, logins, hidden, operator, ip, lastmut, deleted, typ) VALUES (?,?,'',0,'u5cms-ng','',?,0,'c')", [$name, $content, $now]);
+        }
+        require_once $this->app->path('u5admin/stylesheet-query.inc.php');
+        $file = $this->app->path('r/' . $name . '.css');
+        @file_put_contents($file, \u5StylesheetBytes($name, \u5StylesheetExport($content . ' ', $now, [], [])));
     }
 
     /** What this installation uses: helps to plan the next steps after an update. */

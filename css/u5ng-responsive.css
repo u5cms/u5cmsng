@@ -1,0 +1,287 @@
+/*
+ * u5CMS NG: general rules for small screens.
+ *
+ * Linked by NG with media="(max-width: <breakpoint>px)" when the code object
+ * "cssresponsive" says "u5ng-responsive: on". The site's own rules for small
+ * screens are in that object (r/cssresponsive.css), which is linked after
+ * this file: a rule there with the same selector wins.
+ *
+ * Every selector starts with .u5r (the class NG sets on <html>), so that a
+ * rule here outranks the site's desktop rule for the same element.
+ * No script is involved: the navigation opens with a checkbox and a label.
+ */
+
+.u5r {
+  --u5r-max: 46rem;                                   /* widest text column */
+  --u5r-width: min(100vw, var(--u5r-max));            /* width of the page column */
+  --u5r-bar-height: 3rem;
+  --u5r-bar-background: #fafafa;
+  --u5r-bar-color: #1d1d1b;
+  --u5r-accent: #e63320;
+  --u5r-line: #dcdfe3;
+  --u5r-nav-background: #fff;
+  --u5r-nav-color: #1d1d1b;
+  --u5r-nav-font-size: 1.0625rem;
+  --u5r-nav-font-family: inherit;
+  --u5r-focus: #1a73e8;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--u5r-bar-height) + .5rem);
+}
+
+.u5r body {
+  max-width: var(--u5r-max);
+  min-width: 0;
+  margin: 0 auto;
+  overflow-x: hidden;                                 /* an element that still sticks out is cut off, not scrolled to */
+  overflow-x: clip;
+}
+
+/* ------------------------------------------------------------ navigation bar */
+
+.u5r #u5r-toggle {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.u5r #u5r-bar {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 99990;
+  box-sizing: border-box;
+  align-items: stretch;
+  min-height: var(--u5r-bar-height);
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  border-bottom: 1px solid var(--u5r-line);
+  background: var(--u5r-bar-background);
+  color: var(--u5r-bar-color);
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.u5r #u5r-bar label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: .75rem;
+  width: auto;
+  margin: 0;
+  padding: 0 1rem;
+  border: 0;
+  float: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.u5r #u5r-burger {
+  position: relative;
+  flex: none;
+  width: 1.375rem;
+  height: 1rem;
+}
+
+.u5r #u5r-burger::before,
+.u5r #u5r-burger::after,
+.u5r #u5r-burger i {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform .18s ease, opacity .18s ease;
+}
+
+.u5r #u5r-burger::before { top: 0; }
+.u5r #u5r-burger i { top: calc(50% - 1px); }
+.u5r #u5r-burger::after { bottom: 0; }
+
+.u5r #u5r-toggle:checked + #u5r-bar #u5r-burger { color: var(--u5r-accent); }
+.u5r #u5r-toggle:checked + #u5r-bar #u5r-burger::before { transform: translateY(calc(.5rem - 1px)) rotate(45deg); }
+.u5r #u5r-toggle:checked + #u5r-bar #u5r-burger i { opacity: 0; }
+.u5r #u5r-toggle:checked + #u5r-bar #u5r-burger::after { transform: translateY(calc(1px - .5rem)) rotate(-45deg); }
+
+.u5r #u5r-toggle:focus-visible + #u5r-bar label,
+.u5r #u5r-search:focus-visible,
+.u5r #u5r-nav a:focus-visible {
+  outline: 3px solid var(--u5r-focus);
+  outline-offset: -3px;
+}
+
+.u5r #u5r-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--u5r-bar-height);
+  color: inherit;
+}
+
+.u5r #u5r-nav {
+  display: none;
+  position: fixed;
+  z-index: 99980;
+  top: var(--u5r-bar-height);
+  bottom: 0;
+  left: max(0px, calc(50% - var(--u5r-max) / 2));
+  right: max(0px, calc(50% - var(--u5r-max) / 2));
+  box-sizing: border-box;
+  padding: 0 env(safe-area-inset-right, 0px) calc(2rem + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--u5r-nav-background);
+  color: var(--u5r-nav-color);
+  font-family: var(--u5r-nav-font-family);
+  font-size: var(--u5r-nav-font-size);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.u5r #u5r-toggle:checked ~ #u5r-nav { display: block; }
+.u5r:has(#u5r-toggle:checked) { overflow: hidden; }        /* the page behind the open navigation does not scroll */
+
+.u5r #u5r-nav ul,
+.u5r #u5r-nav li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.u5r #u5r-nav a {
+  display: block;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: .8rem 1.25rem;
+  border-bottom: 1px solid var(--u5r-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.u5r #u5r-nav ul ul a { padding-left: 2.25rem; }
+.u5r #u5r-nav ul ul ul a { padding-left: 3.25rem; }
+.u5r #u5r-nav ul ul ul ul a { padding-left: 4.25rem; }
+.u5r #u5r-nav li.active > a { font-weight: 600; }
+.u5r #u5r-nav a.activeItem { color: var(--u5r-accent); font-weight: 700; }
+
+.u5r #u5r-tools {
+  margin: 0;
+  padding: 1.25rem 1.25rem 0;
+  font-size: .875rem;
+}
+
+.u5r #u5r-tools a {
+  display: inline-block;
+  min-height: 0;
+  padding: .5rem 0;
+  border: 0;
+  text-decoration: underline;
+  opacity: .8;
+}
+
+/* The navigation of the wide layout gives way to the bar. */
+.u5r #u5r-nav ~ :is(#navigationtop, #navTop, #navLeft, #navLeftSubTop),
+.u5r #u5r-nav ~ * :is(#navigationtop, #navTop, #navLeft, #navLeftSubTop) {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ content */
+
+.u5r :is(#main, #header, #outer, #content, #news, #footer) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.u5r #content {
+  overflow-wrap: break-word;
+}
+
+.u5r :is(#content, #news, #footer) img:not(.formdataimg) {
+  max-width: 100%;
+  height: auto;
+}
+
+.u5r :is(#content, #news) :is(dl, dt, dd, dt > div) {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.u5r :is(#content, #news) :is(iframe, video, audio, object, embed) {
+  max-width: 100%;
+}
+
+.u5r #content :is(pre, code, samp) {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A table wider than the screen scrolls in its own frame; the page stays still. */
+.u5r #content table:not(.albumhorizontal) {
+  display: block;
+  width: -moz-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Forms: fields use the width that is there. */
+.u5r #content :is(form, fieldset) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.u5r #content :is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"], [type="range"], [type="color"])) {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.u5r #content legend {
+  box-sizing: border-box;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.u5r :is(.showblockdivinner, .showblock2divinner) {
+  box-sizing: border-box;
+  width: inherit;
+  max-width: 100%;
+}
+
+.u5r .stayright { margin-left: 0; }
+
+/* Horizontal album: a strip of tiles that scrolls sideways. */
+.u5r .albumhorizontal {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.u5r .albumhorizontal img { max-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .u5r #u5r-burger::before,
+  .u5r #u5r-burger::after,
+  .u5r #u5r-burger i { transition: none; }
+}
+
+@media print {
+  .u5r #u5r-toggle,
+  .u5r #u5r-bar,
+  .u5r #u5r-nav { display: none !important; }
+}
