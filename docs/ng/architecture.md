@@ -76,6 +76,8 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | `php tests/ng-gate-syntax.php` | Files read by an older PHP contain no newer syntax; script files refuse direct requests. |
 | `php tests/ng-text-roundtrip.php HOST USER PASSWORD DATABASE` | Every stored text of a database survives the editor's load and save conversion unchanged. |
 
+Run the release suite on a clean checkout: its tests copy the tree, and index or lock files that a development server left in `fileversions/` make `indexer-http-regression` fail.
+
 `tests/fixtures/corpus.sql` holds the comparison corpus: form records with semicolons, accents, markup and numeric references; a page with every `:dat` variant; pages with PHP that use `gfdf`, `def()`, `render()`, the database, shared variables, `global` and functions that depend on PHP's character-set defaults; and a page with every syntax definition and object variant. Load it into a practice database only.
 
 ## Rules for the next replacement
