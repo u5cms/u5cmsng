@@ -27,20 +27,22 @@
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--u5r-bar-height) + .5rem);
+  overflow-x: hidden;                                 /* the window never scrolls sideways */
 }
 
 .u5r body {
   max-width: var(--u5r-max);
   min-width: 0;
   margin: 0 auto;
-  overflow-x: hidden;                                 /* an element that still sticks out is cut off, not scrolled to */
-  overflow-x: clip;
+  overflow-x: clip;                                   /* an element that still sticks out of the column is cut off */
+  display: flow-root;                                 /* the body spans floated page parts, so the bar can stay in view */
 }
 
 /* ------------------------------------------------------------ navigation bar */
 
+/* "!important" on display only: the three elements carry style="display:none". */
 .u5r #u5r-toggle {
-  display: block;
+  display: block !important;
   position: absolute;
   width: 1px;
   height: 1px;
@@ -50,7 +52,7 @@
 }
 
 .u5r #u5r-bar {
-  display: flex;
+  display: flex !important;
   position: sticky;
   top: 0;
   z-index: 99990;
@@ -130,7 +132,6 @@
 }
 
 .u5r #u5r-nav {
-  display: none;
   position: fixed;
   z-index: 99980;
   top: var(--u5r-bar-height);
@@ -150,7 +151,7 @@
   text-align: left;
 }
 
-.u5r #u5r-toggle:checked ~ #u5r-nav { display: block; }
+.u5r #u5r-toggle:checked ~ #u5r-nav { display: block !important; }
 .u5r:has(#u5r-toggle:checked) { overflow: hidden; }        /* the page behind the open navigation does not scroll */
 
 .u5r #u5r-nav ul,
@@ -280,8 +281,9 @@
   .u5r #u5r-burger i { transition: none; }
 }
 
+/* Paper is a narrow window: it gets the one-column layout, without the bar. */
 @media print {
-  .u5r #u5r-toggle,
-  .u5r #u5r-bar,
-  .u5r #u5r-nav { display: none !important; }
+  .u5r #u5r-toggle#u5r-toggle,
+  .u5r #u5r-toggle ~ #u5r-bar,
+  .u5r #u5r-toggle:checked ~ #u5r-nav { display: none !important; }
 }

@@ -130,14 +130,16 @@ final class Responsive
             $head .= '<style>' . str_ireplace('</style', '<\/style', (string)($row['content_1'] ?? '')) . '</style>';
         }
 
+        // The three elements are hidden by their own style, whatever a site's stylesheet says
+        // about nav, div or input; only css/u5ng-responsive.css shows them.
         $bar = '';
         if (trim($this->navigation) !== '') {
-            $bar = '<input type="checkbox" id="u5r-toggle" hidden autocomplete="off" aria-label="' . $tNav . '" aria-controls="u5r-nav">'
-                . '<div id="u5r-bar" hidden><label for="u5r-toggle"><span id="u5r-burger" aria-hidden="true"><i></i></span><span>' . $tNav . '</span></label>'
+            $bar = '<input type="checkbox" id="u5r-toggle" hidden style="display:none" autocomplete="off" aria-label="' . $tNav . '" aria-controls="u5r-nav">'
+                . '<div id="u5r-bar" hidden style="display:none"><label for="u5r-toggle"><span id="u5r-burger" aria-hidden="true"><i></i></span><span>' . $tNav . '</span></label>'
                 . ($this->hasSearch ? '<a id="u5r-search" href="' . $this->href([], '_search') . '" aria-label="' . $tSearch . '" title="' . $tSearch . '">'
                     . '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>' : '')
                 . '</div>'
-                . '<nav id="u5r-nav" hidden aria-label="' . $tNav . '">' . $this->navigation
+                . '<nav id="u5r-nav" hidden style="display:none" aria-label="' . $tNav . '">' . $this->navigation
                 . '<p id="u5r-tools"><a href="' . $this->href(['mobile' => 'off']) . '" rel="nofollow">' . $tDesktop . '</a></p></nav>';
             // Keyboard and assistive technology: the bar announces its state, Escape closes it,
             // and a page restored from the browser's cache starts closed. The bar works without this.

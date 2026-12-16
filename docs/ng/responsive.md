@@ -22,6 +22,7 @@ u5CMS NG lays out phones, tablets and narrow windows with CSS. The script that t
 | Images, video, tables, forms | Widths set by script after measuring | Images and players never exceed the column; a wide table scrolls in its own frame; fields end at the column |
 | Window between the small-screen threshold and the design width (stock design: 1000 to 1346 pixels) | Page scrolls sideways | Stock design: the columns follow the window, below 1141 pixels the news column moves under the text |
 | Wide window | — | Pixel-identical to the classic page |
+| Printing | The wide layout, scaled to the paper | The one-column layout without the bar, because paper is a narrow window |
 | "Desktop view" on a phone | Symbol in the menu, cookie `u5cmsfrcthsvw` | Link below the navigation, same cookie; a button leads back |
 | A page with an element `id="nevermobile"` | Not converted | Not converted |
 | Editor preview at phone width | Showed the wide layout | Shows the small-screen layout, because the preview is a window of that width |

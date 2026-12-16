@@ -4,6 +4,9 @@
 #   tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE [WORKDIR]
 #   U5_DROPIN_SEED=u5conference.sql tests/dropin-upgrade-test.sh ...   (the conference seed)
 #   U5_DROPIN_PACKAGE=/path/to/unpacked-update-zip tests/dropin-upgrade-test.sh ...   (test the package itself)
+#   U5_DROPIN_MOBILE=custom ...        (a site with its own mobile styles)
+#   U5_DROPIN_BROWSER=1 ...            (adds tests/ng-responsive-browser.py; needs Playwright)
+#   U5_DROPIN_KEEP=1 ...               (keep servers and database after a failure)
 #
 # 1. Installs the classic release into WORKDIR with its standard database
 #    (plus the compatibility corpus), lets its own runonce.php run and records
@@ -41,6 +44,13 @@ login "http://127.0.0.1:$PORT_A" "$WORK/jar-a"
 curl -s -b "$WORK/jar-a" "http://127.0.0.1:$PORT_A/u5admin/zr.php" > "$WORK/classic-zr.html"
 [ -f "$WORK/site/r/runonce.php" ] && fail "classic runonce did not run (login failed?)"
 echo "classic installation ready ($(sql 'SELECT COUNT(*) FROM resources') resources, engine $(sql "SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_NAME='resources'"))"
+
+# U5_DROPIN_MOBILE=custom: the site changed its mobile script (threshold and styles) before the update.
+if [ "${U5_DROPIN_MOBILE:-}" = custom ]; then
+  sql "UPDATE resources SET content_1=REPLACE(REPLACE(content_1,'narrowerthan = 1000','narrowerthan = 900'),'style.height = \\'90px\\'','style.height = \\'120px\\'') WHERE name='jsmobilespecific'"
+  [ "$(sql "SELECT COUNT(*) FROM resources WHERE name='jsmobilespecific' AND content_1 LIKE '%narrowerthan = 900%' AND content_1 LIKE '%120px%'")" = 1 ] || fail "custom mobile script not set"
+  echo "custom mobile script: threshold 900, header 120px"
+fi
 
 # Keep a pristine copy to compare against, then copy NG over the installation.
 cp -r "$WORK/site" "$WORK/classic"
@@ -121,6 +131,10 @@ curl -s "http://127.0.0.1:$PORT_B/index.php?c=&l=de" > "$WORK/page-b.html"
 grep -q '<html class="u5r"' "$WORK/page-b.html" || fail "NG page is not responsive"
 grep -q 'id="u5r-nav"' "$WORK/page-b.html" || fail "NG page has no navigation bar"
 grep -q 'src="r/jsmobilespecific' "$WORK/page-b.html" && fail "NG page still loads the classic mobile script"
+if [ "${U5_DROPIN_MOBILE:-}" = custom ]; then
+  grep -q "breakpoint: 899px" "$WORK/site/r/cssresponsive.css" && grep -q "height: 120px !important" "$WORK/site/r/cssresponsive.css" || fail "custom mobile styles were not translated"
+  echo "custom mobile script: translated with breakpoint 899px"
+fi
 echo "responsive layout: object cssresponsive written once and switched on, template untouched"
 
 python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --show 12 || fail "visitor pages differ"

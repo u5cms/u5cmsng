@@ -47,10 +47,16 @@ names = sql("SELECT name FROM resources WHERE deleted=0 AND typ='p' AND name NOT
 pages = [f'c={n}' for n in names] + ['c=_search&q=Schuh', 'c=_sitemap', 'c=_login']
 langs = [l for l in sql('SELECT lan1na,lan2na,lan3na,lan4na,lan5na FROM languages').split() if l and l != 'NULL']
 L = langs[0]
+# The stock design is fluid at every width. A site whose own mobile styles were translated has its
+# small-screen layout below the breakpoint and its unchanged wide layout above; what such a site
+# pushed out of the column with negative margins is cut off at the edge, as it was before.
+rules = sql("SELECT content_1 FROM resources WHERE name='cssresponsive' AND deleted=0")
+STOCK = '1346px' in rules
+BP = int(rules.split('breakpoint:')[1].split('px')[0])
 
 OVERFLOW = """() => {
   const vw = document.documentElement.clientWidth, out = [];
-  for (const el of document.querySelectorAll('body *')) {
+  for (const el of document.querySelectorAll('SCOPE')) {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
     const r = el.getBoundingClientRect();
@@ -68,18 +74,19 @@ async def main():
         b = await p.chromium.launch()
 
         # ---- nothing sticks out, at any width ---------------------------------
-        widths = [320, 360, 414, 600, 768, 999, 1000, 1140, 1141, 1346]
+        widths = [320, 360, 414, 600, 768, 999, 1000, 1140, 1141, 1346] if STOCK else [320, 360, 414, 600, 768, BP]
+        audit = OVERFLOW.replace('SCOPE', 'body *' if STOCK else '#content *, #u5r-bar *, #u5r-nav *')
         views = bad = 0
         for w in widths:
             ctx = await b.new_context(viewport={'width': w, 'height': 800}); page = await ctx.new_page()
             for q in pages:
                 for l in (langs if w == 360 else [L]):
                     await page.goto(f'{NG}/index.php?{q}&l={l}', wait_until='load'); views += 1
-                    r = await page.evaluate(OVERFLOW)
+                    r = await page.evaluate(audit)
                     if r['sw'] > r['vw'] or r['out']:
                         bad += 1; print('     ', w, q, l, r)
             await ctx.close()
-        check(bad == 0, f'{views} page views at widths {widths[0]}-{widths[-1]}: nothing sticks out of the window', f'{bad} with overflow')
+        check(bad == 0, f'{views} page views at widths {widths[0]}-{widths[-1]}: ' + ('nothing sticks out of the window' if STOCK else 'the window does not scroll sideways, content and navigation fit (translated site styles)'), f'{bad} with overflow')
 
         # ---- wide windows: pixel-identical to the classic page -----------------
         for w in (1440, 1347):
@@ -223,7 +230,7 @@ async def main():
         await ctx.close()
 
         if SHOTS:
-            for w, name in ((390, 'phone'), (820, 'tablet'), (1180, 'small-laptop')):
+            for w, name in ((390, 'phone'), (820, 'tablet'), (1180, 'small-laptop')) if STOCK else ((390, 'phone-translated'),):
                 ctx = await b.new_context(viewport={'width': w, 'height': 900}); page = await ctx.new_page()
                 await page.goto(f'{NG}/index.php?c={long_page}&l={L}', wait_until='load'); await page.wait_for_timeout(200)
                 await page.screenshot(path=f'{SHOTS}/responsive-{name}.png'); await ctx.close()
