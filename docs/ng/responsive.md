@@ -125,7 +125,9 @@ Nothing is added to a page with `id="nevermobile"`, and nothing while the visito
 | Update step on an installed site: nine situations including a second run and an edited object | 14 checks |
 | After copying NG over the standard seed: every page, with the comparison corpus, at ten widths from 320 to 1346 pixels | 288 page views, nothing sticks out of the window |
 | Wide windows (1440 and 1347 pixels) against the untouched classic installation; search and sitemap are compared as markup | 21 pages at each width, all pixel-identical |
-| Navigation without JavaScript, keyboard, scrolling, wide content, desktop view, `nevermobile`, switch, print | 31 checks |
+| Navigation without JavaScript (all levels, languages), keyboard, scrolling, wide content, desktop view, `nevermobile`, switch, print | 33 checks |
+| The same browser test after copying NG over a site with its own mobile styles (threshold 900, changed header height) | 192 page views below its breakpoint of 899 pixels: the window does not scroll sideways, content and navigation fit; 21 pages at each wide width pixel-identical |
+| Backend: fit hint in the preview, check of all pages, tablet preview, switch | Part of the backend browser test, 54 checks |
 | The same browser test after copying NG over the conference seed | 336 page views, 25 pages at each wide width, all checks passed |
 
 [Architecture and tests](architecture.md#run-the-tests) gives the commands.
