@@ -87,7 +87,9 @@ async def main():
             # Neither side may depend on the network (web fonts) or on the time of day.
             await ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith(('http://127.0.0.1', 'data:')) else route.abort())
             same = diff = 0
-            for q in pages:
+            # Search and sitemap show the state of each installation's search index; their markup is
+            # compared by tests/compare-frontend.py.
+            for q in [x for x in pages if 'sitemap' not in x and '_search' not in x]:
                 shots = []
                 # Both servers share the browser's cookies (same host): a first visit to each
                 # puts form and session cookies in place before the pages are photographed.

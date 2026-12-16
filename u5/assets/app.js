@@ -28,7 +28,7 @@
       formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', sent: 'Sent', user: 'User', exportCsv: 'Export and advanced tools (classic)…',
       s1: 'new', s2: 'pending', s3: 'problem', s4: 'done', s5: 'deleted by user', s6: 'earlier version', allStatus: 'all statuses', loadMore: 'Load more',
       updatePending: 'An update package is waiting (r/runonce.php).', runUpdate: 'Run update now', updateRunning: 'Updating… do not close this page.',
-      report: 'Last update', checks: 'Checks', tables: 'Database tables', shortUrls: 'Short addresses (/de/page)', enable: 'Enable', disable: 'Disable',
+      report: 'Last update', checks: 'Checks', tables: 'Database tables', shortUrls: 'Short addresses (/de/page)', smallScreens: 'Small screens', layResponsive: 'responsive by stylesheet below {bp}px (object cssresponsive)', layClassic: 'classic mobile script (jsmobilespecific)', layTemplate: 'the template brings its own responsive design', layNone: 'classic mobile script; supply r/runonce.php and sign in to prepare the responsive layout', useResponsive: 'Use the responsive layout', useClassic: 'Use the classic mobile script', editRules: 'Edit the rules', enable: 'Enable', disable: 'Disable',
       noReport: 'No update has been recorded yet.', label: 'Label', variant: 'Variant', insert: 'Insert', files: 'Files', noFiles: 'No file uploaded yet.',
       lang: 'Deutsch', theme: 'Light/dark', line: 'Ln', col: 'Col', chars: 'characters', loadErr: 'The request failed', fallback: 'empty — visitors see {lang}',
       wUnits: 'Width (px)', hUnits: 'Height (px)', help: 'Handbook', trx: 'Transactions', by: 'by'
@@ -56,7 +56,7 @@
       formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', sent: 'Gesendet', user: 'Benutzer', exportCsv: 'Export und erweiterte Werkzeuge (klassisch)…',
       s1: 'neu', s2: 'pendent', s3: 'Problem', s4: 'erledigt', s5: 'vom Benutzer gelöscht', s6: 'frühere Version', allStatus: 'alle Status', loadMore: 'Mehr laden',
       updatePending: 'Ein Update-Paket wartet (r/runonce.php).', runUpdate: 'Update jetzt ausführen', updateRunning: 'Update läuft… Seite nicht schliessen.',
-      report: 'Letztes Update', checks: 'Prüfungen', tables: 'Datenbanktabellen', shortUrls: 'Kurzadressen (/de/seite)', enable: 'Einschalten', disable: 'Ausschalten',
+      report: 'Letztes Update', checks: 'Prüfungen', tables: 'Datenbanktabellen', shortUrls: 'Kurzadressen (/de/seite)', smallScreens: 'Kleine Bildschirme', layResponsive: 'responsiv per Stylesheet unter {bp}px (Objekt cssresponsive)', layClassic: 'klassisches Mobile-Skript (jsmobilespecific)', layTemplate: 'das Template bringt sein eigenes responsives Design mit', layNone: 'klassisches Mobile-Skript; r/runonce.php einspielen und anmelden, um das responsive Layout vorzubereiten', useResponsive: 'Responsives Layout verwenden', useClassic: 'Klassisches Mobile-Skript verwenden', editRules: 'Regeln bearbeiten', enable: 'Einschalten', disable: 'Ausschalten',
       noReport: 'Es ist noch kein Update protokolliert.', label: 'Beschriftung', variant: 'Variante', insert: 'Einfügen', files: 'Dateien', noFiles: 'Noch keine Datei hochgeladen.',
       lang: 'English', theme: 'Hell/dunkel', line: 'Z', col: 'Sp', chars: 'Zeichen', loadErr: 'Die Anfrage ist fehlgeschlagen', fallback: 'leer — Besucher sehen {lang}',
       wUnits: 'Breite (px)', hUnits: 'Höhe (px)', help: 'Handbuch', trx: 'Transaktionen', by: 'von'
@@ -657,6 +657,15 @@
       var chk = h('section', { class: 'card' }, h('h2', { text: t('checks') }), h('ul', { class: 'steps' }, r.checks.map(function (c) { return h('li', { class: c.ok ? 'ok' : (c.optional ? 'skipped' : 'error') }, h('i', { text: c.ok ? 'ok' : (c.optional ? 'off' : '!') }), h('span', { text: t(c.id, { v: c.v || '' }) })); })));
       var on = r.checks.some(function (c) { return c.toggle && c.ok; });
       if (S.boot.admin) chk.appendChild(h('p', {}, h('span', { text: t('shortUrls') + ': ' }), h('button', { text: on ? t('disable') : t('enable'), onclick: function () { api('cleanurls', null, { enable: !on }).then(function (x) { toast(x.message || x.error, !x.ok); S.view = 'system'; shell(); }); } })));
+      var lay = r.layout || {}, resp = lay.mode === 'responsive';
+      var layText = lay.mode === 'template' ? t('layTemplate') : resp ? t('layResponsive', { bp: (lay.breakpoint || 999) + 1 }) : lay.object ? t('layClassic') : t('layNone');
+      var layLine = h('p', { id: 'layoutstate' }, h('span', { text: t('smallScreens') + ': ' + layText + ' ' }));
+      if (S.boot.admin && lay.object && lay.switchable) {
+        layLine.appendChild(h('button', { id: 'layoutswitch', text: resp ? t('useClassic') : t('useResponsive'), onclick: function () { api('layout', null, { enable: !resp }).then(function (x) { toast(x.ok ? t('saved') : x.error, !x.ok); S.view = 'system'; shell(); }); } }));
+        layLine.appendChild(document.createTextNode(' '));
+        layLine.appendChild(h('a', { class: 'btn', href: './?edit=cssresponsive', text: t('editRules') }));
+      }
+      chk.appendChild(layLine);
       chk.appendChild(h('p', { class: 'muted', text: 'MariaDB/MySQL ' + r.server }));
       grid.appendChild(chk);
       grid.appendChild(h('section', { class: 'card wide' }, h('h2', { text: t('tables') }), h('div', { class: 'tablewrap' }, h('table', { class: 'records' }, h('thead', {}, h('tr', {}, h('th', { text: 'Table' }), h('th', { text: 'Engine' }), h('th', { text: 'Collation' }), h('th', { text: 'Rows' }))),

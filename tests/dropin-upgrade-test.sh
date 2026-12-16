@@ -20,7 +20,7 @@ set -u
 CLASSIC="${1:?classic tree}"; NG="${2:?ng tree}"; WORK="${3:-/tmp/u5-dropin}"
 DB="u5dropin_$$"; PORT_A=$((20000 + RANDOM % 5000)); PORT_B=$((PORT_A + 1))
 DBUSER="${U5CMS_TEST_USER:-u5t}"; DBPASS="${U5CMS_TEST_PASSWORD-}"
-fail() { echo "FAIL: $*"; cleanup; exit 1; }
+fail() { echo "FAIL: $*"; [ -n "${U5_DROPIN_KEEP:-}" ] && { echo "kept: $WORK (servers $PID_A $PID_B, database $DB)"; exit 1; }; cleanup; exit 1; }
 cleanup() { [ -n "${PID_A:-}" ] && kill "$PID_A" 2>/dev/null; [ -n "${PID_B:-}" ] && kill "$PID_B" 2>/dev/null; mariadb -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 -e "DROP DATABASE IF EXISTS $DB" 2>/dev/null; }
 sql() { mariadb -N -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 "$DB" -e "$1"; }
 
@@ -91,6 +91,7 @@ curl -s "http://127.0.0.1:$PORT_B/index.php?c=start&l=de" | grep -qi '<meta char
 python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --show 12 --exact || fail "older PHP: visitor pages differ"
 python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --login "Temp:FirstPassword7" --show 12 --exact || fail "older PHP: signed-in pages differ"
 for f in $GATED; do [ "$f" = r/runonce.php ] || cp "$WORK/gate-backup/$f" "$WORK/site/$f"; done
+sleep 3   # PHP's opcode cache looks at a changed file again after opcache.revalidate_freq (2 seconds)
 echo "older PHP (simulated): classic upgrade only, pages unchanged, NG backend explains itself"
 
 for run in 1 2; do
@@ -110,6 +111,18 @@ ls "$WORK/site/fileversions"/u5ng-backup-*.sql* >/dev/null 2>&1 || fail "no back
 sql "SELECT v FROM u5ng_meta WHERE k='version'" | grep -q . || fail "version not recorded"
 echo "update ran twice: tables InnoDB/utf8mb4, one backup, report stored, config untouched"
 
+# Small screens: the update translated the site's mobile script into the object
+# cssresponsive; NG pages no longer load the script, the classic template still names it.
+head -c 300 "$WORK/site/r/cssresponsive.css" | grep -q "u5ng-responsive: on" || fail "r/cssresponsive.css missing or not switched on"
+[ "$(sql "SELECT COUNT(*) FROM resources WHERE name='cssresponsive' AND typ='c' AND deleted=0")" = 1 ] || fail "object cssresponsive missing or duplicated by the second run"
+[ "$(sql "SELECT COUNT(*) FROM resources_log WHERE name='cssresponsive'")" = 1 ] || fail "second run wrote another version of cssresponsive"
+grep -q "jsmobilespecific" "$WORK/site/r/htmltemplate.css" || fail "the template was changed"
+curl -s "http://127.0.0.1:$PORT_B/index.php?c=&l=de" > "$WORK/page-b.html"
+grep -q '<html class="u5r"' "$WORK/page-b.html" || fail "NG page is not responsive"
+grep -q 'id="u5r-nav"' "$WORK/page-b.html" || fail "NG page has no navigation bar"
+grep -q 'src="r/jsmobilespecific' "$WORK/page-b.html" && fail "NG page still loads the classic mobile script"
+echo "responsive layout: object cssresponsive written once and switched on, template untouched"
+
 python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --show 12 || fail "visitor pages differ"
 # The same pages signed in (protected and intranet pages, SELF and authuser selections, edit corner state).
 python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0.0.1:$PORT_B" --db "$DB" --dbuser "$DBUSER" --login "Temp:FirstPassword7" --show 12 || fail "signed-in pages differ"
@@ -127,5 +140,13 @@ python3 "$NG/tests/compare-frontend.py" "http://127.0.0.1:$PORT_A" "http://127.0
 rm "$WORK/site/fileversions/u5ng-off.txt"
 curl -s "http://127.0.0.1:$PORT_B/index.php?c=start&l=de" | grep -qi '<meta charset="UTF-8"' || fail "switch file removed: NG does not answer"
 echo "switch file: classic pages on the converted database, NG again after removing it"
+php "$NG/tests/ng-responsive-migration.php" "$WORK/site" > "$WORK/responsive-migration.txt" 2>&1 || { cat "$WORK/responsive-migration.txt"; fail "responsive-layout step scenarios"; }
+tail -1 "$WORK/responsive-migration.txt" | sed 's/^---/responsive-layout step scenarios:/; s/ ---$//'
+# With U5_DROPIN_BROWSER=1 (needs Playwright): every page at ten widths, pixel
+# comparison of wide windows with the untouched classic copy, navigation without JavaScript.
+if [ -n "${U5_DROPIN_BROWSER:-}" ]; then
+  python3 "$NG/tests/ng-responsive-browser.py" "http://127.0.0.1:$PORT_B" "http://127.0.0.1:$PORT_A" --db "$DB" --dbuser "$DBUSER" > "$WORK/responsive-browser.txt" 2>&1 || { grep -v '^PASS' "$WORK/responsive-browser.txt"; fail "responsive layout in the browser"; }
+  grep '^---' "$WORK/responsive-browser.txt" | sed 's/^---/responsive layout in the browser:/; s/ ---$//'
+fi
 cleanup
 echo "PASS: drop-in upgrade"

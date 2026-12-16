@@ -61,7 +61,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'],
+            'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'],
         ];
         if (!isset($map[$action])) self::fail('Unknown action.', 404);
         if ($map[$action][0] !== $post) self::fail('Wrong request method.', 405);
@@ -222,7 +222,7 @@ final class Api
             ['id' => 'c_intl', 'ok' => extension_loaded('intl'), 'optional' => true],
             ['id' => 'c_short', 'ok' => CleanUrls::enabled($root), 'optional' => true, 'toggle' => true],
         ];
-        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'server' => $db->value('SELECT VERSION()')]);
+        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
     }
 
     private static function log(array $in): void
@@ -407,6 +407,31 @@ final class Api
             if (!mysql_query("UPDATE formdata SET notes='" . mysql_real_escape_string($notes) . "' WHERE id='" . $id . "'")) self::fail('The note could not be saved.', 500);
         }
         self::json(['ok' => true]);
+    }
+
+    /** How small screens are served: see U5\Render\Responsive. */
+    private static function layoutState(): array
+    {
+        $db = App::get()->db();
+        $template = (string)$db->value("SELECT content_1 FROM resources WHERE name='htmltemplate' AND deleted!=1");
+        if (\U5\Render\Layout::useTemplate($template)) return ['mode' => 'template'];
+        $css = $db->value("SELECT content_1 FROM resources WHERE name='cssresponsive' AND typ='c' AND deleted=0");
+        $d = $css === null ? null : \U5\Render\Responsive::directive((string)$css);
+        if (!$d) return ['mode' => 'classic', 'object' => $css !== null, 'switchable' => false];
+        $forced = (string)App::get()->config->get('u5ng_layout', '') === 'classic';
+        return ['mode' => $d['on'] && !$forced ? 'responsive' : 'classic', 'object' => true, 'switchable' => !$forced, 'breakpoint' => $d['breakpoint']];
+    }
+
+    /** Switches the responsive layout on or off by rewriting the first line of cssresponsive (an ordinary, versioned save). */
+    private static function layout(array $in): void
+    {
+        if (!App::get()->auth()->may('css')) self::fail('Code objects require higher admin rights.', 403);
+        $row = App::get()->db()->one("SELECT content_1, lastmut FROM resources WHERE name='cssresponsive' AND typ='c' AND deleted=0");
+        $css = Text::fromLegacySafe((string)($row['content_1'] ?? ''));
+        if (!$row || !\U5\Render\Responsive::directive($css)) self::fail('The object cssresponsive with its first line "u5ng-responsive: on|off" is missing. Supply r/runonce.php and sign in to create it.', 404);
+        $state = !empty($in['enable']) ? 'on' : 'off';
+        $css = preg_replace('~(u5ng-responsive:\s*)(on|off)~i', '${1}' . $state, $css, 1);
+        self::save(['name' => 'cssresponsive', 'fields' => ['content_1' => $css], 'lastmut' => (int)$row['lastmut'], 'force' => true]);
     }
 
     private static function cleanUrls(array $in): void
