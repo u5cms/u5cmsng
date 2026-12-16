@@ -267,8 +267,16 @@ with sync_playwright() as p:
     rep = page.locator('#scriptreport').inner_text(); page.click('#scriptreport details.script-unknown summary')
     ok('a changed script: 39 translatable settings, the own function named as not translatable', '39' in rep and 'openTeaser' in page.locator('#scriptreport details.script-unknown').inner_text() and page.locator('#scriptreport details.script-dropped').count() == 1, rep)
     shot(page, '07c-script-report')
+    # translate again: the changed script becomes the rules, switched off because it holds a function
+    page.once('dialog', lambda d: d.accept()); page.click('#retranslate'); page.wait_for_timeout(1500); page.wait_for_selector('#layoutstate', timeout=10000)
+    now = page.evaluate("fetch('api.php?a=object&name=cssresponsive',{credentials:'same-origin'}).then(r=>r.json())")['object']['fields']['content_1']
+    ok('translate again: the rules follow the changed script and are switched off, as the script holds a function', 'height: 77px !important' in now and 'u5ng-responsive: off' in now and 'openTeaser' in now and 'jsmobilespecific' in page.locator('#layoutstate').inner_text(), now[:120])
     r = page.evaluate(post, ['save', {'name': 'jsmobilespecific', 'lastmut': r.get('lastmut'), 'fields': {'content_1': stock_js['fields']['content_1']}}])
     ok('mobile script restored', r.get('ok'), r)
+    page.click('.views button:nth-child(1)'); page.click('.views button:nth-child(3)'); page.wait_for_selector('#retranslate', timeout=10000)
+    page.once('dialog', lambda d: d.accept()); page.click('#retranslate'); page.wait_for_timeout(1500); page.wait_for_selector('#layoutstate', timeout=10000)
+    now = page.evaluate("fetch('api.php?a=object&name=cssresponsive',{credentials:'same-origin'}).then(r=>r.json())")['object']['fields']['content_1']
+    ok('translate again with the stock script: the stock design, switched on', 'u5ng-responsive: on' in now and '1346px' in now and 'class="u5r' in home(), now[:120])
     page.goto(BASE + '/u5/?edit=' + wn); page.wait_for_selector('#code'); page.click('.pv-modes button:nth-child(2)')
     page.wait_for_selector('#pvfit.warn', timeout=10000)
     ok('the editor says so while the page is edited (preview at phone width)', 'fixedbox' in page.locator('#pvfit').inner_text(), page.locator('#pvfit').inner_text())

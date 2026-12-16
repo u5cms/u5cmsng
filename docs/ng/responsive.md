@@ -78,6 +78,7 @@ Translated rules carry `!important` because a style set by script outranks every
 | Keep one page in the wide layout | Put `[h:]<span id="nevermobile"></span>[:h]` on the page, as before. |
 | Keep the whole site on the classic script regardless of the object | `$u5ng_layout = 'classic';` in `config.php` or `config.ng.php`. |
 | See what your mobile script contains | **System › Small screens** reads `jsmobilespecific` each time the view opens: stock script or number of translatable style settings, the settings of the former menu that have no counterpart, and the statements that are not styles. |
+| Translate the mobile script again, for example after you removed a function from it | **System › Small screens › Translate again**. The rules in `cssresponsive` are replaced by a new translation; the present rules stay available under **Versions**. |
 | Review a translation that was switched off | Open `cssresponsive`, read the list at its end, move what those statements did into CSS or into a script of your own, then set `on`. |
 
 ## Find content that does not fit
@@ -120,7 +121,7 @@ Nothing is added to a page with `id="nevermobile"`, and nothing while the visito
 | A site script that tested `u5cmsswitchtowebapp` finds it `false`. | Use `window.matchMedia('(max-width: 999px)').matches`. |
 | The intermediate, fluid layout exists for the stock design. A translated site has its small-screen layout and its unchanged wide layout. | Add `@media` rules for the widths in between to `cssresponsive`. |
 | The rule that stops the page behind the open navigation from scrolling, and rules for settings that depended on another element, use `:has()`. | Supported by browsers released since December 2023; older browsers show the navigation without that refinement. |
-| Verified with Chromium. Other browser engines have not been run. | Check your site in Safari and Firefox before you announce it. |
+| Verified in two engines: Chromium, and WebKit as WebKitGTK 2.52 (the engine family of Safari, not Safari itself). Firefox has not been run; its test build could not be obtained in the test environment. | Check your site in Firefox and on an iPhone before you announce it. |
 
 ## How it was checked
 
@@ -132,7 +133,8 @@ Nothing is added to a page with `id="nevermobile"`, and nothing while the visito
 | Wide windows (1440 and 1347 pixels) against the untouched classic installation; search and sitemap are compared as markup | 21 pages at each width, all pixel-identical |
 | Navigation without JavaScript (all levels, languages), keyboard and focus, theme colour, scrolling, wide content, desktop view, `nevermobile`, switch, print | 37 checks |
 | The same browser test after copying NG over a site with its own mobile styles (threshold 900, changed header height) | 192 page views below its breakpoint of 899 pixels: the window does not scroll sideways, content and navigation fit; 21 pages at each wide width pixel-identical |
-| Backend: fit hint in the preview, check of all pages at phone and tablet width, live reading of the mobile script, tablet preview, all widths, switch | Part of the backend browser test, 60 checks |
+| A second engine, WebKitGTK 2.52, after the copy-over: every page at seven widths, wide pages pixel-compared with the classic installation in the same engine, the navigation without page scripts (opens, all levels, stays in view, `:has()`), wide content | Standard seed: 12 checks, nothing sticks out, all compared pages pixel-identical. Same result for a site with its own mobile styles. |
+| Backend: fit hint in the preview, check of all pages at phone and tablet width, live reading of the mobile script, translate again, tablet preview, all widths, switch | Part of the backend browser test, 62 checks |
 | The same browser test after copying NG over the conference seed | 336 page views, 25 pages at each wide width, all checks passed |
 
 [Architecture and tests](architecture.md#run-the-tests) gives the commands.

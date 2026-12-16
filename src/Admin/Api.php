@@ -61,7 +61,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'],
+            'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
         if (!isset($map[$action])) self::fail('Unknown action.', 404);
         if ($map[$action][0] !== $post) self::fail('Wrong request method.', 405);
@@ -438,6 +438,17 @@ final class Api
         $state = !empty($in['enable']) ? 'on' : 'off';
         $css = preg_replace('~(u5ng-responsive:\s*)(on|off)~i', '${1}' . $state, $css, 1);
         self::save(['name' => 'cssresponsive', 'fields' => ['content_1' => $css], 'lastmut' => (int)$row['lastmut'], 'force' => true]);
+    }
+
+    /** Replaces the rules in cssresponsive by a fresh translation of the mobile script (an ordinary, versioned save). */
+    private static function retranslate(array $in): void
+    {
+        if (!App::get()->auth()->may('css')) self::fail('Code objects require higher admin rights.', 403);
+        $row = App::get()->db()->one("SELECT lastmut FROM resources WHERE name='cssresponsive' AND typ='c' AND deleted=0");
+        if (!$row) self::fail('The object cssresponsive is missing. Supply r/runonce.php and sign in to create it.', 404);
+        $r = \U5\Migrate\Migrator::translateAgain();
+        if ($r['css'] === null) self::fail($r['detail'] !== '' ? $r['detail'] : 'There is nothing to translate.', 409);
+        self::save(['name' => 'cssresponsive', 'fields' => ['content_1' => $r['css']], 'lastmut' => (int)$row['lastmut'], 'force' => true]);
     }
 
     private static function cleanUrls(array $in): void

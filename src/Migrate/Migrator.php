@@ -287,6 +287,22 @@ final class Migrator
     /** Result of translating the stock mobile script of every release since 12.9.5 (MobileScript::signature()). */
     private const STOCK_MOBILE = '3a5c819dcf1b7e631e42162860c344e2';
 
+    private bool $capture = false;
+    private ?string $captured = null;
+
+    /**
+     * What the step "responsive-layout" would write for the site as it is now,
+     * without writing it: the backend offers this as "Translate again".
+     * @return array{status:string,detail:string,css:?string}
+     */
+    public static function translateAgain(): array
+    {
+        $m = new self(App::get());
+        $m->capture = true;
+        $r = $m->responsiveLayout();
+        return ['status' => (string)($r['status'] ?? 'ok'), 'detail' => (string)($r['detail'] ?? ''), 'css' => $m->captured];
+    }
+
     public static function isStockMobile(MobileScript $t): bool
     {
         return $t->complete() && $t->signature() === self::STOCK_MOBILE;
@@ -299,7 +315,7 @@ final class Migrator
      */
     private function responsiveLayout(): array
     {
-        $have = $this->db->one("SELECT content_1, deleted FROM resources WHERE name='cssresponsive' AND deleted!=1");
+        $have = $this->capture ? null : $this->db->one("SELECT content_1, deleted FROM resources WHERE name='cssresponsive' AND deleted!=1");
         if ($have) {
             $d = \U5\Render\Responsive::directive((string)$have['content_1']);
             return ['status' => 'ok', 'detail' => 'The object cssresponsive exists and was not changed (' . ($d && $d['on'] && (int)$have['deleted'] === 0 ? 'responsive layout on' : 'responsive layout off') . ').'];
@@ -353,6 +369,7 @@ final class Migrator
     private function writeCodeObject(string $name, string $content): void
     {
         $content = str_replace(["\r\n", "\n"], ["\n", "\r\n"], $content);                 // stored like a browser posts it
+        if ($this->capture) { $this->captured = $content; return; }
         $now = time();
         $this->db->exec("DELETE FROM resources WHERE name=? AND deleted=1", [$name]);
         foreach (['resources', 'resources_log'] as $table) {

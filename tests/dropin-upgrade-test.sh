@@ -6,6 +6,7 @@
 #   U5_DROPIN_PACKAGE=/path/to/unpacked-update-zip tests/dropin-upgrade-test.sh ...   (test the package itself)
 #   U5_DROPIN_MOBILE=custom ...        (a site with its own mobile styles)
 #   U5_DROPIN_BROWSER=1 ...            (adds tests/ng-responsive-browser.py; needs Playwright)
+#   U5_DROPIN_WEBKIT=1 ...             (adds tests/ng-responsive-webkit.py; needs WebKitGTK, python3-gi, xvfb)
 #   U5_DROPIN_KEEP=1 ...               (keep servers and database after a failure)
 #
 # 1. Installs the classic release into WORKDIR with its standard database
@@ -161,6 +162,11 @@ tail -1 "$WORK/responsive-migration.txt" | sed 's/^---/responsive-layout step sc
 if [ -n "${U5_DROPIN_BROWSER:-}" ]; then
   python3 "$NG/tests/ng-responsive-browser.py" "http://127.0.0.1:$PORT_B" "http://127.0.0.1:$PORT_A" --db "$DB" --dbuser "$DBUSER" > "$WORK/responsive-browser.txt" 2>&1 || { grep -v '^PASS' "$WORK/responsive-browser.txt"; fail "responsive layout in the browser"; }
   grep '^---' "$WORK/responsive-browser.txt" | sed 's/^---/responsive layout in the browser:/; s/ ---$//'
+fi
+# With U5_DROPIN_WEBKIT=1 (needs WebKitGTK, python3-gi and xvfb): the same questions in a second browser engine.
+if [ -n "${U5_DROPIN_WEBKIT:-}" ]; then
+  xvfb-run -a -s "-screen 0 1920x1400x24" python3.12 "$NG/tests/ng-responsive-webkit.py" "http://127.0.0.1:$PORT_B" "http://127.0.0.1:$PORT_A" --db "$DB" --dbuser "$DBUSER" > "$WORK/responsive-webkit.txt" 2>&1 || { grep -v '^PASS' "$WORK/responsive-webkit.txt" | tail -20; fail "responsive layout in WebKit"; }
+  grep '^---' "$WORK/responsive-webkit.txt" | sed 's/^---/responsive layout in WebKit:/; s/ ---$//'
 fi
 cleanup
 echo "PASS: drop-in upgrade"
