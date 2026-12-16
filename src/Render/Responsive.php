@@ -154,6 +154,12 @@ final class Responsive
         $stamp = static fn(string $f) => (string)@filemtime($root . '/' . $f);
         $head = '';
         if (!preg_match('~<meta\b[^>]*\bname\s*=\s*["\']?viewport\b~i', $html)) $head .= '<meta name="viewport" content="width=device-width, initial-scale=1">';
+        // Phones tint their own bars with the colour of the navigation bar, unless the template names a colour.
+        if (!preg_match('~<meta\b[^>]*\bname\s*=\s*["\']?theme-color\b~i', $html)) {
+            $rules = (string)($this->app->site()->resource('cssresponsive')['content_1'] ?? '');
+            $colour = preg_match('~--u5r-bar-background:\s*(#[0-9a-f]{3,8}|[a-z]+|rgba?\([0-9.,%\s]+\))\s*[;}]~i', $rules, $m) ? $m[1] : '#fafafa';
+            $head .= '<meta name="theme-color" content="' . Text::h($colour) . '" media="(max-width: ' . $this->breakpoint . 'px)">';
+        }
         $head .= '<link rel="stylesheet" href="css/u5ng-responsive.css?' . $stamp('css/u5ng-responsive.css') . '" media="(max-width: ' . $this->breakpoint . 'px)">';
         if (is_file($root . '/r/cssresponsive.css')) {
             $head .= '<link rel="stylesheet" href="r/cssresponsive.css?' . $stamp('r/cssresponsive.css') . '">';

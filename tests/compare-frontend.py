@@ -48,6 +48,7 @@ def fetch(url):
 # preferred maximum sizes. Wide windows render pixel-identically (tests/ng-responsive-browser.py).
 RESPONSIVE = [
     (r'<html class="u5r"', "<html"),
+    (r'<meta name="theme-color" content="[^"]*" media="[^"]*">', ""),
     (r'<link rel="stylesheet" href="css/u5ng-responsive\.css\?\d*" media="[^"]*">(<link rel="stylesheet" href="r/cssresponsive\.css\?\d*">|<style>.*?</style>)', ""),
     (r'<input type="checkbox" id="u5r-toggle".*?</nav><script>.*?</script>', ""),
     (r'<script>/\* u5CMS NG: small screens are laid out by r/cssresponsive\.css \*/.*?</script>', "<MOBILESCRIPT>"),

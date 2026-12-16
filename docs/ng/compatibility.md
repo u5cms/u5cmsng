@@ -34,7 +34,7 @@ NG renders stored content as the classic release did and leaves every classic mo
 | The Flash `<embed>` fallback of audio and video objects is not written. | Flash is no longer available in browsers; the `<audio>`/`<video>` element is unchanged. |
 | A `:dat` command the database rejects prints its message in place. | On PHP 8 the classic renderer stopped the page there. |
 | The background-work script and the edit corner stand at the end of the body. The classic renderer wrote the script before the doctype. | Valid HTML; behaviour unchanged. |
-| With the code object `cssresponsive` switched on (the update does this when it could translate the site's mobile script completely): `<html>` carries `class="u5r"`, two stylesheets and a navigation bar are added, the classic mobile script is replaced by a stub, and players carry their size as a preferred maximum. | Small screens are laid out by CSS. Wide windows render pixel-identically. One switch in **System** returns to the classic script. [Small screens](responsive.md) |
+| With the code object `cssresponsive` switched on (the update does this when it could translate the site's mobile script completely): `<html>` carries `class="u5r"`, two stylesheets, a theme colour and a navigation bar are added, the classic mobile script is replaced by a stub, and players carry their size as a preferred maximum. | Small screens are laid out by CSS. Wide windows render pixel-identically. One switch in **System** returns to the classic script. [Small screens](responsive.md) |
 | Double-clicking the top-left corner opens the NG editor (`u5/?edit=…`). | The classic editor remains at `u5admin/`. |
 
 ## Encoding rules

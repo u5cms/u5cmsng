@@ -417,9 +417,15 @@ final class Api
         if (\U5\Render\Layout::useTemplate($template)) return ['mode' => 'template'];
         $css = $db->value("SELECT content_1 FROM resources WHERE name='cssresponsive' AND typ='c' AND deleted=0");
         $d = $css === null ? null : \U5\Render\Responsive::directive((string)$css);
-        if (!$d) return ['mode' => 'classic', 'object' => $css !== null, 'switchable' => false];
+        $script = $db->value("SELECT content_1 FROM resources WHERE name='jsmobilespecific' AND typ='c' AND deleted=0");
+        $analysis = null;
+        if ($script !== null) {
+            $t = \U5\Migrate\MobileScript::translate(Text::fromLegacySafe((string)$script));
+            $analysis = ['threshold' => $t->threshold, 'rules' => count($t->rules), 'dropped' => $t->dropped, 'unknown' => $t->unknown, 'stock' => \U5\Migrate\Migrator::isStockMobile($t)];
+        }
+        if (!$d) return ['mode' => 'classic', 'object' => $css !== null, 'switchable' => false, 'script' => $analysis];
         $forced = (string)App::get()->config->get('u5ng_layout', '') === 'classic';
-        return ['mode' => $d['on'] && !$forced ? 'responsive' : 'classic', 'object' => true, 'switchable' => !$forced, 'breakpoint' => $d['breakpoint']];
+        return ['mode' => $d['on'] && !$forced ? 'responsive' : 'classic', 'object' => true, 'switchable' => !$forced, 'breakpoint' => $d['breakpoint'], 'script' => $analysis];
     }
 
     /** Switches the responsive layout on or off by rewriting the first line of cssresponsive (an ordinary, versioned save). */

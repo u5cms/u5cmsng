@@ -77,6 +77,7 @@ Translated rules carry `!important` because a style set by script outranks every
 | Change the bar | Set the custom properties on `.u5r`: `--u5r-bar-background`, `--u5r-bar-color`, `--u5r-accent`, `--u5r-nav-background`, `--u5r-nav-color`, `--u5r-nav-font-size`, `--u5r-bar-height`, `--u5r-max` (widest column, default 46rem). |
 | Keep one page in the wide layout | Put `[h:]<span id="nevermobile"></span>[:h]` on the page, as before. |
 | Keep the whole site on the classic script regardless of the object | `$u5ng_layout = 'classic';` in `config.php` or `config.ng.php`. |
+| See what your mobile script contains | **System › Small screens** reads `jsmobilespecific` each time the view opens: stock script or number of translatable style settings, the settings of the former menu that have no counterpart, and the statements that are not styles. |
 | Review a translation that was switched off | Open `cssresponsive`, read the list at its end, move what those statements did into CSS or into a script of your own, then set `on`. |
 
 ## Find content that does not fit
@@ -85,7 +86,7 @@ Translated rules carry `!important` because a style set by script outranks every
 | --- | --- | --- |
 | Check the page you are editing | **Preview › Mobile** (390 pixels) or **Tablet** (820 pixels) | Beside the buttons: `fits 390px`, or what sticks out and by how much, for example `div#fixedbox (+556px)`. The hint follows your typing. |
 | See one page as phone, tablet and desktop at once | **Preview › All widths** | Three windows of 390, 820 and 1280 pixels side by side, showing the page as it stands in the editor, each with its fit hint. Escape closes. |
-| Check the whole site | **System › Small screens › Check all pages at phone width** | Every page is loaded in a window 360 pixels wide. Pages with content wider than the screen are listed with the element and a link to the editor. |
+| Check the whole site | **System › Small screens › Check all pages at phone width**, or **… at tablet width** | Every page is loaded in a window 360 (tablet: 820) pixels wide. Pages with content wider than the screen are listed with the element and a link to the editor. |
 
 ![All widths: the page being edited as phone, tablet and desktop side by side.](../images/ng/all-widths.png)
 
@@ -100,6 +101,7 @@ When `cssresponsive` says `on`, NG adds to each page:
 | Addition | Purpose |
 | --- | --- |
 | `class="u5r"` on `<html>` | Prefix of every responsive rule, so that it outranks the desktop rule for the same element |
+| `<meta name="theme-color" … media="(max-width: 999px)">` | Phones tint their own bars with the colour of the navigation bar (`--u5r-bar-background` in `cssresponsive`). Left out when the template names a theme colour itself. |
 | `<link … href="css/u5ng-responsive.css" media="(max-width: 999px)">` | General rules: navigation bar, images, players, tables, forms |
 | `<link … href="r/cssresponsive.css">` | Your site's rules |
 | Checkbox `#u5r-toggle`, bar `#u5r-bar`, navigation `#u5r-nav` at the start of `<body>` | The small-screen navigation; hidden in wide windows. It repeats the markup of `{{{navigation}}}` with a switch (`.u5r-sub`) for each branch, the links of `{{{languages}}}` (`#u5r-langs`) and the link to the desktop view (`#u5r-tools`). |
@@ -128,9 +130,9 @@ Nothing is added to a page with `id="nevermobile"`, and nothing while the visito
 | Update step on an installed site: nine situations including a second run and an edited object | 14 checks |
 | After copying NG over the standard seed: every page, with the comparison corpus, at ten widths from 320 to 1346 pixels | 288 page views, nothing sticks out of the window |
 | Wide windows (1440 and 1347 pixels) against the untouched classic installation; search and sitemap are compared as markup | 21 pages at each width, all pixel-identical |
-| Navigation without JavaScript (all levels, languages), keyboard and focus, scrolling, wide content, desktop view, `nevermobile`, switch, print | 36 checks |
+| Navigation without JavaScript (all levels, languages), keyboard and focus, theme colour, scrolling, wide content, desktop view, `nevermobile`, switch, print | 37 checks |
 | The same browser test after copying NG over a site with its own mobile styles (threshold 900, changed header height) | 192 page views below its breakpoint of 899 pixels: the window does not scroll sideways, content and navigation fit; 21 pages at each wide width pixel-identical |
-| Backend: fit hint in the preview, check of all pages, tablet preview, all widths, switch | Part of the backend browser test, 56 checks |
+| Backend: fit hint in the preview, check of all pages at phone and tablet width, live reading of the mobile script, tablet preview, all widths, switch | Part of the backend browser test, 60 checks |
 | The same browser test after copying NG over the conference seed | 336 page views, 25 pages at each wide width, all checks passed |
 
 [Architecture and tests](architecture.md#run-the-tests) gives the commands.

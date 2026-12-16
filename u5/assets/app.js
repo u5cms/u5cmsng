@@ -6,7 +6,7 @@
   // ------------------------------------------------------------------ i18n
   var L = {
     en: {
-      objects: 'Content', pvDesktop: 'Desktop', pvMobile: 'Mobile', pvTablet: 'Tablet', pvFit: '1:1', pvAll: 'All widths', fitOk: 'fits {w}px', fitBad: 'sticks out at {w}px: {what}', fitPage: 'the page', fitCheck: 'Check all pages at phone width', fitRunning: 'Checking {n} of {m}…', fitDone: '{m} pages checked at 360px, {bad} with content wider than the screen', fitAllOk: '{m} pages checked at 360px: all fit', fitHelp: 'Loads every page in a window 360 pixels wide and lists what is wider than the screen.', fitStop: 'Stop',
+      objects: 'Content', pvDesktop: 'Desktop', pvMobile: 'Mobile', pvTablet: 'Tablet', pvFit: '1:1', pvAll: 'All widths', fitOk: 'fits {w}px', fitBad: 'sticks out at {w}px: {what}', fitPage: 'the page', fitCheck: 'Check all pages at phone width', fitCheckTablet: '… at tablet width', fitRunning: 'Checking {n} of {m}…', fitDone: '{m} pages checked at {w}px, {bad} with content wider than the screen', fitAllOk: '{m} pages checked at {w}px: all fit', fitHelp: 'Loads every page in a window 360 (tablet: 820) pixels wide and lists what is wider than the screen.', scriptStock: 'Mobile script jsmobilespecific: the stock script (threshold {th}px).', scriptOwn: 'Mobile script jsmobilespecific: {r} style settings can be translated (threshold {th}px).', scriptDropped: '{n} settings of the former web-app menu have no counterpart', scriptUnknown: '{n} statements are not styles and cannot be translated', fitStop: 'Stop',
       c_r: 'r/ is writable (exports, uploads)', c_fv: 'fileversions/ is writable (versions, backups, index state)', c_runonce: 'r/runonce.php has been processed', c_php: 'PHP {v} (8.2 or newer)', c_front: 'Visitor pages come from u5CMS NG (no fileversions/u5ng-off.txt)', c_ext: 'mbstring and gd available', c_intl: 'intl available (accent-insensitive search)', c_short: 'Short addresses active',
       pages: 'Pages', images: 'Images', free: 'Free images', albums: 'Albums', docs: 'Documents', media: 'Audio/Video', youtube: 'YouTube',
       links: 'Links', code: 'Code', special: 'Special', all: 'All', filter: 'Filter by name or title…', archived: 'Archive', newObj: 'New',
@@ -34,7 +34,7 @@
       wUnits: 'Width (px)', hUnits: 'Height (px)', help: 'Handbook', trx: 'Transactions', by: 'by'
     },
     de: {
-      objects: 'Inhalte', pvDesktop: 'Desktop', pvMobile: 'Mobil', pvTablet: 'Tablet', pvFit: '1:1', pvAll: 'Alle Breiten', fitOk: 'passt auf {w}px', fitBad: 'ragt bei {w}px hinaus: {what}', fitPage: 'die Seite', fitCheck: 'Alle Seiten in Handybreite prüfen', fitRunning: 'Prüfe {n} von {m}…', fitDone: '{m} Seiten bei 360px geprüft, {bad} mit Inhalt breiter als der Bildschirm', fitAllOk: '{m} Seiten bei 360px geprüft: alle passen', fitHelp: 'Lädt jede Seite in einem 360 Pixel breiten Fenster und listet auf, was breiter ist als der Bildschirm.', fitStop: 'Stopp',
+      objects: 'Inhalte', pvDesktop: 'Desktop', pvMobile: 'Mobil', pvTablet: 'Tablet', pvFit: '1:1', pvAll: 'Alle Breiten', fitOk: 'passt auf {w}px', fitBad: 'ragt bei {w}px hinaus: {what}', fitPage: 'die Seite', fitCheck: 'Alle Seiten in Handybreite prüfen', fitCheckTablet: '… in Tablet-Breite', fitRunning: 'Prüfe {n} von {m}…', fitDone: '{m} Seiten bei {w}px geprüft, {bad} mit Inhalt breiter als der Bildschirm', fitAllOk: '{m} Seiten bei {w}px geprüft: alle passen', fitHelp: 'Lädt jede Seite in einem 360 (Tablet: 820) Pixel breiten Fenster und listet auf, was breiter ist als der Bildschirm.', scriptStock: 'Mobile-Skript jsmobilespecific: das Standardskript (Schwelle {th}px).', scriptOwn: 'Mobile-Skript jsmobilespecific: {r} Stil-Einstellungen sind übersetzbar (Schwelle {th}px).', scriptDropped: '{n} Einstellungen des früheren Web-App-Menüs haben kein Gegenstück', scriptUnknown: '{n} Anweisungen sind keine Stile und nicht übersetzbar', fitStop: 'Stopp',
       c_r: 'r/ ist beschreibbar (Exporte, Uploads)', c_fv: 'fileversions/ ist beschreibbar (Versionen, Sicherungen, Indexstatus)', c_runonce: 'r/runonce.php ist verarbeitet', c_php: 'PHP {v} (8.2 oder neuer)', c_front: 'Besucherseiten kommen von u5CMS NG (kein fileversions/u5ng-off.txt)', c_ext: 'mbstring und gd vorhanden', c_intl: 'intl vorhanden (akzentunabhängige Suche)', c_short: 'Kurzadressen aktiv',
       pages: 'Seiten', images: 'Bilder', free: 'Freie Bilder', albums: 'Alben', docs: 'Dokumente', media: 'Audio/Video', youtube: 'YouTube',
       links: 'Links', code: 'Code', special: 'Spezial', all: 'Alle', filter: 'Nach Name oder Titel filtern…', archived: 'Archiv', newObj: 'Neu',
@@ -487,21 +487,32 @@
       hint.className = 'pv-fit ' + (out.length ? 'warn' : 'ok');
     } catch (e) {}
   }
-  /* System: every page in a hidden window of 360 pixels. */
+  /* System: what the site's classic mobile script contains, read live by the update's translator. */
+  function scriptReport(a) {
+    var box = h('div', { id: 'scriptreport' }); if (!a) return box;
+    box.appendChild(h('p', { class: 'muted', text: a.stock ? t('scriptStock', { th: a.threshold }) : t('scriptOwn', { r: a.rules, th: a.threshold }) }));
+    [['dropped', 'scriptDropped', 'skipped'], ['unknown', 'scriptUnknown', 'warning']].forEach(function (x) {
+      if (a.stock && x[0] === 'dropped' || !a[x[0]].length) return;
+      box.appendChild(h('details', { class: 'script-' + x[0] }, h('summary', { text: t(x[1], { n: a[x[0]].length }) }), h('ul', { class: 'steps' }, a[x[0]].map(function (line) { return h('li', { class: x[2] }, h('span', { text: line })); }))));
+    });
+    return box;
+  }
+  /* System: every page in a hidden window of 360 or 820 pixels. */
   var fitRun = 0;
-  function checkAllPages(box) {
+  function checkAllPages(box, width) {
+    width = width || 360;
     var run = ++fitRun, pages = (S.objects || []).filter(function (o) { return o.typ === 'p' && !o.archived; }), lang = langs()[0].code, bad = [], i = 0;
-    var frame = h('iframe', { style: 'position:absolute;left:-9999px;top:0;width:360px;height:740px;border:0', title: 'fit check', 'aria-hidden': 'true', tabindex: '-1' });
+    var frame = h('iframe', { style: 'position:absolute;left:-9999px;top:0;width:' + width + 'px;height:' + (width > 500 ? 1100 : 740) + 'px;border:0', title: 'fit check', 'aria-hidden': 'true', tabindex: '-1' });
     var status = h('p', { id: 'fitstatus', class: 'muted' }), list = h('ul', { id: 'fitlist', class: 'steps' });
     box.innerHTML = ''; box.appendChild(status); box.appendChild(list); document.body.appendChild(frame);
-    function finish() { frame.remove(); status.id = 'fitresult'; status.textContent = t(bad.length ? 'fitDone' : 'fitAllOk', { m: i, bad: bad.length }); status.className = bad.length ? '' : 'muted'; }
+    function finish() { frame.remove(); status.id = 'fitresult'; status.textContent = t(bad.length ? 'fitDone' : 'fitAllOk', { m: i, bad: bad.length, w: width }); status.className = bad.length ? '' : 'muted'; }
     function next() {
       if (run !== fitRun || i >= pages.length) { finish(); return; }
       var o = pages[i++], done = false; status.textContent = t('fitRunning', { n: i, m: pages.length });
       function settle() {
         if (done) return; done = true;
         var out = []; try { if (!frame.contentWindow.document.getElementById('nevermobile')) out = sticksOut(frame.contentWindow); } catch (e) {}
-        if (out.length) { bad.push(o.name); list.appendChild(h('li', { class: 'warning' }, h('b', {}, h('a', { href: './?edit=' + encodeURIComponent(o.name), text: o.name })), h('i', { text: '360px' }), h('span', { text: out.join(', ') }))); }
+        if (out.length) { bad.push(o.name); list.appendChild(h('li', { class: 'warning' }, h('b', {}, h('a', { href: './?edit=' + encodeURIComponent(o.name), text: o.name })), h('i', { text: width + 'px' }), h('span', { text: out.join(', ') }))); }
         next();
       }
       frame.onload = function () { setTimeout(settle, 120); };
@@ -746,7 +757,9 @@
       grid.appendChild(chk);
       var fitBox = h('div', { id: 'fitbox' });
       grid.appendChild(h('section', { class: 'card', id: 'smallscreens' }, h('h2', { text: t('smallScreens') }), layLine,
-        h('p', {}, h('button', { id: 'fitcheck', text: t('fitCheck'), onclick: function () { (S.objects ? Promise.resolve() : loadList()).then(function () { checkAllPages(fitBox); }); } })),
+        scriptReport(lay.script),
+        h('p', {}, h('button', { id: 'fitcheck', text: t('fitCheck'), onclick: function () { (S.objects ? Promise.resolve() : loadList()).then(function () { checkAllPages(fitBox, 360); }); } }), document.createTextNode(' '),
+          h('button', { id: 'fitchecktablet', text: t('fitCheckTablet'), onclick: function () { (S.objects ? Promise.resolve() : loadList()).then(function () { checkAllPages(fitBox, 820); }); } })),
         h('p', { class: 'muted', text: t('fitHelp') }), fitBox));
       grid.appendChild(h('section', { class: 'card wide' }, h('h2', { text: t('tables') }), h('div', { class: 'tablewrap' }, h('table', { class: 'records' }, h('thead', {}, h('tr', {}, h('th', { text: 'Table' }), h('th', { text: 'Engine' }), h('th', { text: 'Collation' }), h('th', { text: 'Rows' }))),
         h('tbody', {}, r.tables.map(function (x) { return h('tr', {}, h('td', { text: x.name }), h('td', { text: x.engine }), h('td', { text: x.collation }), h('td', { text: String(x.n) })); }))))));

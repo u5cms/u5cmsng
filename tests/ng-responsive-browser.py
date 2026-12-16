@@ -130,6 +130,7 @@ async def main():
         await page.goto(f'{NG}/index.php?c={names[0]}&l={L}', wait_until='load')
         html = await page.content()
         check('class="u5r' in html and 'jsmobilespecific' not in html, 'page carries the responsive class and no classic mobile script')
+        check('<meta name="theme-color" content="#fafafa" media="(max-width: %dpx)">' % BP in html, 'the browser bars take the colour of the navigation bar (theme-color) on small screens')
         check(not any('jsmobilegeneral' in u or 'yuba.ch/r/' in u for u in requests), 'no request for the classic mobile helper', str([u for u in requests if 'yuba' in u]))
         check(await page.locator('#u5r-bar').is_visible() and not await page.locator('#u5r-nav').is_visible(), 'without JavaScript: bar visible, navigation closed')
         check(not await page.locator('#navLeft, #navLeftSubTop, #navTop').first.is_visible(), 'the wide navigation is hidden')

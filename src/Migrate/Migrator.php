@@ -287,6 +287,11 @@ final class Migrator
     /** Result of translating the stock mobile script of every release since 12.9.5 (MobileScript::signature()). */
     private const STOCK_MOBILE = '3a5c819dcf1b7e631e42162860c344e2';
 
+    public static function isStockMobile(MobileScript $t): bool
+    {
+        return $t->complete() && $t->signature() === self::STOCK_MOBILE;
+    }
+
     /**
      * Small screens by stylesheet: writes the code object "cssresponsive"
      * from the site's mobile script (see MobileScript). An existing object is

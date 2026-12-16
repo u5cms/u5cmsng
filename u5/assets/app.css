@@ -207,3 +207,6 @@ body.login { display: grid; place-items: center; }
 #allwidths .aw-label { display: flex; align-items: baseline; gap: 4px; height: 36px; padding-top: 10px; box-sizing: border-box; font-size: 13px; }
 #allwidths .aw-label .pv-fit { max-width: 70%; }
 #allwidths .aw-frame { overflow: hidden; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
+#scriptreport details { margin: 4px 0 8px; font-size: 13px; }
+#scriptreport summary { cursor: pointer; }
+#scriptreport li span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
