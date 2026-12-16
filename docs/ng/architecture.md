@@ -17,7 +17,9 @@ NG is added to the classic tree and takes over one responsibility at a time. Tod
 | `src/php-gate.php` | The PHP 8.2 requirement and the page an older PHP shows in place of the NG backend. |
 | `bootstrap.php` | Autoloader for `src/`, loads `config.php` when the classic environment has not done so. |
 | `src/Front.php`, `src/run-pieces.php` | Page assembly as a generator of pieces; execution of classic tasks at the top level. |
-| `src/Render/` | `Markup` (source syntax), `Objects` (P, I, F, A, D, V, Y, E), `Navigation`, `Dat`, `Layout` (responsive opt-in), `Forms`. |
+| `src/Render/` | `Markup` (source syntax), `Objects` (P, I, F, A, D, V, Y, E), `Navigation`, `Dat`, `Forms`, `Responsive` (mode, stylesheets and navigation bar for small screens), `Layout` (media sizes as preferred maximum sizes). |
+| `css/u5ng-responsive.css` | General rules for small screens; the site's rules are the code object `cssresponsive`. [Small screens](responsive.md) |
+| `src/Migrate/MobileScript.php`, `stock-cssresponsive.css` | Reader that turns the style settings of `jsmobilespecific` into CSS, and the stylesheet for the stock design. |
 | `src/Legacy.php`, `src/classic-input.php` | The encoding boundary and the classic session and ownership helpers. |
 | `src/Migrate/`, `r/runonce.php` | Update steps. |
 | `src/Admin/`, `src/entry/`, `u5/` | Backend API and interface. The files in `u5/` are stubs in plain syntax that check the PHP version and include `src/entry/`. |
@@ -64,10 +66,13 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | Command | What it proves |
 | --- | --- |
 | `tests/run-classic-suite.sh` | The non-browser release tests of the classic line pass on this tree (55 tests). Run it on a 12.10.48 tree for the baseline. |
-| `tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE` | A classic installation with seed and corpus, NG copied over, sign-in, update twice, then every visitor page (signed out and signed in) and a set of special requests compared with the untouched copy. It also requests the include files directly, simulates a server with an older PHP, and switches back to the classic pages with `fileversions/u5ng-off.txt`. `U5_DROPIN_SEED=u5conference.sql` uses the conference seed. |
+| `tests/dropin-upgrade-test.sh CLASSIC_TREE NG_TREE` | A classic installation with seed and corpus, NG copied over, sign-in, update twice, then every visitor page (signed out and signed in) and a set of special requests compared with the untouched copy. It also requests the include files directly, simulates a server with an older PHP, switches back to the classic pages with `fileversions/u5ng-off.txt` and runs the `responsive-layout` scenarios. `U5_DROPIN_BROWSER=1` adds the responsive browser test against the untouched copy; `U5_DROPIN_KEEP=1` keeps servers and database after a failure. `U5_DROPIN_SEED=u5conference.sql` uses the conference seed. |
 | `tests/compare-frontend.py CLASSIC_URL NG_URL` | Page-by-page comparison of two installations on one database. `--show N` prints differing lines; `--queries "c=_sitemap&l=de …"` adds requests. |
 | `tests/ng-backend-browser.py NG_URL [SHOTS] [CLASSIC_URL]` | Sign-in, edit, preview, save, versions, conflict, visual round trip on every page, typing in the visual editor, object lifecycle, `:dat` additions, code export, a form submitted in a real browser on NG and classic pages, form data and system views. |
 
+| `php tests/ng-mobile-translate.php` | The reader for the classic mobile script: stock scripts since 12.7, changed styles, scripts with other code, broken input. |
+| `php tests/ng-responsive-migration.php SITE_ROOT` | The update step `responsive-layout` in nine situations on an installed scratch site. |
+| `tests/ng-responsive-browser.py NG_URL CLASSIC_URL --db DATABASE` | Every page at ten widths without anything sticking out, wide windows pixel-identical to the classic installation, navigation without JavaScript, keyboard, desktop view, `nevermobile`, switch, print. |
 | `php tests/ng-gate-syntax.php` | Files read by an older PHP contain no newer syntax; script files refuse direct requests. |
 | `php tests/ng-text-roundtrip.php HOST USER PASSWORD DATABASE` | Every stored text of a database survives the editor's load and save conversion unchanged. |
 

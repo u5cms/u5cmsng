@@ -37,6 +37,7 @@ Copy the NG package over the installation, keep your `config.php` and your `r/` 
 | `custom-syntax` | Restores rows of the `inserts` table that your site added. The classic upgrade replaces the table with the canonical definitions. | Lists the restored opening tokens. |
 | `database-utf8mb4-innodb` | Writes `fileversions/u5ng-backup-<date>.sql.gz`, then converts the classic tables to InnoDB and `utf8mb4_general_ci`. Stored bytes do not change. A table with another collation is left alone and named in the report. | Tables already converted are skipped; no second backup. |
 | `code-exports` | Writes exported stylesheets and scripts that contain non-ASCII characters as UTF-8 with a byte order mark. | No change when current. |
+| `responsive-layout` | Reads the style settings of the mobile script `jsmobilespecific` and writes them as CSS into the new code object `cssresponsive`. NG pages then lay out small screens by stylesheet. A script that does more than set styles is reported with status `warning`, and the classic script stays in charge. [Small screens](responsive.md) | An existing `cssresponsive` is never changed. |
 | `inventory` | Counts objects and features in use (pages with PHP, `:dat`, forms, uploads, logins). | Refreshed. |
 | `version` | Records the NG version and adds a transaction-log entry. | Updated. |
 
@@ -66,6 +67,7 @@ Add these optional lines to `config.php`, or to a separate `config.ng.php` besid
 | `$u5ng_convert_database` | `'yes'` | `'no'` keeps the tables as they are. |
 | `$u5ng_convert_database_max_mb` | `2048` | Above this size the conversion is skipped and reported, so that it can be run in a quiet window. |
 | `$u5ng_legacy_safe_writes` | `'yes'` | NG stores characters outside Windows-1252 as `&#NNN;`, as browsers did on the earlier pages. Keep it while classic modules are in use. |
+| `$u5ng_layout` | *(unset)* | `'classic'` keeps the classic mobile script on every page, whatever `cssresponsive` says. |
 | `$u5ng_search` | `'classic'` | `'phrase'` selects the NG phrase search instead of the classic search with spelling suggestions. |
 
 ## If something differs
@@ -77,6 +79,7 @@ Add these optional lines to `config.php`, or to a separate `config.ng.php` besid
 | Umlauts in a hand-made stylesheet or script are wrong | Whether the file was uploaded by hand rather than exported by the CMS | Save the file as UTF-8 with a byte order mark, or use `\u` escapes. Exports of the CMS are handled automatically. |
 | A form created by a script stores wrong characters | Whether the script posts with `fetch` or `XMLHttpRequest` | Those requests were always UTF-8. Forms submitted by the browser are set to Windows-1252 automatically. |
 | The website itself misbehaves after the update | Whether the page works with `fileversions/u5ng-off.txt` in place (see [Compare and go back](#compare-and-go-back)) | Leave the file in place, the site is classic again; report the page. |
+| The site looks different on a phone | **System › Small screens**; [what the update translated](responsive.md#what-the-update-does) | Adjust the rules in `cssresponsive`, or use **Use the classic mobile script** to return to the earlier behaviour at once. |
 | A custom page behaves differently | The [list of deliberate differences](compatibility.md#deliberate-differences) | Compare with `index-classic.php` (see below) and report the difference. |
 
 ## Compare and go back

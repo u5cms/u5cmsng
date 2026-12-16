@@ -22,6 +22,10 @@ Open `u5/` beneath your site's address and sign in with your backend account. Ch
 
 The toolbar above the source inserts the syntax definitions of your installation; select text first to wrap it. **Insert object…** finds a page, image, album, document or link and offers its variants, such as *Large, centred* for an image or *Include content* for a page.
 
+![The editor with the preview set to Mobile: the page in a 390-pixel window shows its small-screen layout.](../images/ng/preview-phone.png)
+
+**Preview › Mobile** loads the page in a window 390 pixels wide, so it shows what a phone shows; **Desktop** uses 1280 pixels.
+
 ## Use the visual editor
 
 Choose **Visual** above the editor. Headings, bold, italic, lists and line breaks appear formatted. Everything else stays what it is: an image reference, a `:dat` command, a form or an `[h:]` section with HTML or PHP appears as a labelled block that you can move or delete, and double-click to edit its source.
@@ -52,7 +56,7 @@ Choose **Form data**, then a form. Each record shows its submitted fields in col
 
 ## System
 
-**System** shows the last update with its steps, checks of the installation and the engine and collation of each table. Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
+**System** shows the last update with its steps, checks of the installation and the engine and collation of each table. The line **Small screens** tells whether pages are responsive by stylesheet or use the classic mobile script, and switches between the two; **Edit the rules** opens the code object `cssresponsive` ([Small screens](responsive.md)). Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
 
 ## If the result differs
 

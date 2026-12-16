@@ -34,6 +34,7 @@ NG renders stored content as the classic release did and leaves every classic mo
 | The Flash `<embed>` fallback of audio and video objects is not written. | Flash is no longer available in browsers; the `<audio>`/`<video>` element is unchanged. |
 | A `:dat` command the database rejects prints its message in place. | On PHP 8 the classic renderer stopped the page there. |
 | The background-work script and the edit corner stand at the end of the body. The classic renderer wrote the script before the doctype. | Valid HTML; behaviour unchanged. |
+| With the code object `cssresponsive` switched on (the update does this when it could translate the site's mobile script completely): `<html>` carries `class="u5r"`, two stylesheets and a navigation bar are added, the classic mobile script is replaced by a stub, and players carry their size as a preferred maximum. | Small screens are laid out by CSS. Wide windows render pixel-identically. One switch in **System** returns to the classic script. [Small screens](responsive.md) |
 | Double-clicking the top-left corner opens the NG editor (`u5/?edit=…`). | The classic editor remains at `u5admin/`. |
 
 ## Encoding rules
@@ -51,6 +52,7 @@ NG renders stored content as the classic release did and leaves every classic mo
 | --- | --- |
 | A stylesheet or script that was **uploaded by hand** with Windows-1252 umlauts and loaded with `<link>` is read as UTF-8. | Save it as UTF-8 with a byte order mark. CMS code objects are exported that way automatically. |
 | Text that is literally the Windows-1252 spelling of a UTF-8 sequence (for example `Ã¼`) in a page address is read as the UTF-8 character. | Does not occur in ordinary use. |
+| The responsive layout reproduces the settings of the classic mobile script, not the pixels of the former web app. | Check pages in **Preview › Mobile** and adjust `cssresponsive`. [Limits](responsive.md#limits) |
 | With trusted browsers or SAML the NG sign-in form does not start those flows. | Sign in at `u5admin/`, then open `u5/`. |
 
 ## Report a difference

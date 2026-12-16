@@ -49,6 +49,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)
     frame = page.frame(name='u5preview')
     ok('live preview rendered', frame is not None and frame.locator('#content').count() == 1)
+    # The preview is a real window of the chosen width: at phone width the page shows its small-screen layout.
+    page.click('.pv-modes button:nth-child(2)'); page.wait_for_timeout(400)
+    ok('preview at phone width shows the navigation bar of the responsive layout', frame.locator('#u5r-bar').is_visible() and not frame.locator('#navLeft, #navLeftSubTop').first.is_visible())
+    shot(page, '02b-preview-phone')
+    page.click('.pv-modes button:nth-child(1)'); page.wait_for_timeout(400)
+    ok('preview at desktop width shows the wide layout', not frame.locator('#u5r-bar').is_visible())
     shot(page, '02-editor')
 
     # --- edit, preview, save, verify
@@ -228,6 +234,17 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     ok('system view', page.locator('.card').count() >= 2)
     shot(page, '07-system')
+    # --- small screens: state and switch
+    ok('system shows the responsive layout as on', 'cssresponsive' in page.locator('#layoutstate').inner_text())
+    home = lambda: ctx.request.get(BASE + '/index.php').text()
+    page.click('#layoutswitch'); page.wait_for_selector('#layoutstate', timeout=10000); page.wait_for_timeout(600)
+    off = home()
+    ok('switch: visitor pages are sent with the classic mobile script again', 'jsmobilespecific' in off and 'u5r' not in off and 'jsmobilespecific' in page.locator('#layoutstate').inner_text())
+    page.click('#layoutswitch'); page.wait_for_selector('#layoutstate', timeout=10000); page.wait_for_timeout(600)
+    on = home()
+    ok('switch back: responsive again', 'class="u5r' in on and 'src="r/jsmobilespecific' not in on)
+    vers = page.evaluate("fetch('api.php?a=versions&name=cssresponsive',{credentials:'same-origin'}).then(r=>r.json())")
+    ok('each switch is an ordinary saved version of cssresponsive', len(vers.get('versions', [])) >= 3, len(vers.get('versions', [])))
 
     # --- narrow screen
     page.set_viewport_size({'width': 420, 'height': 800}); page.click('.views button:nth-child(1)'); page.wait_for_timeout(1200)
