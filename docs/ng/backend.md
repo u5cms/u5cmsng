@@ -44,7 +44,21 @@ If someone else saved the object while you were editing, saving shows who and wh
 
 ## Images, documents and other objects
 
-Select the type above the list (**Images**, **Documents**, …). The form shows the fields the renderer uses for that type, for example *Alt text*, *Short caption* and *Long caption* for an image, in the language you choose. **Upload / replace file…**, **Rename…**, **Copy…** and **Where is it used…** under **More** open the classic dialogs; the list refreshes when the dialog closes.
+Select the type above the list (**Images**, **Documents**, …). The form shows the fields the renderer uses for that type, for example *Alt text*, *Short caption* and *Long caption* for an image, in the language you choose.
+
+### Upload a file
+
+| Step | Action | Check |
+| --- | --- | --- |
+| 1 | Open the image, document, audio/video or album object. **Files** stands at the top of the form. | Existing files are listed, pictures with a thumbnail. |
+| 2 | For a file that differs by language, choose the language beside **Choose file**. The first language is the main version, which every language without a file of its own uses. | — |
+| 3 | Drop the file on the dashed zone, or select **Choose file**. For an album, choose or drop several pictures at once. | *Uploaded* appears and the list shows the file under the object's name, for example `teamphoto_en.jpg`. |
+
+The file goes to the upload handler of the classic backend, so one set of rules applies in both backends: PNG, GIF, WebP, BMP and AVIF pictures are stored as JPG and the original is kept in `fileversions/`; a file whose extension is not in `configallowedfileextensions.php` gets `.txt` appended and the editor shows the handler's message. To delete a file or keep an original file name, open **Classic upload dialog** below the zone.
+
+![An image object in the NG backend: files with thumbnails and the zone to choose or drop a file.](../images/ng/upload.png)
+
+**Rename…**, **Copy…** and **Where is it used…** under **More** open the classic dialogs; the list refreshes when the dialog closes.
 
 **New** creates an object. Names use `a–z`, `0–9` and `!`, with 4 to 20 characters; a leading `!` makes an intranet object.
 

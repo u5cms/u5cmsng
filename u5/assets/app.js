@@ -12,7 +12,7 @@
       links: 'Links', code: 'Code', special: 'Special', all: 'All', filter: 'Filter by name or title…', archived: 'Archive', newObj: 'New',
       forms: 'Form data', system: 'System', classic: 'Classic backend', logout: 'Sign out', site: 'Website', quick: 'Open… (Ctrl+K)',
       save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
-      more: 'More', upload: 'Upload / replace file…', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
+      more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (delete files, keep file names)', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
       unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
       insertObject: 'Insert object…', status: 'Publicity status', st0: 'public, indexing ok', stm1: 'public, no indexing', st1: 'offline', st2: 'htaccess forcer only',
       logins: 'Logins (one per line: ?user:password;)', loginsHelp: 'Empty = public. Intranet objects (!name) get their member logins automatically.',
@@ -40,7 +40,7 @@
       links: 'Links', code: 'Code', special: 'Spezial', all: 'Alle', filter: 'Nach Name oder Titel filtern…', archived: 'Archiv', newObj: 'Neu',
       forms: 'Formulardaten', system: 'System', classic: 'Klassisches Backend', logout: 'Abmelden', site: 'Website', quick: 'Öffnen… (Ctrl+K)',
       save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
-      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
+      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Dateien löschen, Dateinamen behalten)', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
       unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
       insertObject: 'Objekt einfügen…', status: 'Publikationsstatus', st0: 'öffentlich, indexierbar', stm1: 'öffentlich, nicht indexieren', st1: 'offline', st2: 'nur htaccess-Forcer',
       logins: 'Logins (eines pro Zeile: ?benutzer:passwort;)', loginsHelp: 'Leer = öffentlich. Intranet-Objekte (!name) erhalten ihre Mitglieder-Logins automatisch.',
@@ -269,7 +269,7 @@
     else if (isPage && S.tab === 'meta') pane.appendChild(metaForm(['title', 'desc', 'key']));
     else if (isPage && S.tab === 'access') pane.appendChild(accessForm());
     else if (isCode) { pane.appendChild(codeArea('content')); pane.appendChild(h('div', { class: 'statusline', id: 'statusline' })); }
-    else { pane.appendChild(metaForm(Object.keys(fields))); pane.appendChild(accessForm()); pane.appendChild(filesBox()); }
+    else { pane.appendChild(filesBox()); pane.appendChild(metaForm(Object.keys(fields))); pane.appendChild(accessForm()); }
     split.appendChild(pane);
     if (S.preview && !isCode) {
       var modes = h('div', { class: 'pv-modes' }, [['desktop', t('pvDesktop')], ['mobile', t('pvMobile')], ['tablet', t('pvTablet')], ['fit', t('pvFit')]].map(function (m) {
@@ -418,9 +418,44 @@
   function filesBox() {
     var o = S.cur, box = h('div', { class: 'files' }, h('h3', { text: t('files') }));
     if (!o.files.length) box.appendChild(h('p', { class: 'muted', text: t('noFiles') }));
-    else box.appendChild(h('ul', {}, o.files.map(function (f) { return h('li', {}, h('a', { href: '../f.php?f=r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name), target: '_blank', rel: 'noopener', text: f.name }), h('small', { text: ' ' + Math.max(1, Math.round(f.size / 1024)) + ' kB · ' + time(f.mtime) })); })));
-    box.appendChild(h('button', { text: t('upload'), onclick: function () { classicDialog('upload.php?name=' + encodeURIComponent(o.name) + '&typ=' + o.typ); } }));
+    else box.appendChild(h('ul', {}, o.files.map(function (f) { return h('li', {}, /\.(jpe?g|png|gif|webp|svg)$/i.test(f.name) ? h('img', { class: 'thumb', alt: '', loading: 'lazy', src: '../r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name) + '?' + f.mtime }) : null, h('a', { href: '../f.php?f=r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name), target: '_blank', rel: 'noopener', text: f.name }), h('small', { text: ' ' + Math.max(1, Math.round(f.size / 1024)) + ' kB · ' + time(f.mtime) })); })));
+    box.appendChild(uploadZone(o));
+    box.appendChild(h('p', { class: 'muted' }, h('a', { href: '#', id: 'classicupload', text: t('uploadClassic'), onclick: function (e) { e.preventDefault(); classicDialog('upload.php?name=' + encodeURIComponent(o.name) + '&typ=' + o.typ); } })));
     return box;
+  }
+  /* Upload in place. The files go to the upload handlers of the classic backend (sendfile2.php, sendfilea2.php):
+     one set of rules for file names per language, allowed extensions, conversion to JPG, versions and access. */
+  function uploadZone(o) {
+    var album = o.typ === 'a', images = album || o.typ === 'i';
+    var pick = h('input', { type: 'file', id: 'uploadfile', style: 'display:none' }); if (album) pick.multiple = true; if (images) pick.accept = 'image/jpeg,image/png,image/gif,image/webp,image/bmp,image/avif';
+    var lang = h('select', { id: 'uploadlang', title: t('uploadLang') }, langs().map(function (l, i) { return h('option', { value: l.code, text: l.code.toUpperCase() + (i ? '' : ' · ' + t('uploadMain')) }); }));
+    var status = h('span', { id: 'uploadstatus', class: 'muted' });
+    var zone = h('div', { class: 'dropzone', id: 'dropzone' }, h('button', { id: 'uploadpick', text: t(album ? 'uploadPickMany' : 'uploadPick'), onclick: function () { pick.click(); } }),
+      album ? null : lang, h('span', { class: 'muted', text: ' ' + t('uploadDrop') + ' ' }), status, pick);
+    function send(files) {
+      if (!files || !files.length) return;
+      var list = album ? [].slice.call(files) : [files[0]];
+      var form = album ? 'sendfilea.php?name=' + encodeURIComponent(o.name) + '&typ=a' : 'sendfile.php?name=' + encodeURIComponent(o.name) + '&l=_' + encodeURIComponent(lang.value) + '&typ=' + o.typ;
+      zone.classList.add('busy'); status.textContent = t('uploading');
+      var cp = function (r) { return r.arrayBuffer().then(function (b) { return new TextDecoder('windows-1252').decode(b); }); };
+      fetch('../u5admin/' + form, { credentials: 'same-origin' }).then(cp).then(function (html) {
+        var f = new DOMParser().parseFromString(html, 'text/html').querySelector('form[name=form1]'); if (!f) throw new Error(t('uploadNoForm'));
+        var data = new FormData(); [].forEach.call(f.querySelectorAll('input[type=hidden]'), function (i) { data.append(i.name, i.value); });
+        list.forEach(function (file) { data.append(album ? 'userfile[]' : 'userfile', file, file.name); });
+        return fetch('../u5admin/' + f.getAttribute('action'), { method: 'POST', body: data, credentials: 'same-origin' }).then(cp);
+      }).then(function (html) {
+        var said = []; html.replace(/alert\((["'])((?:\\.|(?!\1).)*)\1\)/g, function (m, q, text) { said.push(text.replace(/\\n/g, ' ').replace(/\\(.)/g, '$1')); return m; });
+        var ok = html.indexOf('<b>ok</b>') >= 0 || html.indexOf('done.php?n=uploaded') >= 0;
+        toast(said.length ? said.join(' ') : t(ok ? 'uploaded' : 'uploadFailed'), !ok || said.length > 0);
+        var again = openObject(o.name, S.slot); if (!again) { zone.classList.remove('busy'); status.textContent = ''; }
+        return again;
+      }).catch(function (e) { zone.classList.remove('busy'); status.textContent = ''; toast(String(e.message || e), true); });
+    }
+    pick.onchange = function () { send(pick.files); };
+    zone.ondragover = function (e) { e.preventDefault(); zone.classList.add('over'); };
+    zone.ondragleave = function () { zone.classList.remove('over'); };
+    zone.ondrop = function (e) { e.preventDefault(); zone.classList.remove('over'); send(e.dataTransfer.files); };
+    return zone;
   }
   function classicDialog(path) {
     var w = window.open('../u5admin/' + path, '_blank', 'toolbar=0,location=0,status=1,menubar=0,scrollbars=1,resizable=1,width=820,height=900');

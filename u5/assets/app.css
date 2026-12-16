@@ -210,3 +210,12 @@ body.login { display: grid; place-items: center; }
 #scriptreport details { margin: 4px 0 8px; font-size: 13px; }
 #scriptreport summary { cursor: pointer; }
 #scriptreport li span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+.dropzone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 14px; border: 2px dashed var(--line); border-radius: var(--radius); background: var(--panel); }
+.dropzone.over { border-color: var(--accent, #0b6b4f); background: #eef7f2; }
+.dropzone.busy { opacity: .6; pointer-events: none; }
+.files { padding-top: 12px; }
+.files ul { list-style: none; padding-left: 0; }
+.files li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.files img.thumb { width: 64px; height: 48px; object-fit: cover; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.dropzone select { width: auto; flex: none; }

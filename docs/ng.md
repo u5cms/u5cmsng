@@ -51,7 +51,7 @@ Everything a visitor or a classic module relies on stays in place: the addresses
 | One step back with `fileversions/u5ng-off.txt` after the update | Classic pages on the converted database, 129 + 129 byte-identical with the same exceptions |
 | Direct requests for NG include files and `r/runonce.php` | 404, nothing started |
 | The update package copied over the older release 12.9.5 | Same result. Search pages are left out there: the classic line itself changed one line of its search script after 12.9.5 |
-| Browser test of the NG backend, of typing in the visual editor, of the preview at phone and tablet width with its fit hint, of the check of all pages and of a form submitted on an NG page and on a classic page | 62 checks passed; stored records byte-identical |
+| Browser test of the NG backend, of typing in the visual editor, of the preview at phone and tablet width with its fit hint, of the check of all pages, of uploads (picture, dropped file, forbidden extension, album) and of a form submitted on an NG page and on a classic page | 67 checks passed; stored records byte-identical |
 | Responsive layout in the browser after the copy-over: every page at ten widths, wide windows pixel-compared with the classic installation, navigation without JavaScript ([details](ng/responsive.md#how-it-was-checked)) | Standard seed 288 page views and 21 pages pixel-identical at two widths, conference seed 336 and 25; 40 checks each. A site with its own mobile styles (threshold 900, changed header): 192 page views below its breakpoint, 21 pages pixel-identical, 40 checks |
 | The responsive layout in a second engine, WebKit (WebKitGTK 2.52), after the copy-over | 12 checks: nothing sticks out at seven widths, wide pages pixel-identical to the classic installation in the same engine, navigation without page scripts |
 | Stored texts of both seeds through the editor's load and save conversion | 539 texts, all reproduced exactly |
@@ -63,5 +63,5 @@ On the seed pages the NG front controller answered in 6.9 ms on average where th
 ## Limits of this alpha
 
 - NG has been exercised on the standard seed, the conference seed's schema and a purpose-built corpus. It has not yet run on a production site. Update a copy first, as [the update guide](ng/upgrade.md#before-you-start) describes.
-- The NG backend edits objects, metadata, access, code objects and form-record status. Uploads, Rename, copy, "where used", mailings, backups, language and size settings open the classic dialogs.
+- The NG backend edits objects, metadata, access, code objects and form-record status and uploads files. Deleting files, Rename, copy, "where used", mailings, backups, language and size settings open the classic dialogs.
 - With trusted browsers or SAML, sign in through `u5admin/` first; the NG backend then uses the same session.

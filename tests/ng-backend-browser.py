@@ -214,6 +214,39 @@ with sync_playwright() as p:
         ok('NG page and classic page store byte-identical records', len(raws) == 2 and raws[0] == raws[1], raws)
     page.evaluate(post, ['delete', {'name': fn}])
 
+    # --- upload in place: picture (converted and named by the classic handler), document with a forbidden extension, album
+    import io as _io
+    from PIL import Image as _Image
+    def png(colour):
+        b = _io.BytesIO(); _Image.new('RGB', (320, 200), colour).save(b, 'PNG'); return b.getvalue()
+    stamp = str(int(time.time()) % 100000)
+    im, dn, an = 'zzim' + stamp, 'zzdo' + stamp, 'zzal' + stamp
+    for n, ty in ((im, 'i'), (dn, 'd'), (an, 'a')): page.evaluate(post, ['create', {'name': n, 'typ': ty}])
+    lang1 = page.evaluate("fetch('api.php?a=boot',{credentials:'same-origin'}).then(r=>r.json()).then(b=>b.languages.filter(l=>l.active)[0].code)")
+    page.goto(BASE + '/u5/?edit=' + im); page.wait_for_selector('#dropzone')
+    page.set_input_files('#uploadfile', {'name': 'Foto Sommer.png', 'mimeType': 'image/png', 'buffer': png((200, 60, 20))})
+    page.wait_for_function("[...document.querySelectorAll('.files li a')].some(a => a.textContent === '%s_%s.jpg')" % (im, lang1), timeout=20000)
+    got = ctx.request.get(BASE + '/r/%s/%s_%s.jpg' % (im, im, lang1))
+    ok('a PNG chosen in the editor is stored as the object\'s JPG of the main language and served to visitors', got.status == 200 and got.body()[:3] == b'\xff\xd8\xff', got.status)
+    ok('the classic backend lists the same file', ('%s_%s.jpg' % (im, lang1)) in ctx.request.get(BASE + '/u5admin/files.php?name=%s&typ=i' % im).text())
+    page.select_option('#uploadlang', index=1); lang2 = page.locator('#uploadlang').input_value()
+    data = page.evaluate_handle("() => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob('%s'), c => c.charCodeAt(0))], 'second.png', {type: 'image/png'})); return d; }" % __import__('base64').b64encode(png((20, 90, 200))).decode())
+    page.dispatch_event('#dropzone', 'drop', {'dataTransfer': data})
+    page.wait_for_function("[...document.querySelectorAll('.files li a')].some(a => a.textContent === '%s_%s.jpg')" % (im, lang2), timeout=20000)
+    ok('a file dropped on the zone becomes the version of the chosen language', ctx.request.get(BASE + '/r/%s/%s_%s.jpg' % (im, im, lang2)).status == 200, lang2)
+    shot(page, '05b-upload')
+    page.goto(BASE + '/u5/?edit=' + dn); page.wait_for_selector('#dropzone')
+    page.set_input_files('#uploadfile', {'name': 'tool.php', 'mimeType': 'application/octet-stream', 'buffer': b'<?php echo 1;'})
+    page.wait_for_function("[...document.querySelectorAll('.files li a')].some(a => a.textContent.endsWith('.php.txt'))", timeout=20000)
+    listed = page.locator('.files li a').all_inner_texts()
+    ok('a file with an extension that is not allowed is defused by the classic rule (.txt added) and the editor says so',
+       listed == ['%s_%s.php.txt' % (dn, lang1)] and ctx.request.get(BASE + '/r/%s/%s_%s.php' % (dn, dn, lang1)).status == 404 and 'whitelisted' in page.locator('.toast, #toast').first.inner_text(), listed)
+    page.goto(BASE + '/u5/?edit=' + an); page.wait_for_selector('#dropzone')
+    page.set_input_files('#uploadfile', [{'name': 'a.png', 'mimeType': 'image/png', 'buffer': png((10, 120, 60))}, {'name': 'b.png', 'mimeType': 'image/png', 'buffer': png((120, 10, 60))}])
+    page.wait_for_function("document.querySelectorAll('.files li a').length === 2", timeout=20000)
+    ok('several pictures chosen at once fill an album', page.locator('#uploadlang').count() == 0 and all(x.endswith('.jpg') for x in page.locator('.files li a').all_inner_texts()), page.locator('.files li a').all_inner_texts())
+    for n in (im, dn, an): page.evaluate(post, ['delete', {'name': n}])
+
     # --- code object: save exports the stylesheet and declares its encoding when needed
     css = page.evaluate("fetch('api.php?a=object&name=cssstyle',{credentials:'same-origin'}).then(r=>r.json())")['object']
     r = page.evaluate(post, ['save', {'name': 'cssstyle', 'lastmut': css['lastmut'], 'fields': {'content_1': css['fields']['content_1'] + '\n/* Prüfung » */\n'}}])
