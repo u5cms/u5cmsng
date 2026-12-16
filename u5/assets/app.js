@@ -12,7 +12,7 @@
       links: 'Links', code: 'Code', special: 'Special', all: 'All', filter: 'Filter by name or title…', archived: 'Archive', newObj: 'New',
       forms: 'Form data', system: 'System', classic: 'Classic backend', logout: 'Sign out', site: 'Website', quick: 'Open… (Ctrl+K)',
       save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
-      more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (delete files, keep file names)', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
+      more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
       unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
       insertObject: 'Insert object…', status: 'Publicity status', st0: 'public, indexing ok', stm1: 'public, no indexing', st1: 'offline', st2: 'htaccess forcer only',
       logins: 'Logins (one per line: ?user:password;)', loginsHelp: 'Empty = public. Intranet objects (!name) get their member logins automatically.',
@@ -40,7 +40,7 @@
       links: 'Links', code: 'Code', special: 'Spezial', all: 'Alle', filter: 'Nach Name oder Titel filtern…', archived: 'Archiv', newObj: 'Neu',
       forms: 'Formulardaten', system: 'System', classic: 'Klassisches Backend', logout: 'Abmelden', site: 'Website', quick: 'Öffnen… (Ctrl+K)',
       save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
-      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Dateien löschen, Dateinamen behalten)', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
+      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
       unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
       insertObject: 'Objekt einfügen…', status: 'Publikationsstatus', st0: 'öffentlich, indexierbar', stm1: 'öffentlich, nicht indexieren', st1: 'offline', st2: 'nur htaccess-Forcer',
       logins: 'Logins (eines pro Zeile: ?benutzer:passwort;)', loginsHelp: 'Leer = öffentlich. Intranet-Objekte (!name) erhalten ihre Mitglieder-Logins automatisch.',
@@ -418,10 +418,36 @@
   function filesBox() {
     var o = S.cur, box = h('div', { class: 'files' }, h('h3', { text: t('files') }));
     if (!o.files.length) box.appendChild(h('p', { class: 'muted', text: t('noFiles') }));
-    else box.appendChild(h('ul', {}, o.files.map(function (f) { return h('li', {}, /\.(jpe?g|png|gif|webp|svg)$/i.test(f.name) ? h('img', { class: 'thumb', alt: '', loading: 'lazy', src: '../r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name) + '?' + f.mtime }) : null, h('a', { href: '../f.php?f=r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name), target: '_blank', rel: 'noopener', text: f.name }), h('small', { text: ' ' + Math.max(1, Math.round(f.size / 1024)) + ' kB · ' + time(f.mtime) })); })));
+    else box.appendChild(h('ul', {}, o.files.map(function (f) { return h('li', {}, /\.(jpe?g|png|gif|webp|svg)$/i.test(f.name) ? h('img', { class: 'thumb', alt: '', loading: 'lazy', src: '../r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name) + '?' + f.mtime }) : null, h('a', { href: '../f.php?f=r/' + encodeURIComponent(o.name) + '/' + encodeURIComponent(f.name), target: '_blank', rel: 'noopener', text: f.name }), h('small', { text: ' ' + Math.max(1, Math.round(f.size / 1024)) + ' kB · ' + time(f.mtime) }), h('button', { class: 'small filedel', title: t('deleteFile') + ': ' + f.name, 'aria-label': t('deleteFile') + ': ' + f.name, text: '\u00d7', onclick: function () { deleteFile(o, f.name); } })); })));
     box.appendChild(uploadZone(o));
     box.appendChild(h('p', { class: 'muted' }, h('a', { href: '#', id: 'classicupload', text: t('uploadClassic'), onclick: function (e) { e.preventDefault(); classicDialog('upload.php?name=' + encodeURIComponent(o.name) + '&typ=' + o.typ); } })));
     return box;
+  }
+  /* Where is an object used? The classic backend answers (localize.php: source references, links, file paths);
+     the answer is shown as a list of objects that open in this editor. */
+  function whereUsed(o) {
+    fetch('../u5admin/localize.php?name=' + encodeURIComponent(o.name), { credentials: 'same-origin' })
+      .then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+        var doc = new DOMParser().parseFromString(new TextDecoder('windows-1252').decode(b), 'text/html');
+        if (!doc.querySelector('h1')) throw new Error(t('uploadNoForm'));
+        var names = [].map.call(doc.querySelectorAll('[id^="o_"]'), function (e) { return e.id.slice(2); }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+        var body = h('div', { id: 'whereused' });
+        if (!names.length) body.appendChild(h('p', { class: 'muted', text: t('usedNowhere') }));
+        else body.appendChild(h('ul', { class: 'steps' }, names.map(function (n) {
+          var known = (S.objects || []).filter(function (x) { return x.name === n; })[0];
+          var type = known ? t((TYPES.filter(function (x) { return x[0] === known.typ; })[0] || ['', 'special'])[1]) : '';
+          return h('li', {}, h('b', {}, h('a', { href: './?edit=' + encodeURIComponent(n), text: n })), h('i', { text: type }), h('span', { text: known && known.title ? known.title : '' }));
+        })));
+        dialog(t('usedIn', { n: o.name }), body);
+      }).catch(function (e) { toast(String(e.message || e), true); });
+  }
+  /* Removes one file of an object, through the classic handler (deletefile.php), after a question. */
+  function deleteFile(o, file) {
+    dialog(t('deleteFile'), t('deleteFileAsk', { f: file }), [{ label: t('cancel') }, { label: t('deleteFile'), danger: true, action: function () {
+      fetch('../u5admin/' + (o.typ === 'a' ? 'deletefilea.php' : 'deletefile.php') + '?name=' + encodeURIComponent(o.name) + '&f=' + encodeURIComponent(file) + '&typ=' + encodeURIComponent(o.typ), { credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function () { toast(t('fileDeleted')); return openObject(o.name, S.slot); }).catch(function (e) { toast(String(e.message || e), true); });
+    } }]);
   }
   /* Upload in place. The files go to the upload handlers of the classic backend (sendfile2.php, sendfilea2.php):
      one set of rules for file names per language, allowed extensions, conversion to JPG, versions and access. */
@@ -471,7 +497,7 @@
     if (o.typ !== 'p' && o.typ !== 'c' && o.typ !== 'e' && o.typ !== 'y') item(t('upload'), function () { classicDialog('upload.php?name=' + encodeURIComponent(o.name) + '&typ=' + o.typ); });
     item(t('rename'), function () { if (guardLeave()) { S.dirty = false; classicDialog('rename.php?name=' + encodeURIComponent(o.name)); } });
     item(t('copy'), function () { classicDialog('copy.php?name=' + encodeURIComponent(o.name)); });
-    item(t('whereused'), function () { classicDialog('localize.php?name=' + encodeURIComponent(o.name)); });
+    item(t('whereused'), function () { whereUsed(o); });
     if (S.boot.may.archive) item(o.archived ? t('unarchive') : t('archive'), function () { api('archive', null, { name: o.name }).then(function (r) { if (!r.ok) return toast(r.error, true); S.dirty = false; loadList().then(function () { openObject(o.name); }); }); });
     item(t('del'), function () {
       dialog(t('del'), t('delConfirm', { name: o.name }), [{ label: t('cancel') }, { label: t('del').replace('…', ''), danger: true, action: function () {

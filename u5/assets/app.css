@@ -219,3 +219,6 @@ body.login { display: grid; place-items: center; }
 .files li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .files img.thumb { width: 64px; height: 48px; object-fit: cover; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
 .dropzone select { width: auto; flex: none; }
+.files .filedel { margin-left: auto; color: #a12a1e; }
+#whereused li { grid-template-columns: auto auto 1fr; }
+#whereused li > span { grid-column: auto; }

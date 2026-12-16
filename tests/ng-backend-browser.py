@@ -235,6 +235,27 @@ with sync_playwright() as p:
     page.wait_for_function("[...document.querySelectorAll('.files li a')].some(a => a.textContent === '%s_%s.jpg')" % (im, lang2), timeout=20000)
     ok('a file dropped on the zone becomes the version of the chosen language', ctx.request.get(BASE + '/r/%s/%s_%s.jpg' % (im, im, lang2)).status == 200, lang2)
     shot(page, '05b-upload')
+    # delete one of the two files in place; the classic handler removes it
+    page.click('.files li:has(a:text-is("%s_%s.jpg")) .filedel' % (im, lang2)); page.click('.modal button.danger')
+    page.wait_for_function("document.querySelectorAll('.files li a').length === 1", timeout=20000)
+    ok('a file deleted in the editor is gone for visitors and in the classic backend, the other one stays',
+       ctx.request.get(BASE + '/r/%s/%s_%s.jpg' % (im, im, lang2)).status == 404 and ctx.request.get(BASE + '/r/%s/%s_%s.jpg' % (im, im, lang1)).status == 200
+       and ('%s_%s.jpg' % (im, lang2)) not in ctx.request.get(BASE + '/u5admin/files.php?name=%s&typ=i' % im).text())
+    # where is it used: a page that shows the picture is found, with the classic backend's own search
+    up = 'zzus' + stamp
+    page.evaluate(post, ['create', {'name': up, 'typ': 'p'}])
+    made = page.evaluate("n=>fetch('api.php?a=object&name='+n,{credentials:'same-origin'}).then(r=>r.json())", up)['object']
+    page.evaluate(post, ['save', {'name': up, 'lastmut': made['lastmut'], 'fields': {'content_1': 'Picture: [' + im + ']', 'title_1': 'Uses the picture'}}])
+    page.goto(BASE + '/u5/?edit=' + im); page.wait_for_selector('#dropzone')
+    page.click('text=/^(More|Mehr)/'); page.click('text=/Where is it used|Wo wird es verwendet/')
+    page.wait_for_selector('#whereused', timeout=15000)
+    used = page.locator('#whereused li b').all_inner_texts()
+    ok('where is it used: lists the page that shows the picture, as a link into this editor', used == [up] and page.locator('#whereused a').get_attribute('href').endswith('?edit=' + up), used)
+    shot(page, '05c-whereused')
+    page.keyboard.press('Escape'); page.evaluate(post, ['delete', {'name': up}])
+    page.click('text=/^(More|Mehr)/'); page.click('text=/Where is it used|Wo wird es verwendet/'); page.wait_for_selector('#whereused', timeout=15000)
+    ok('and says so when nothing refers to the object', page.locator('#whereused li').count() == 0 and page.locator('#whereused p').count() == 1)
+    page.keyboard.press('Escape')
     page.goto(BASE + '/u5/?edit=' + dn); page.wait_for_selector('#dropzone')
     page.set_input_files('#uploadfile', {'name': 'tool.php', 'mimeType': 'application/octet-stream', 'buffer': b'<?php echo 1;'})
     page.wait_for_function("[...document.querySelectorAll('.files li a')].some(a => a.textContent.endsWith('.php.txt'))", timeout=20000)
@@ -245,6 +266,7 @@ with sync_playwright() as p:
     page.set_input_files('#uploadfile', [{'name': 'a.png', 'mimeType': 'image/png', 'buffer': png((10, 120, 60))}, {'name': 'b.png', 'mimeType': 'image/png', 'buffer': png((120, 10, 60))}])
     page.wait_for_function("document.querySelectorAll('.files li a').length === 2", timeout=20000)
     ok('several pictures chosen at once fill an album', page.locator('#uploadlang').count() == 0 and all(x.endswith('.jpg') for x in page.locator('.files li a').all_inner_texts()), page.locator('.files li a').all_inner_texts())
+    page.goto(BASE + '/u5/'); page.wait_for_selector('.objects li.on'); page.wait_for_timeout(1200)   # leave the album before it is deleted
     for n in (im, dn, an): page.evaluate(post, ['delete', {'name': n}])
 
     # --- code object: save exports the stylesheet and declares its encoding when needed

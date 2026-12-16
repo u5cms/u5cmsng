@@ -54,11 +54,15 @@ Select the type above the list (**Images**, **Documents**, …). The form shows 
 | 2 | For a file that differs by language, choose the language beside **Choose file**. The first language is the main version, which every language without a file of its own uses. | — |
 | 3 | Drop the file on the dashed zone, or select **Choose file**. For an album, choose or drop several pictures at once. | *Uploaded* appears and the list shows the file under the object's name, for example `teamphoto_en.jpg`. |
 
-The file goes to the upload handler of the classic backend, so one set of rules applies in both backends: PNG, GIF, WebP, BMP and AVIF pictures are stored as JPG and the original is kept in `fileversions/`; a file whose extension is not in `configallowedfileextensions.php` gets `.txt` appended and the editor shows the handler's message. To delete a file or keep an original file name, open **Classic upload dialog** below the zone.
+The file goes to the upload handler of the classic backend, so one set of rules applies in both backends: PNG, GIF, WebP, BMP and AVIF pictures are stored as JPG and the original is kept in `fileversions/`; a file whose extension is not in `configallowedfileextensions.php` gets `.txt` appended and the editor shows the handler's message. To delete a file, select **×** at the end of its line and confirm; the classic handler removes it, and pages that show the file miss it from then on. To keep an original file name or to sort an album, open **Classic upload dialog** below the zone.
 
 ![An image object in the NG backend: files with thumbnails and the zone to choose or drop a file.](../images/ng/upload.png)
 
-**Rename…**, **Copy…** and **Where is it used…** under **More** open the classic dialogs; the list refreshes when the dialog closes.
+### Find where an object is used
+
+**More › Where is it used…** lists the pages and other objects that refer to the object: in their source, in links and in file paths. Select a name to open that object in the editor. The answer comes from the same search the classic backend uses, so both backends agree.
+
+**Rename…** and **Copy…** under **More** open the classic dialogs; the list refreshes when the dialog closes.
 
 **New** creates an object. Names use `a–z`, `0–9` and `!`, with 4 to 20 characters; a leading `!` makes an intranet object.
 
