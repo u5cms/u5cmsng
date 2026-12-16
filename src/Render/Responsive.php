@@ -173,13 +173,19 @@ final class Responsive
                 . '</div>'
                 . '<nav id="u5r-nav" hidden style="display:none" aria-label="' . $tNav . '">' . $this->tree($this->text()[4]) . $this->languageRow($tLang)
                 . '<p id="u5r-tools"><a href="' . $this->href(['mobile' => 'off']) . '" rel="nofollow">' . $tDesktop . '</a></p></nav>';
-            // Keyboard and assistive technology: the bar announces its state, Escape closes it,
-            // and a page restored from the browser's cache starts closed. The bar works without this.
-            $bar .= '<script>(function(){var t=document.getElementById("u5r-toggle");if(!t)return;function s(x){x.setAttribute("aria-expanded",x.checked?"true":"false")}'
-                . '[t].concat([].slice.call(document.querySelectorAll("#u5r-nav .u5r-sub"))).forEach(function(x){x.setAttribute("role","button");s(x);x.addEventListener("change",function(){s(x)});'
-                . 'x.addEventListener("keydown",function(e){if(e.key==="Enter"){x.checked=!x.checked;s(x);e.preventDefault()}})});'
-                . 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&t.checked){t.checked=false;s(t);t.focus()}});'
-                . 'window.addEventListener("pageshow",function(e){if(e.persisted){t.checked=false;s(t)}})})()</script>';
+            // Keyboard and assistive technology: the switches announce their state, Escape closes the
+            // navigation, the page behind the open navigation cannot be reached with Tab, and a window
+            // that grows wide or a page restored from the browser's cache starts closed. The bar works without this.
+            $bar .= '<script>(function(){var t=document.getElementById("u5r-toggle"),m=window.matchMedia("(max-width:' . $this->breakpoint . 'px)");if(!t)return;'
+                . 'function s(x){x.setAttribute("aria-expanded",x.checked?"true":"false")}'
+                . 'function k(){var o=t.checked&&m.matches;[].forEach.call(document.body.children,function(c){if(c===t||c.id==="u5r-bar"||c.id==="u5r-nav"||c.tagName==="SCRIPT")return;'
+                . 'if(o){if(!c.hasAttribute("inert")){c.setAttribute("inert","");c.setAttribute("data-u5r-inert","")}}else if(c.hasAttribute("data-u5r-inert")){c.removeAttribute("inert");c.removeAttribute("data-u5r-inert")}})}'
+                . 'function set(v){t.checked=v;s(t);k()}'
+                . '[t].concat([].slice.call(document.querySelectorAll("#u5r-nav .u5r-sub"))).forEach(function(x){x.setAttribute("role","button");s(x);x.addEventListener("change",function(){s(x);k()});'
+                . 'x.addEventListener("keydown",function(e){if(e.key==="Enter"){x.checked=!x.checked;s(x);k();e.preventDefault()}})});'
+                . 'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&t.checked){set(false);t.focus()}});'
+                . 'm.addEventListener("change",function(){if(!m.matches)set(false)});'
+                . 'window.addEventListener("pageshow",function(e){if(e.persisted)set(false)})})()</script>';
         }
 
         $html = (string)preg_replace_callback('~<html\b([^>]*)>~i', static function ($m) {

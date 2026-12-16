@@ -264,6 +264,17 @@ with sync_playwright() as p:
     ok('and withdraws the hint as soon as the source is corrected', True)
     page.click('.pv-modes button:nth-child(3)'); page.wait_for_function("document.getElementById('pvfit').textContent.indexOf('820') >= 0", timeout=10000)
     ok('tablet preview: 820 pixels', '820' in page.locator('#pvfit').inner_text(), page.locator('#pvfit').inner_text())
+    # the same page in three windows side by side
+    page.click('#pvall'); page.wait_for_selector('#allwidths iframe#u5aw1280')
+    phone, desk = page.frame(name='u5aw0'), page.frame(name='u5aw2')
+    phone.wait_for_selector('#u5r-bar', state='visible', timeout=20000); desk.wait_for_selector('#content', timeout=20000)
+    page.wait_for_function("['aw-fit390','aw-fit820'].every(id => document.getElementById(id).className.indexOf('ok') > 0)", timeout=15000)
+    ok('all widths: phone, tablet and desktop side by side, each a real window of its width',
+       phone.locator('#u5r-bar').is_visible() and not desk.locator('#u5r-bar').is_visible() and phone.evaluate('innerWidth') == 390 and desk.evaluate('innerWidth') == 1280 and 'box that follows' in desk.content(),
+       [phone.locator('#u5r-bar').is_visible(), desk.locator('#u5r-bar').is_visible(), phone.evaluate('innerWidth'), desk.evaluate('innerWidth'), 'box that follows' in desk.content()])
+    shot(page, '02c-all-widths')
+    page.keyboard.press('Escape')
+    ok('Escape closes the three-window view', page.locator('#allwidths').count() == 0)
     page.click('.pv-modes button:nth-child(1)'); page.evaluate(post, ['delete', {'name': wn}])
 
     # --- narrow screen

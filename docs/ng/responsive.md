@@ -17,7 +17,7 @@ u5CMS NG lays out phones, tablets and narrow windows with CSS. The script that t
 | Decision for the small-screen layout | Width of the device's screen, read by a script | Width of the window, by CSS media query; the layout follows when a window is resized or a tablet is turned |
 | First paint on a phone | The page is hidden until a helper script from another server has loaded and rewritten it, for up to 3.3 seconds | The page appears in its final layout |
 | Without JavaScript, or when the helper cannot be reached | Wide layout on the phone | Small-screen layout, navigation included |
-| Navigation | Menu built by script; a subpage appears after its parent page has been loaded | Bar at the top that stays in view; opens with a tap, with Space or Enter; Escape closes. Every level is within reach: a switch beside a page opens its subpages in place, without loading a page and without JavaScript. Links and switches are at least 44 pixels high |
+| Navigation | Menu built by script; a subpage appears after its parent page has been loaded | Bar at the top that stays in view; opens with a tap, with Space or Enter; Escape closes; while it is open, Tab and screen readers stay inside it. Every level is within reach: a switch beside a page opens its subpages in place, without loading a page and without JavaScript. Links and switches are at least 44 pixels high |
 | Languages | Small links in the header | The same links, and a row of buttons below the navigation |
 | Search | Magnifier added by script | Magnifier in the bar, leading to the search page |
 | Images, video, tables, forms | Widths set by script after measuring | Images and players never exceed the column; a wide table scrolls in its own frame; fields end at the column |
@@ -84,7 +84,10 @@ Translated rules carry `!important` because a style set by script outranks every
 | Task | Do this | Result |
 | --- | --- | --- |
 | Check the page you are editing | **Preview › Mobile** (390 pixels) or **Tablet** (820 pixels) | Beside the buttons: `fits 390px`, or what sticks out and by how much, for example `div#fixedbox (+556px)`. The hint follows your typing. |
+| See one page as phone, tablet and desktop at once | **Preview › All widths** | Three windows of 390, 820 and 1280 pixels side by side, showing the page as it stands in the editor, each with its fit hint. Escape closes. |
 | Check the whole site | **System › Small screens › Check all pages at phone width** | Every page is loaded in a window 360 pixels wide. Pages with content wider than the screen are listed with the element and a link to the editor. |
+
+![All widths: the page being edited as phone, tablet and desktop side by side.](../images/ng/all-widths.png)
 
 A table or an album that scrolls in its own frame counts as fitting. The usual finding is a fixed width that an author wrote into a page (`style="width:900px"`): replace it with `max-width`.
 
@@ -125,9 +128,9 @@ Nothing is added to a page with `id="nevermobile"`, and nothing while the visito
 | Update step on an installed site: nine situations including a second run and an edited object | 14 checks |
 | After copying NG over the standard seed: every page, with the comparison corpus, at ten widths from 320 to 1346 pixels | 288 page views, nothing sticks out of the window |
 | Wide windows (1440 and 1347 pixels) against the untouched classic installation; search and sitemap are compared as markup | 21 pages at each width, all pixel-identical |
-| Navigation without JavaScript (all levels, languages), keyboard, scrolling, wide content, desktop view, `nevermobile`, switch, print | 33 checks |
+| Navigation without JavaScript (all levels, languages), keyboard and focus, scrolling, wide content, desktop view, `nevermobile`, switch, print | 36 checks |
 | The same browser test after copying NG over a site with its own mobile styles (threshold 900, changed header height) | 192 page views below its breakpoint of 899 pixels: the window does not scroll sideways, content and navigation fit; 21 pages at each wide width pixel-identical |
-| Backend: fit hint in the preview, check of all pages, tablet preview, switch | Part of the backend browser test, 54 checks |
+| Backend: fit hint in the preview, check of all pages, tablet preview, all widths, switch | Part of the backend browser test, 56 checks |
 | The same browser test after copying NG over the conference seed | 336 page views, 25 pages at each wide width, all checks passed |
 
 [Architecture and tests](architecture.md#run-the-tests) gives the commands.
