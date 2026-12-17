@@ -31,7 +31,20 @@
 
 ## Validation
 
-FIGURES
+| Check | Result |
+| --- | --- |
+| Tests of the classic components (backend, forms, Rename, indexer, mail, backup) on this tree | 55 of 55 |
+| The update package copied over a classic installation with the standard starting site: update twice, every visitor page compared before and after, signed out and signed in | Passed; 129 of 129 pages identical |
+| The same with the conference starting site, with a site that has its own mobile styles, and over the older classic release 12.9.5 | Passed; 177 of 177, 129 of 129 and 129 of 129 pages identical |
+| Responsive layout after the copy-over, in Chromium and in WebKit (WebKitGTK 2.52) | 40 of 40 and 12 of 12 |
+| A new site from the full package, with each of the two starting sites | Passed; 9 update steps without error |
+| Converter between the notations: named cases, every page text of three test sites, 20 000 generated texts, each back character for character | 94 of 94 on each site |
+| Share of the 131 test texts converted without a classic remainder | 129; the remainder of the other two is one layout that does not exist |
+| Store of NG texts and the update step; site check, on a site in the classic and on one in the NG notation | 13 of 13; 21 of 21 on each |
+| Backend in the browser | 94 of 94 |
+| Five workflows carried out in a browser (records, editable records, tabs, every kind of field, the conference site) | 25, 14, 15, 16 and 17 checks, all passed |
+
+All figures are from the tree of this version; the packages were built from it and the copy-over and installation tests used the built packages.
 
 ## Limits
 
