@@ -12,7 +12,7 @@ State what was verified and how. A figure in the handbook comes from a test run 
 
 Version numbers follow [docs/ng/versioning.md](docs/ng/versioning.md). The version is defined once, in `bootstrap.php`.
 
-Do not create a tag or a release unless the owner of the repository asks for it. Build packages with `scripts/build-ng-packages.sh` from a committed tree, and test the update package itself with `tests/dropin-upgrade-test.sh` before it is handed to anyone.
+A release is made by pushing the tag `v<version>`: the workflow `.github/workflows/release.yml` builds the packages from the tagged tree and publishes them with the notes in `.github/release-notes/<version>.md`. Do not push a version tag unless the owner of the repository asks for the release. Before the tag, build the packages with `scripts/build-ng-packages.sh` from the committed tree and test the update package itself with `tests/dropin-upgrade-test.sh` and the full package with `tests/fresh-install-test.sh`.
 
 ## Tests
 

@@ -1,0 +1,50 @@
+name: Release
+
+# A release of u5CMS NG is made by pushing the tag v<version>, where <version>
+# is the value of U5NG_VERSION in bootstrap.php. This workflow builds the two
+# packages from the tagged tree and publishes them with the notes in
+# .github/release-notes/<version>.md. A version with a label (-alpha.N,
+# -beta.N, -rc.N) is published as a pre-release. docs/ng/versioning.md
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The tag is the version of the tree
+        run: |
+          version=$(sed -n "s/.*define('U5NG_VERSION', '\\([^']*\\)').*/\\1/p" bootstrap.php)
+          test -n "$version"
+          test "v$version" = "$GITHUB_REF_NAME"
+          test -f ".github/release-notes/$version.md"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build the packages
+        run: |
+          scripts/build-ng-packages.sh "$RUNNER_TEMP/out"
+          cd "$RUNNER_TEMP/out"
+          test -f "u5cms-ng-$VERSION-update.zip"
+          test -f "u5cms-ng-$VERSION-full.zip"
+          unzip -l "u5cms-ng-$VERSION-update.zip" | grep -q ' r/runonce.php$'
+          ! unzip -l "u5cms-ng-$VERSION-update.zip" | grep -q ' config.php$'
+          sha256sum u5cms-ng-"$VERSION"-*.zip > SHA256SUMS
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/out"
+          { cat "$GITHUB_WORKSPACE/.github/release-notes/$VERSION.md"; printf '\n## Checksums (SHA-256)\n\n```\n'; cat SHA256SUMS; printf '```\n'; } > notes.md
+          flags=""
+          case "$VERSION" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag $flags --title "u5CMS NG $VERSION" --notes-file notes.md \
+            "u5cms-ng-$VERSION-update.zip" "u5cms-ng-$VERSION-full.zip" SHA256SUMS

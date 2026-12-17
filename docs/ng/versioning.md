@@ -38,6 +38,7 @@ A version is `MAJOR.MINOR.PATCH`, optionally followed by a pre-release label: `1
 | **System** in the backend | Version of the files and version the database was last updated to |
 | Table `u5ng_meta`, key `version` | Written by the update |
 | Package names `u5cms-ng-<version>-update.zip` and `-full.zip` | Built by `scripts/build-ng-packages.sh` |
+| Tag `v<version>` and the release of that name | Pushing the tag makes the release: a workflow builds both packages from the tagged tree and publishes them with their checksums |
 
 ## Classic installations
 
