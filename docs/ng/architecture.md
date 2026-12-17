@@ -70,6 +70,7 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | `tests/compare-frontend.py CLASSIC_URL NG_URL` | Page-by-page comparison of two installations on one database. `--show N` prints differing lines; `--queries "c=_sitemap&l=de …"` adds requests. |
 | `tests/ng-backend-browser.py NG_URL [SHOTS] [CLASSIC_URL]` | Sign-in, edit, preview, save, versions, conflict, visual round trip on every page, typing in the visual editor, object lifecycle, `:dat` additions, code export, a form submitted in a real browser on NG and classic pages, form data and system views. |
 
+| `php tests/ng-sitecheck.php SITE_ROOT` | The site check with prepared faults: lost references, navigation, media without file or alternative text, offline targets, languages, reachability; what must not be reported. |
 | `php tests/ng-mobile-translate.php` | The reader for the classic mobile script: stock scripts since 12.7, changed styles, scripts with other code, broken input. |
 | `php tests/ng-responsive-migration.php SITE_ROOT` | The update step `responsive-layout` in nine situations on an installed scratch site. |
 | `tests/ng-responsive-browser.py NG_URL CLASSIC_URL --db DATABASE` | Every page at ten widths without anything sticking out, wide windows pixel-identical to the classic installation, navigation without JavaScript, keyboard, desktop view, `nevermobile`, switch, print. |

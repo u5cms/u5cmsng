@@ -66,11 +66,36 @@ The file goes to the upload handler of the classic backend, so one set of rules 
 
 **New** creates an object. Names use `a–z`, `0–9` and `!`, with 4 to 20 characters; a leading `!` makes an intranet object.
 
+## Work on a small screen
+
+The backend is laid out to show as much of the work as possible. At 1280 × 720 the list shows 21 objects and the source 22 lines beside the preview (measured with the standard site, NG 1.0.0-alpha.1). **Syntax** above the source folds the syntax helpers to one line, which leaves 29 lines; **Insert object…** stays beside it, and the choice is remembered in this browser.
+
 ## Form data
 
 Choose **Form data**, then a form. Each record shows its submitted fields in columns. Change the **status** in its row, or type **staff notes** and leave the field; both save at once. Export and the remaining tools open the classic form-data view.
 
 ![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
+
+## Check the whole site
+
+Choose **Site check**. NG reads every object once and lists what a visitor or an editor would stumble over; the line under the title tells how many objects and which languages were read. Choose a kind to see only its findings, and choose an object to open it in the editor; where the finding is a place in the text, that place is selected.
+
+| Level | Kind | What it means |
+|---|---|---|
+| error | **Lost references** | A page refers to an object that has been deleted. Visitors see the brackets as text. |
+| error | **Navigation without page** | A navigation entry names a page that does not exist. |
+| error | **No file** | An image, document or media object has no uploaded file. |
+| error | **No homepage** | No object is marked as the homepage. |
+| warning | **Links to offline pages**, **Navigation to offline pages** | A public page or the navigation leads to a page that is offline or archived. Including an offline page is normal and is not reported. |
+| warning | **No alternative text** | A picture is used on a page and has no title; its title is its alternative text. |
+| note | **Language missing** | A reachable page has no text in one of the site's languages; visitors there read another language. |
+| note | **No title** | A page in the navigation has no title for the browser tab and search results. |
+| note | **Not reachable** | A public page is neither in the navigation nor mentioned by any other object. |
+| note | **Not used** | An image, album, document or link is not mentioned by any page or code object. |
+
+The check only reads: it changes nothing and does not run page PHP. It counts an object as used as soon as its name appears in another object, also inside HTML or PHP sections and in code objects, so **Not reachable** and **Not used** err on the side of silence. A reference to a name that never existed cannot be told from ordinary text in brackets and is not reported.
+
+![Site check: findings by kind with level, object, language and an explanation.](../images/ng/sitecheck.png)
 
 ## System
 

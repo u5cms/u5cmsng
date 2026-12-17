@@ -1,0 +1,189 @@
+<?php
+namespace U5\Admin;
+
+use U5\App;
+use U5\Text;
+
+/**
+ * Site check: reads every object once and reports what a visitor or an editor
+ * would stumble over - references to objects that are gone, navigation entries
+ * without a page, media without a file, pictures without alternative text,
+ * languages that fall back to another language, pages nobody can reach and
+ * media nobody uses.
+ *
+ * The check only reads. It never renders a page, so page PHP is not executed,
+ * and it reports conservatively: an object counts as used as soon as its name
+ * appears anywhere in another object, also inside HTML or PHP sections and in
+ * code objects.
+ */
+final class SiteCheck
+{
+    /** Kinds in the order of the report; the level is fixed per kind. */
+    public const KINDS = [
+        'nohome' => 'error', 'gone' => 'error', 'navgone' => 'error', 'nofile' => 'error',
+        'offline' => 'warning', 'navoffline' => 'warning', 'noalt' => 'warning',
+        'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'info', 'unused' => 'info',
+    ];
+
+    public static function run(App $app): array
+    {
+        $t0 = microtime(true);
+        $db = $app->db();
+        $site = $app->site();
+        $codes = $site->codes();
+        $slots = $site->activeSlots();
+
+        $rows = $db->all('SELECT * FROM resources WHERE deleted!=1 ORDER BY name');
+        $by = [];
+        foreach ($rows as $r) $by[(string)$r['name']] = $r;
+
+        // Names that existed once: in the wastebasket or only in the history.
+        $gone = [];
+        foreach ($db->all('SELECT DISTINCT name FROM resources WHERE deleted=1') as $r) $gone[(string)$r['name']] = true;
+        if ($db->tableExists('resources_log')) {
+            foreach ($db->all('SELECT DISTINCT name FROM resources_log') as $r) $gone[(string)$r['name']] = true;
+        }
+        foreach ($by as $name => $_) unset($gone[$name]);
+
+        // Syntax tokens are not references.
+        $syntax = [];
+        foreach ($db->all('SELECT source1, source2 FROM inserts') as $r) {
+            foreach ([$r['source1'], $r['source2']] as $tok) {
+                $tok = html_entity_decode(Text::decode((string)$tok), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if ($tok !== '' && $tok[0] === '[') $syntax[$tok] = true;
+            }
+        }
+
+        $find = [];
+        $add = static function (string $kind, string $object, string $lang = '', string $ref = '', string $target = '') use (&$find, $by) {
+            $key = $kind . '|' . $object . '|' . $lang . '|' . $ref;
+            if (isset($find[$key])) return;
+            $find[$key] = ['level' => self::KINDS[$kind], 'kind' => $kind, 'object' => $object, 'typ' => (string)($by[$object]['typ'] ?? ''),
+                'lang' => $lang, 'ref' => $ref, 'target' => $target];
+        };
+
+        $live = static fn(array $r): bool => (int)$r['deleted'] === 0;
+        $public = static fn(array $r): bool => (int)$r['deleted'] === 0 && (int)$r['hidden'] <= 0;
+        $text = static fn(array $r, int $i): string => str_replace(["\r\n", "\r"], "\n", Text::decode((string)($r['content_' . $i] ?? '')));
+
+        // ---- who mentions whom (any appearance of a name counts)
+        $mentions = [];                                    // name => [object that mentions it => true]
+        foreach ($rows as $r) {
+            if (!$live($r)) continue;
+            $all = '';
+            for ($i = 1; $i <= 5; $i++) $all .= "\n" . Text::decode((string)($r['content_' . $i] ?? ''));
+            if (preg_match_all('/!?[A-Za-z0-9][A-Za-z0-9_!\-]*/', $all, $m)) {
+                foreach (array_unique($m[0]) as $word) {
+                    foreach ([$word, ltrim($word, '!')] as $w) {
+                        if ($w !== (string)$r['name'] && isset($by[$w])) $mentions[$w][(string)$r['name']] = true;
+                    }
+                }
+            }
+        }
+
+        // ---- references in page text
+        $imagesOnPages = [];                               // image name => [slot => first page]
+        foreach ($rows as $r) {
+            if ($r['typ'] !== 'p' || !$live($r)) continue;
+            $name = (string)$r['name'];
+            foreach ($slots as $i) {
+                $src = $text($r, $i);
+                if (trim($src) === '') continue;
+                $plain = preg_replace('/\[h:\].*?(\[:h\]|$)/s', '', $src);     // HTML and PHP sections are not u5 syntax
+                if ($name === 'navigation') { self::navigation($plain, $by, $gone, $codes[$i], $add, $live, $public); continue; }
+                if (!preg_match_all('/\[([^\[\]\n]*)\]/u', (string)$plain, $m)) continue;
+                foreach ($m[0] as $k => $piece) {
+                    if (isset($syntax[$piece])) continue;
+                    $inner = $m[1][$k];
+                    $pos = strrpos($inner, ':');
+                    $target = explode('?', $pos === false ? $inner : substr($inner, $pos + 1), 2)[0];
+                    $human = $pos === false ? '' : trim(substr($inner, 0, $pos), ':');
+                    if ($target === '' || !Text::isValidName($target)) continue;
+                    if (isset($by[$target])) {
+                        $to = $by[$target];
+                        // A link to a page visitors may not open; inclusions ([$$$:name]) of offline pages are the normal case.
+                        if ($to['typ'] === 'p' && $human !== '$$$' && $public($r) && ((int)$to['hidden'] === 1 || !$live($to))) $add('offline', $name, $codes[$i], $piece, $target);
+                        if ($to['typ'] === 'i' && !isset($imagesOnPages[$target][$i])) $imagesOnPages[$target][$i] = $name;
+                    } elseif (isset($gone[$target])) {
+                        $add('gone', $name, $codes[$i], $piece, $target);
+                    }
+                }
+            }
+        }
+
+        // ---- media
+        foreach ($rows as $r) {
+            if (!$live($r)) continue;
+            $name = (string)$r['name'];
+            if (in_array($r['typ'], ['i', 'f', 'd', 'v'], true)) {
+                $files = $site->files($name);
+                if ($files['fallback'] === '' && !($r['typ'] === 'v' && trim((string)$r['content_1']) !== '')) $add('nofile', $name);
+            }
+            if ($r['typ'] === 'i') {
+                foreach ($imagesOnPages[$name] ?? [] as $i => $page) {
+                    if (trim((string)Text::field($r, 'title', $i)) === '') { $add('noalt', $name, $codes[$i], '', $page); break; }
+                }
+            }
+        }
+
+        // ---- pages: languages, titles, reachability
+        $home = false;
+        $inNavigation = self::navigationNames($by);
+        foreach ($rows as $r) {
+            if (!$live($r)) continue;
+            $name = (string)$r['name'];
+            if ((int)$r['ishomepage'] === 1) $home = true;
+            if ($r['typ'] === 'p') {
+                $filled = [];
+                foreach ($slots as $i) if (trim((string)($r['content_' . $i] ?? '')) !== '') $filled[] = $i;
+                if ($filled && count($filled) < count($slots) && isset($mentions[$name]) && $public($r)) {
+                    $missing = [];
+                    foreach ($slots as $i) if (!in_array($i, $filled, true)) $missing[] = $codes[$i];
+                    $add('fallback', $name, implode(', ', $missing), '', $codes[$filled[0]]);
+                }
+                if ((int)$r['hidden'] === 0 && $filled && ((int)$r['ishomepage'] === 1 || isset($inNavigation[$name]))) {
+                    foreach ($filled as $i) if (trim((string)Text::field($r, 'title', $i)) === '') { $add('notitle', $name, $codes[$i]); break; }
+                }
+                if ($public($r) && $filled && (int)$r['ishomepage'] !== 1 && !isset($mentions[$name]) && $name[0] !== '!') $add('orphan', $name);
+            } elseif (in_array($r['typ'], ['i', 'f', 'a', 'd', 'v', 'y', 'e'], true) && !isset($mentions[$name])) {
+                $add('unused', $name);
+            }
+        }
+        if (!$home) $add('nohome', '');
+
+        $order = array_flip(array_keys(self::KINDS));
+        $list = array_values($find);
+        usort($list, static fn($a, $b) => [$order[$a['kind']], $a['object'], $a['lang']] <=> [$order[$b['kind']], $b['object'], $b['lang']]);
+        $summary = array_fill_keys(array_keys(self::KINDS), 0);
+        $levels = ['error' => 0, 'warning' => 0, 'info' => 0];
+        foreach ($list as $f) { $summary[$f['kind']]++; $levels[$f['level']]++; }
+
+        return ['ok' => true, 'findings' => $list, 'summary' => $summary, 'levels' => $levels,
+            'objects' => count(array_filter($rows, $live)), 'languages' => array_values(array_map(static fn($i) => $codes[$i], $slots)),
+            'ms' => (int)round((microtime(true) - $t0) * 1000)];
+    }
+
+    /** Navigation lines: #[Title:page], ##[Title:page], ... */
+    private static function navigation(string $src, array $by, array $gone, string $lang, callable $add, callable $live, callable $public): void
+    {
+        foreach (explode("\n", $src) as $line) {
+            if (!preg_match('/^\s*#+\s*\[(.*):\s*([^:\]]*?)\s*\]/u', $line, $m)) continue;
+            $target = explode('?', $m[2], 2)[0];
+            if ($target === '' || preg_match('~^(https?:)?//|^mailto:~i', $m[2]) || !Text::isValidName($target)) continue;
+            $ref = trim($line);
+            if (!isset($by[$target]) || !$live($by[$target])) $add('navgone', 'navigation', $lang, $ref, $target);
+            elseif (!$public($by[$target])) $add('navoffline', 'navigation', $lang, $ref, $target);
+        }
+    }
+
+    /** Names of the pages the navigation lists, in any language. */
+    private static function navigationNames(array $by): array
+    {
+        $names = [];
+        $nav = $by['navigation'] ?? null;
+        for ($i = 1; $nav && $i <= 5; $i++) {
+            if (preg_match_all('/:\s*([^:\]\n?]*?)\s*(\?[^\]\n]*)?\]/u', Text::decode((string)$nav['content_' . $i]), $m)) foreach ($m[1] as $n) $names[$n] = true;
+        }
+        return $names;
+    }
+}

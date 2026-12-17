@@ -14,7 +14,12 @@
       save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
       more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
       unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
-      insertObject: 'Insert object…', status: 'Publicity status', st0: 'public, indexing ok', stm1: 'public, no indexing', st1: 'offline', st2: 'htaccess forcer only',
+      insertObject: 'Insert object…', check: 'Site check', ckAgain: 'Check again', ckRunning: 'Reading every object…', ckScope: '{n} objects · {l} · {ms} ms', ckAll: 'All', ckClean: 'Nothing to report: no lost references, no missing files, every page can be reached.',
+      ckError: 'error', ckWarning: 'warning', ckInfo: 'note', ckWhere: 'Object', ckWhat: 'Finding', ckLang: 'Lang.',
+      ck_nohome: 'No homepage', ck_gone: 'Lost references', ck_navgone: 'Navigation without page', ck_nofile: 'No file', ck_offline: 'Links to offline pages', ck_navoffline: 'Navigation to offline pages', ck_noalt: 'No alternative text', ck_fallback: 'Language missing', ck_notitle: 'No title', ck_orphan: 'Not reachable', ck_unused: 'Not used',
+      ckt_nohome: 'No object is marked as the homepage.', ckt_gone: '{ref} refers to «{target}», which has been deleted. Visitors see the brackets as text.', ckt_navgone: '{ref} leads to «{target}», which does not exist.', ckt_nofile: 'No file has been uploaded for this object.',
+      ckt_offline: '{ref} links to «{target}», which is offline.', ckt_navoffline: '{ref} leads to «{target}», which is offline.', ckt_noalt: 'Used on «{target}» without a title: screen readers and search engines get no alternative text.',
+      ckt_fallback: 'No text in {lang}; visitors there read the {target} text.', ckt_notitle: 'In the navigation, but without a title for the browser tab and search results.', ckt_orphan: 'Public, but neither in the navigation nor mentioned by any other object.', ckt_unused: 'Not mentioned by any page or code object.', palette: 'Syntax', status: 'Publicity status', st0: 'public, indexing ok', stm1: 'public, no indexing', st1: 'offline', st2: 'htaccess forcer only',
       logins: 'Logins (one per line: ?user:password;)', loginsHelp: 'Empty = public. Intranet objects (!name) get their member logins automatically.',
       home: 'Homepage', protected: 'Protected', offline: 'offline', noindex: 'no index', isArchived: 'archived',
       emptyPick: 'Choose an object on the left, or press Ctrl+K.', confirmLeave: 'Discard unsaved changes?',
@@ -42,7 +47,12 @@
       save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
       more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
       unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
-      insertObject: 'Objekt einfügen…', status: 'Publikationsstatus', st0: 'öffentlich, indexierbar', stm1: 'öffentlich, nicht indexieren', st1: 'offline', st2: 'nur htaccess-Forcer',
+      insertObject: 'Objekt einfügen…', check: 'Prüfung', ckAgain: 'Erneut prüfen', ckRunning: 'Alle Objekte werden gelesen…', ckScope: '{n} Objekte · {l} · {ms} ms', ckAll: 'Alle', ckClean: 'Nichts zu melden: keine verlorenen Verweise, keine fehlenden Dateien, jede Seite ist erreichbar.',
+      ckError: 'Fehler', ckWarning: 'Warnung', ckInfo: 'Hinweis', ckWhere: 'Objekt', ckWhat: 'Befund', ckLang: 'Spr.',
+      ck_nohome: 'Keine Startseite', ck_gone: 'Verlorene Verweise', ck_navgone: 'Navigation ohne Seite', ck_nofile: 'Keine Datei', ck_offline: 'Links auf Offline-Seiten', ck_navoffline: 'Navigation auf Offline-Seiten', ck_noalt: 'Kein Alternativtext', ck_fallback: 'Sprache fehlt', ck_notitle: 'Kein Titel', ck_orphan: 'Nicht erreichbar', ck_unused: 'Nicht verwendet',
+      ckt_nohome: 'Kein Objekt ist als Startseite markiert.', ckt_gone: '{ref} verweist auf «{target}», das gelöscht wurde. Besucher sehen die Klammern als Text.', ckt_navgone: '{ref} führt zu «{target}», das es nicht gibt.', ckt_nofile: 'Zu diesem Objekt wurde keine Datei hochgeladen.',
+      ckt_offline: '{ref} verlinkt «{target}», das offline ist.', ckt_navoffline: '{ref} führt zu «{target}», das offline ist.', ckt_noalt: 'Auf «{target}» ohne Titel verwendet: Screenreader und Suchmaschinen erhalten keinen Alternativtext.',
+      ckt_fallback: 'Kein Text in {lang}; Besucher lesen dort den Text in {target}.', ckt_notitle: 'In der Navigation, aber ohne Titel für Browser-Tab und Suchresultate.', ckt_orphan: 'Öffentlich, aber weder in der Navigation noch von einem anderen Objekt erwähnt.', ckt_unused: 'Von keiner Seite und keinem Code-Objekt erwähnt.', palette: 'Syntax', status: 'Publikationsstatus', st0: 'öffentlich, indexierbar', stm1: 'öffentlich, nicht indexieren', st1: 'offline', st2: 'nur htaccess-Forcer',
       logins: 'Logins (eines pro Zeile: ?benutzer:passwort;)', loginsHelp: 'Leer = öffentlich. Intranet-Objekte (!name) erhalten ihre Mitglieder-Logins automatisch.',
       home: 'Startseite', protected: 'Geschützt', offline: 'offline', noindex: 'kein Index', isArchived: 'archiviert',
       emptyPick: 'Links ein Objekt wählen oder Ctrl+K drücken.', confirmLeave: 'Ungespeicherte Änderungen verwerfen?',
@@ -64,7 +74,7 @@
   };
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var uiLang = store('u5ng.lang') || ((navigator.language || 'en').slice(0, 2) === 'de' ? 'de' : 'en');
-  function t(k, vars) { var s = (L[uiLang] && L[uiLang][k]) || L.en[k] || k; if (vars) for (var x in vars) s = s.replace('{' + x + '}', vars[x]); return s; }
+  function t(k, vars) { var s = (L[uiLang] && L[uiLang][k]) || L.en[k] || k; if (vars) Object.keys(vars).forEach(function (x) { s = s.replace('{' + x + '}', function () { return vars[x]; }); }); return s; }
 
   // ------------------------------------------------------------------ helpers
   function h(tag, attrs) {
@@ -161,7 +171,7 @@
       h('a', { class: 'brand', href: './', title: 'u5CMS NG ' + S.boot.version }, h('span', { class: 'brand-mark', text: 'u5' }), h('span', { text: 'CMS' })),
       h('button', { class: 'quick', id: 'quickbtn', text: t('quick'), onclick: quickOpen }),
       h('nav', { class: 'views' },
-        viewBtn('editor', t('objects')), viewBtn('forms', t('forms')), viewBtn('system', t('system'))),
+        viewBtn('editor', t('objects')), viewBtn('forms', t('forms')), viewBtn('sitecheck', t('check')), viewBtn('system', t('system'))),
       h('span', { class: 'spacer' }),
       h('a', { class: 'link', href: '../', target: '_blank', rel: 'noopener', text: t('site') }),
       h('a', { class: 'link', href: '../u5admin/', text: t('classic') }),
@@ -178,6 +188,7 @@
     var body = document.getElementById('body'); body.innerHTML = ''; body.className = 'body ' + S.view;
     if (S.view === 'editor') { body.appendChild(sidebar()); body.appendChild(h('main', { class: 'main', id: 'main' })); renderEditor(); }
     else if (S.view === 'forms') formsView(body);
+    else if (S.view === 'sitecheck') checkView(body);
     else systemView(body);
   }
 
@@ -328,6 +339,11 @@
       bar.appendChild(btn('H1', 'main title', function () { blockVisual('h1'); })); bar.appendChild(btn('H2', 'subtitle', function () { blockVisual('h2'); })); bar.appendChild(btn('H3', 'under-subtitle', function () { blockVisual('h3'); }));
       bar.appendChild(btn('• —', 'list', function () { listVisual('ul'); })); bar.appendChild(btn('1. —', 'numbered list', function () { listVisual('ol'); }));
     } else {
+      // The syntax helpers fold away to one line; the choice is remembered.
+      var folded = store('u5ng.palette') === '0';
+      bar.classList.toggle('folded', folded);
+      bar.appendChild(h('button', { class: 'tool fold', id: 'palettefold', title: t('palette'), 'aria-expanded': folded ? 'false' : 'true', text: (folded ? '\u25B8 ' : '\u25BE ') + t('palette'),
+        onclick: function () { store('u5ng.palette', folded ? '1' : '0'); renderEditor(); var again = document.getElementById('palettefold'); if (again) again.focus(); } }));
       var cats = {}; S.boot.inserts.forEach(function (i) { (cats[i.cat] = cats[i.cat] || []).push(i); });
       Object.keys(cats).forEach(function (cat) {
         var group = h('span', { class: 'tgroup' }, h('em', { text: cat.replace(/ /g, ' ') }));
@@ -335,7 +351,9 @@
         bar.appendChild(group);
       });
     }
-    bar.appendChild(btn('＋ ' + t('insertObject'), '', pickObject, 'wide'));
+    var ins = btn('＋ ' + t('insertObject'), '', pickObject, 'wide');
+    // In code mode it sits right after the fold switch, so it stays reachable when the helpers are folded away.
+    var fold = bar.querySelector('#palettefold'); if (fold) bar.insertBefore(ins, fold.nextSibling); else bar.appendChild(ins);
     return bar;
   }
 
@@ -788,6 +806,46 @@
   }
 
   // ------------------------------------------------------------------ system
+  // ---- site check: one pass over every object; each finding leads to its place
+  var CK = { kind: '', data: null };
+  function selectInCode(ref) {
+    var ta = document.getElementById('code'); if (!ta || !ref) return false;
+    var at = ta.value.indexOf(ref); if (at < 0) return false;
+    ta.focus(); ta.setSelectionRange(at, at); ta.blur(); ta.focus(); ta.setSelectionRange(at, at + ref.length);
+    return true;
+  }
+  function checkView(body) {
+    var main = h('main', { class: 'main checkview' }); body.appendChild(main);
+    function draw() {
+      main.innerHTML = '';
+      var r = CK.data, scope = h('small', { id: 'ckscope', text: r ? t('ckScope', { n: r.objects, l: r.languages.join(' ').toUpperCase(), ms: r.ms }) : t('ckRunning') });
+      main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, t('check'), scope), h('span', { class: 'spacer' }), h('button', { id: 'ckagain', text: t('ckAgain'), onclick: run })));
+      if (!r) return;
+      if (!r.findings.length) { main.appendChild(h('p', { class: 'ck-clean', id: 'ckclean', text: '✓ ' + t('ckClean') })); return; }
+      var chips = h('div', { class: 'ck-kinds', id: 'ckkinds' });
+      chips.appendChild(h('button', { class: 'chip' + (CK.kind === '' ? ' on' : ''), onclick: function () { CK.kind = ''; draw(); } }, t('ckAll'), h('small', { text: String(r.findings.length) })));
+      Object.keys(r.summary).forEach(function (k) {
+        if (!r.summary[k]) return;
+        var level = r.findings.filter(function (f) { return f.kind === k; })[0].level;
+        chips.appendChild(h('button', { class: 'chip ' + level + (CK.kind === k ? ' on' : ''), 'data-kind': k, onclick: function () { CK.kind = CK.kind === k ? '' : k; draw(); } }, t('ck_' + k), h('small', { text: String(r.summary[k]) })));
+      });
+      main.appendChild(chips);
+      var table = h('table', { class: 'records ck', id: 'cktable' }, h('tr', {}, h('th', { text: '' }), h('th', { text: t('ckWhere') }), h('th', { text: t('ckLang') }), h('th', { text: t('ckWhat') })));
+      r.findings.forEach(function (f) {
+        if (CK.kind && f.kind !== CK.kind) return;
+        var slot = (S.boot.languages.filter(function (l) { return l.code === f.lang.split(', ')[0]; })[0] || {}).slot;
+        var go = function () { if (!f.object) return; var p = openObject(f.object, slot); if (p) p.then(function () { if (f.ref) setTimeout(function () { selectInCode(f.ref); }, 60); }); };
+        table.appendChild(h('tr', { class: f.level, 'data-kind': f.kind },
+          h('td', {}, h('i', { class: 'badge lv ' + f.level, text: t(f.level === 'error' ? 'ckError' : f.level === 'warning' ? 'ckWarning' : 'ckInfo') })),
+          h('td', {}, f.object ? h('button', { class: 'ck-go', 'data-object': f.object, title: t('ck_' + f.kind), onclick: go }, h('span', { class: 'ty', text: f.typ.toUpperCase() }), f.object) : '—'),
+          h('td', { class: 'muted', text: f.lang.toUpperCase() }),
+          h('td', {}, h('b', { text: t('ck_' + f.kind) + ' · ' }), t('ckt_' + f.kind, { ref: f.ref, target: f.target.length <= 3 ? f.target.toUpperCase() : f.target, lang: f.lang.toUpperCase() }))));
+      });
+      main.appendChild(h('div', { class: 'tablewrap' }, table));
+    }
+    function run() { CK.data = null; draw(); api('check').then(function (r) { if (!r.ok) { toast(r.error, true); return; } CK.data = r; if (CK.kind && !r.summary[CK.kind]) CK.kind = ''; draw(); }); }
+    if (CK.data) draw(); else run();
+  }
   function systemView(body) {
     var main = h('main', { class: 'main system' }); body.appendChild(main);
     main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, 'u5CMS NG', h('small', { text: S.boot.version })), h('span', { class: 'spacer' }),

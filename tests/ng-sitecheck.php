@@ -1,0 +1,93 @@
+<?php
+/*
+ * The site check (src/Admin/SiteCheck.php) on an installed site.
+ *
+ *   php tests/ng-sitecheck.php SITE_ROOT
+ *
+ * SITE_ROOT is an installation with u5CMS NG and a working config.php (a
+ * scratch copy). The test adds objects whose names start with "zzck", runs
+ * the check, compares the findings and removes its objects again.
+ */
+if (PHP_SAPI !== 'cli' || empty($argv[1]) || !is_file($argv[1] . '/bootstrap.php')) { fwrite(STDERR, "usage: php tests/ng-sitecheck.php SITE_ROOT\n"); exit(2); }
+$root = realpath($argv[1]);
+chdir($root);
+$_SERVER += ['REQUEST_URI' => '/', 'HTTP_HOST' => 'localhost', 'SERVER_NAME' => 'localhost'];
+require $root . '/bootstrap.php';
+
+use U5\App;
+use U5\Admin\SiteCheck;
+
+$app = App::get(); $db = $app->db();
+$pass = $fail = 0;
+$check = function ($ok, $what, $detail = '') use (&$pass, &$fail) {
+    if ($ok) { $pass++; echo "PASS $what\n"; } else { $fail++; echo "FAIL $what " . (is_string($detail) ? $detail : json_encode($detail)) . "\n"; }
+};
+$slots = $app->site()->activeSlots(); $codes = $app->site()->codes();
+$second = $slots[1] ?? null;
+
+$clean = function () use ($db, $root) {
+    $db->exec("DELETE FROM resources WHERE name LIKE 'zzck%'");
+    if ($db->tableExists('resources_log')) $db->exec("DELETE FROM resources_log WHERE name LIKE 'zzck%'");
+    foreach (glob($root . '/r/zzck*') ?: [] as $d) { array_map('unlink', glob($d . '/*') ?: []); @rmdir($d); }
+};
+$put = function (string $name, string $typ, array $f = []) use ($db) {
+    $f += ['content_1' => '', 'title_1' => '', 'hidden' => 0, 'deleted' => 0];
+    $cols = array_merge(['name' => $name, 'typ' => $typ, 'lastmut' => time(), 'operator' => 'test'], $f);
+    $db->exec('INSERT INTO resources (' . implode(',', array_keys($cols)) . ') VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')', array_values($cols));
+};
+$nav = $db->one("SELECT content_1 FROM resources WHERE name='navigation' AND deleted!=1");
+$before = SiteCheck::run($app);
+$clean();
+try {
+    $put('zzckpage', 'p', ['title_1' => 'Check page', 'content_1' => "Text [see this:zzckdeleted] and [zzcktrash] and [b]bold[/] and [not a name!] and [word:zzcknever].\n"
+        . "[zzckimage] [zzckimagealt] [here:zzckoffline] [\$\$\$:zzckincluded] [zzckdoc]\n[h:]<a href=\"?c=zzckhtml\">[x:zzckdeleted]</a>[:h]"]);
+    $put('zzcktrash', 'p', ['deleted' => 1, 'content_1' => 'gone']);
+    if ($db->tableExists('resources_log')) $db->exec("INSERT INTO resources_log (name, typ, lastmut) VALUES ('zzckdeleted', 'p', ?)", [time()]);
+    $put('zzckimage', 'i');                                         // no file, no title
+    $put('zzckimagealt', 'i', ['title_1' => 'A described picture']);
+    @mkdir($root . '/r/zzckimagealt'); file_put_contents($root . '/r/zzckimagealt/zzckimagealt_' . $codes[1] . '.jpg', 'x');
+    $put('zzckoffline', 'p', ['hidden' => 1, 'content_1' => 'offline page']);
+    $put('zzckincluded', 'p', ['hidden' => 1, 'content_1' => 'included text']);
+    $put('zzckhtml', 'p', ['title_1' => 'Only linked from HTML', 'content_1' => 'x']);
+    $put('zzckdoc', 'd'); @mkdir($root . '/r/zzckdoc'); file_put_contents($root . '/r/zzckdoc/zzckdoc_' . $codes[1] . '.pdf', 'x');
+    $put('zzckalone', 'p', ['content_1' => 'nobody links here']);
+    $put('zzckunused', 'd'); @mkdir($root . '/r/zzckunused'); file_put_contents($root . '/r/zzckunused/zzckunused_' . $codes[1] . '.pdf', 'x');
+    $put('zzcknavpage', 'p', ['content_1' => 'in the navigation, no title']);
+    $db->exec("UPDATE resources SET content_1=CONCAT(content_1, ?) WHERE name='navigation' AND deleted!=1",
+        ["\n#[Check:zzcknavpage]\n#[Lost:zzckmissing]\n##[Hidden:zzckoffline]\n#[Elsewhere:https://example.org/]"]);
+
+    $r = SiteCheck::run($app);
+    $mine = array_values(array_filter($r['findings'], static fn($f) => str_starts_with($f['object'], 'zzck') || str_starts_with($f['target'], 'zzck')));
+    $has = static function (string $kind, string $object, string $target = '', string $ref = '') use ($mine) {
+        foreach ($mine as $f) if ($f['kind'] === $kind && $f['object'] === $object && ($target === '' || $f['target'] === $target) && ($ref === '' || $f['ref'] === $ref)) return true;
+        return false;
+    };
+    $count = static fn(string $kind) => count(array_filter($mine, static fn($f) => $f['kind'] === $kind));
+
+    $check($has('gone', 'zzckpage', 'zzckdeleted', '[see this:zzckdeleted]'), 'a link to an object that exists only in the history is reported with its place', $mine);
+    $check($has('gone', 'zzckpage', 'zzcktrash', '[zzcktrash]'), 'a reference to an object in the wastebasket is reported');
+    $check($count('gone') === 2, 'syntax tokens, plain text in brackets, never-existing names and HTML sections are not reported as lost', $count('gone'));
+    $check($has('nofile', 'zzckimage') && !$has('nofile', 'zzckimagealt') && !$has('nofile', 'zzckdoc'), 'media without a file are reported, media with a file are not');
+    $check($has('noalt', 'zzckimage', 'zzckpage') && !$has('noalt', 'zzckimagealt'), 'a picture used on a page without alternative text is reported with the page');
+    $check($has('offline', 'zzckpage', 'zzckoffline', '[here:zzckoffline]'), 'a link from a public page to an offline page is reported');
+    $check(!$has('offline', 'zzckpage', 'zzckincluded'), 'including an offline page is not reported');
+    $check($has('navgone', 'navigation', 'zzckmissing') && $has('navoffline', 'navigation', 'zzckoffline'), 'navigation entries without a page and to an offline page are reported');
+    $check($count('navgone') === 1, 'navigation entries to pages and to addresses elsewhere are accepted', $count('navgone'));
+    $check($has('notitle', 'zzcknavpage') && !$has('notitle', 'zzckalone'), 'a page in the navigation without a title is reported');
+    $check($has('orphan', 'zzckalone') && !$has('orphan', 'zzckhtml') && !$has('orphan', 'zzcknavpage'),
+        'a page nobody mentions is reported; a page mentioned in an HTML section or in the navigation is not', array_column(array_filter($mine, fn($f) => $f['kind'] === 'orphan'), 'object'));
+    $check($has('unused', 'zzckunused') && !$has('unused', 'zzckdoc'), 'a document nobody mentions is reported as unused');
+    if ($second) {
+        $check($has('fallback', 'zzcknavpage') && !$has('fallback', 'zzckalone'), 'a reachable page without text in a second language is reported once, with the languages');
+    }
+    $levels = array_unique(array_map(static fn($f) => $f['level'] . ':' . $f['kind'], $mine));
+    $check(!array_filter($mine, static fn($f) => SiteCheck::KINDS[$f['kind']] !== $f['level']), 'every finding carries the level of its kind', $levels);
+    $check($r['levels']['error'] === $before['levels']['error'] + 4, 'the summary counts the four new errors', [$before['levels'], $r['levels']]);
+} finally {
+    $clean();
+    if ($nav) $db->exec("UPDATE resources SET content_1=? WHERE name='navigation' AND deleted!=1", [$nav['content_1']]);
+}
+$after = SiteCheck::run($app);
+$check($after['summary'] === $before['summary'], 'the site is as it was', [$before['summary'], $after['summary']]);
+echo "--- $pass passed, $fail failed ---\n";
+exit($fail ? 1 : 0);

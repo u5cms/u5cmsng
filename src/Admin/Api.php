@@ -59,7 +59,7 @@ final class Api
         $map = [
             'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'],
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
-            'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'],
+            'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
             'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -203,6 +203,12 @@ final class Api
                 + (!empty($in['raw']) ? ['raw' => bin2hex((string)$r['headcsv'] . "\n" . (string)$r['datacsv'])] : []);
         }
         self::json(['ok' => true, 'total' => $total, 'columns' => array_keys($columns), 'records' => $out]);
+    }
+
+    /** The site check: what visitors or editors would stumble over (see SiteCheck). */
+    private static function check(array $in): void
+    {
+        self::json(SiteCheck::run(App::get()));
     }
 
     private static function report(array $in): void
