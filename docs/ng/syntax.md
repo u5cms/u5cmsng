@@ -6,7 +6,7 @@
 
 After the update, the texts of a site are written in the NG notation: Markdown for titles, emphasis and lists, `[[name]]` for objects, and named blocks such as `:::form`. The update converts every text and checks each conversion by converting it back. Pages do not change: what the site stores and shows is the same as before.
 
-**For** editors and administrators. **Version** NG 1.0.0-alpha.1 and later builds of `main`. **You need** a backend account; an administrator account for the switch.
+**For** editors and administrators. **Version** NG 1.0.0-alpha.2. **You need** a backend account; an administrator account for the switch.
 
 ![The editor with a page in the NG notation: a title with #, a block :::justify, a picture ![[sneaker]] and bold text between asterisks.](../images/ng/editor.png)
 

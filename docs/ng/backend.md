@@ -6,7 +6,7 @@
 
 Open `u5/` beneath your site's address and sign in with your backend account. Choose an object on the left, edit it in the middle and watch the real site on the right. **Save** (Ctrl+S) stores a text version each time. The classic backend at `u5admin/` uses the same session and the same data, so you can switch at any time.
 
-**For** editors and administrators. **Version** NG 1.0.0-alpha.1. **You need** a backend account; code objects, the archive and form data follow the same higher-admin-rights settings as in the classic backend.
+**For** editors and administrators. **Version** NG 1.0.0-alpha.2. **You need** a backend account; code objects, the archive and form data follow the same higher-admin-rights settings as in the classic backend.
 
 ![The NG editor: object list, source with syntax toolbar, live preview with Desktop, Mobile and 1:1 widths.](../images/ng/editor.png)
 
@@ -79,7 +79,7 @@ The file goes to the upload handler of the classic backend, so one set of rules 
 
 ## Work on a small screen
 
-The backend is laid out to show as much of the work as possible. At 1280 × 720 the list shows 21 objects and the source 22 lines beside the preview (measured with the standard site, NG 1.0.0-alpha.1). **Syntax** above the source folds the syntax helpers to one line, which leaves 29 lines; **Insert object…** stays beside it, and the choice is remembered in this browser.
+The backend is laid out to show as much of the work as possible. At 1280 × 720 the list shows 21 objects and the source 22 lines beside the preview (measured with the standard site in the classic notation). **Syntax** above the source folds the syntax helpers to one line, which leaves 29 lines; **Insert object…** stays beside it, and the choice is remembered in this browser.
 
 ## Form data
 
