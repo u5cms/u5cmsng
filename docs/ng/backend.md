@@ -72,7 +72,7 @@ The backend is laid out to show as much of the work as possible. At 1280 × 720 
 
 ## Form data
 
-Choose **Form data**, then a form. Each record shows its submitted fields in columns. Change the **status** in its row, or type **staff notes** and leave the field; both save at once. Export and the remaining tools open the classic form-data view.
+Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. Export and the remaining tools open the classic form-data view.
 
 ![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
 

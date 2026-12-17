@@ -31,7 +31,7 @@
       restore: 'Put this version into the editor', current: 'Editor', noVersions: 'No text versions yet.', identical: 'Identical to the editor content in this language.',
       visualWarnTitle: 'Visual editing will normalise this source', visualWarn: 'This source contains constructs whose spacing or closing marks the visual editor writes slightly differently. Protected code blocks stay untouched. Continue?',
       visualNoPage: 'Visual editing is available for page content.', chipEdit: 'Source of this block:',
-      formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', recStatus: 'Status', sent: 'Sent', user: 'User', exportCsv: 'Export and advanced tools (classic)…',
+      formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', recStatus: 'Status', recOpen: 'Show all of it', sent: 'Sent', user: 'User', exportCsv: 'Export and advanced tools (classic)…',
       s1: 'new', s2: 'pending', s3: 'problem', s4: 'done', s5: 'deleted by user', s6: 'earlier version', allStatus: 'all statuses', loadMore: 'Load more',
       updatePending: 'An update package is waiting (r/runonce.php).', runUpdate: 'Run update now', updateRunning: 'Updating… do not close this page.',
       report: 'Last update', checks: 'Checks', tables: 'Database tables', shortUrls: 'Short addresses (/de/page)', smallScreens: 'Small screens', layResponsive: 'responsive by stylesheet below {bp}px (object cssresponsive)', layClassic: 'classic mobile script (jsmobilespecific)', layTemplate: 'the template brings its own responsive design', layNone: 'classic mobile script; supply r/runonce.php and sign in to prepare the responsive layout', useResponsive: 'Use the responsive layout', useClassic: 'Use the classic mobile script', editRules: 'Edit the rules', enable: 'Enable', disable: 'Disable',
@@ -65,7 +65,7 @@
       restore: 'Diese Version in den Editor übernehmen', current: 'Editor', noVersions: 'Noch keine Textversionen.', identical: 'Identisch mit dem Editorinhalt dieser Sprache.',
       visualWarnTitle: 'Visuelles Bearbeiten normalisiert diesen Quelltext', visualWarn: 'Dieser Quelltext enthält Konstrukte, deren Abstände oder Schlussmarken der visuelle Editor leicht anders schreibt. Geschützte Code-Blöcke bleiben unangetastet. Fortfahren?',
       visualNoPage: 'Visuelles Bearbeiten gibt es für Seiteninhalte.', chipEdit: 'Quelltext dieses Blocks:',
-      formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', recStatus: 'Status', sent: 'Gesendet', user: 'Benutzer', exportCsv: 'Export und erweiterte Werkzeuge (klassisch)…',
+      formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', recStatus: 'Status', recOpen: 'Ganz anzeigen', sent: 'Gesendet', user: 'Benutzer', exportCsv: 'Export und erweiterte Werkzeuge (klassisch)…',
       s1: 'neu', s2: 'pendent', s3: 'Problem', s4: 'erledigt', s5: 'vom Benutzer gelöscht', s6: 'frühere Version', allStatus: 'alle Status', loadMore: 'Mehr laden',
       updatePending: 'Ein Update-Paket wartet (r/runonce.php).', runUpdate: 'Update jetzt ausführen', updateRunning: 'Update läuft… Seite nicht schliessen.',
       report: 'Letztes Update', checks: 'Prüfungen', tables: 'Datenbanktabellen', shortUrls: 'Kurzadressen (/de/seite)', smallScreens: 'Kleine Bildschirme', layResponsive: 'responsiv per Stylesheet unter {bp}px (Objekt cssresponsive)', layClassic: 'klassisches Mobile-Skript (jsmobilespecific)', layTemplate: 'das Template bringt sein eigenes responsives Design mit', layNone: 'klassisches Mobile-Skript; r/runonce.php einspielen und anmelden, um das responsive Layout vorzubereiten', useResponsive: 'Responsives Layout verwenden', useClassic: 'Klassisches Mobile-Skript verwenden', editRules: 'Regeln bearbeiten', enable: 'Einschalten', disable: 'Ausschalten',
@@ -812,7 +812,7 @@
       main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, F.form, h('small', { text: F.total + ' ' + t('records') })), h('span', { class: 'spacer' }), sel,
         h('a', { class: 'btn', href: '../index.php?c=' + encodeURIComponent(F.form), target: '_blank', rel: 'noopener', text: t('view') }),
         h('a', { class: 'btn', href: '../u5admin/formdata.php', target: '_blank', rel: 'noopener', text: t('exportCsv') })));
-      var table = h('table', { class: 'records' }), head = h('tr', {}, h('th', { text: '#' }), h('th', { text: t('recStatus') }), h('th', { text: t('sent') }), F.cols.map(function (c) { return h('th', { text: c.replace('_mandatory', '*') }); }), h('th', { text: t('user') }), h('th', { text: t('notes') }));
+      var table = h('table', { class: 'records' }), head = h('tr', {}, h('th', { text: '#' }), h('th', { text: t('recStatus') }), h('th', { text: t('notes') }), h('th', { text: t('sent') }), h('th', { text: t('user') }), F.cols.map(function (c) { return h('th', { text: c.replace('_mandatory', '*') }); }));
       table.appendChild(h('thead', {}, head));
       var tb = h('tbody');
       F.rows.forEach(function (row) {
@@ -821,8 +821,17 @@
         st.addEventListener('change', function () { api('record', null, { id: row.id, status: parseInt(st.value, 10) }).then(function (r) { if (!r.ok) { toast(r.error, true); st.value = String(row.status); } else { row.status = parseInt(st.value, 10); st.className = 's' + row.status; toast(t('saved')); } }); });
         var notes = h('textarea', { rows: '1', class: 'notes' }); notes.value = row.notes;
         notes.addEventListener('change', function () { api('record', null, { id: row.id, notes: notes.value }).then(function (r) { if (!r.ok) toast(r.error, true); else { row.notes = notes.value; toast(t('saved')); } }); });
-        tb.appendChild(h('tr', {}, h('td', { text: String(row.id) }), h('td', {}, st), h('td', { class: 'nowrap', text: row.humantime || time(row.time) }),
-          F.cols.map(function (c) { var v = row.fields[c]; return h('td', { text: v === undefined ? '' : v }); }), h('td', { text: row.authuser }), h('td', {}, notes)));
+        // What an organiser works with - status and notes - comes first; a long answer takes three lines until it is opened.
+        tb.appendChild(h('tr', {}, h('td', { class: 'nowrap', text: String(row.id) }), h('td', {}, st), h('td', {}, notes), h('td', { class: 'nowrap', text: row.humantime || time(row.time) }), h('td', { class: 'nowrap', text: row.authuser }),
+          F.cols.map(function (c) {
+            var v = row.fields[c]; v = v === undefined ? '' : String(v);
+            if (v.length <= 40 && v.indexOf('\n') < 0) return h('td', { class: 'nowrap', text: v });
+            if (v.length < 120 && v.indexOf('\n') < 0) return h('td', { class: 'long', text: v });
+            var box = h('div', { class: 'clamp', text: v, title: t('recOpen'), tabindex: '0', role: 'button', 'aria-expanded': 'false' });
+            function flip() { var open = box.classList.toggle('open'); box.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+            box.onclick = flip; box.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+            return h('td', { class: 'long' }, box);
+          })));
       });
       table.appendChild(tb);
       main.appendChild(h('div', { class: 'tablewrap' }, table));

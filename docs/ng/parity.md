@@ -46,7 +46,7 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Multipage surveys | `u5emultiquest` | Open |
 | Video: timecode links in captions | `u5eytt` | Open |
 | Video: fallback | `youtubefallbackvideo` | Open |
-| Conference management: a congress site with review process | `u5econgress` | Open |
+| Conference management: a congress site with review process | `u5econgress` | The page describes the installation of the seed; the workflows are in the row of the conference site below |
 | Hide content and comments | `u5ehidecontent` | Open |
 | Resize the backend editor | `u5eresizeeditor` | Open |
 | Keep scroll positions | `u5escroll` | Open |
@@ -56,7 +56,7 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Export static pages | `u5exportstaticpages` | Open |
 | HTTPS | `u5tlsssl` | Open |
 | Rendering tutorial (PDF) | `rendertutorial` | Played through in the NG notation: form with upload, three visitors, records and status in the backend, output by field, status, separator, picture, several fields and as a table. `tests/ng-tutorial-render-form-data.py`, 20 checks. Shorter on NG: the table is one part of the command (`table="Name,E-mail"`). Found and fixed on the way: the status column of the records was labelled as publicity status; the preview of a form raised a script error. Not played: the script that colours the cells; the e-mail to the visitor. [Handbook](form-records.md) |
-| Conference site from the seed: registration, submission, review, organisers' views | `u5conference.sql` | Copy-over and page comparison pass; the workflows have not been exercised step by step |
+| Conference site from the seed: registration, submission, review, organisers' views | `u5conference.sql` | Played through on a new installation: login by e-mail, abstract with file, registration, reviewer assigned in the backend, review list and score, acceptance, public list. `tests/ng-tutorial-conference.py`, 17 checks, with captured e-mail. Changed on the way: the records table of the backend shows status and staff notes first and keeps a long answer to three lines until it is opened (rows of 60 to 78 pixels where they were 169 to 442). Not played: payment, profiles, questionnaire. [Handbook](conference.md) |
 
 ## By area
 
