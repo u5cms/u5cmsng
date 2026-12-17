@@ -1,0 +1,110 @@
+# The NG syntax: design
+
+[Handbook](../README.md) · [Roadmap](roadmap.md) · [Architecture](architecture.md)
+
+## Summary
+
+u5CMS NG gets a syntax of its own for page text. Its core is Markdown; objects are referred to in one unmistakable form, `[[name]]`; everything else is a named block or span. The update converts the texts of a site: a text is stored in the new notation only if converting it back gives the original text, character for character. The classic notation remains in two places only: in what page PHP prints while a page is built, and inside clearly marked remainders the update could not convert.
+
+**State** Design, planned for 1.1. Nothing on this page is in 1.0.0-alpha.1 yet, except the survey at the end, which was measured with it.
+
+## Why
+
+The classic notation is a table of replacements. That makes it short to type and impossible to read reliably:
+
+| Weakness | Consequence |
+|---|---|
+| `[/]` and `[-]` close "whatever is open" | A text cannot be checked for mistakes; a missing close shows as a layout fault somewhere below. |
+| `[text:name]` is a reference only while an object `name` exists | A reference to a deleted object silently turns into text in brackets. The [site check](backend.md#check-the-whole-site) can only find those whose name is still in the history. |
+| The meaning of a token comes from a table per installation | No editor, tool or assistant outside u5CMS can read or write the text. |
+| `[name]`, `[:name]`, `[::name]` … `[:::::::name]` choose among eight layouts by counting colons | Nobody remembers which is which. |
+
+## Principles
+
+1. **Markdown where Markdown has a form.** Headings, emphasis, lists, quotations, code and tables are written as authors already know them.
+2. **One form for objects.** `[[name]]` links to an object, `![[name]]` puts it on the page. A reference is a reference whether or not the object exists, so a lost one can always be found.
+3. **Named blocks and spans for the rest.** `:::name` … `:::` for a block, `:name[text]` for a span. A site's own syntax definitions get names the same way.
+4. **Nothing is lost.** For every text, converting to the new notation and back gives the same characters. The renderer reads the new notation through that same step, so a converted page produces the same HTML by construction, without the update having to run any page.
+5. **PHP stays PHP.** An HTML or PHP section is never rewritten; only its opening and closing marks change.
+6. **A line break is a line break.** As in the classic notation, a new line starts a new line on the page and an empty line a new paragraph.
+
+## The notation
+
+| Meaning | Classic | NG |
+|---|---|---|
+| Main title, subtitle, under-subtitle | `[[[[Title]]]]`, `[[[Title]]]`, `[[Title]]` | `# Title`, `## Title`, `### Title` |
+| Bold, italic | `[b]text[/]`, `[i]text[/]` | `**text**`, `*text*` |
+| Underlined, crossed out | `[u]text[/]`, `[x]text[/]` | `__text__`, `~~text~~` |
+| Highlighted, monospaced | `[h]text[/]`, `[m]text[/]` | `==text==`, `` `text` `` |
+| Superscript, subscript | `[up]2[/]`, `[dn]2[/]` | `^2^`, `~2~` |
+| Other spans: hot, larger, smaller, veiled | `[hot]text[/]`, `[<]text[/]`, `[>]text[/]`, `[v]text[/]` | `:hot[text]`, `:larger[text]`, `:smaller[text]`, `:veil[text]` |
+| Abbreviation, acronym | `[ab]Learning Management System=LMS[/ab]` | `:abbr[LMS]{Learning Management System}` |
+| Unordered and ordered list | `[u:]` `---item---` `[:u]`, `[o:]` … `[:o]` | `- item`, `1. item` |
+| Quotation | `[bq:]text[:bq]` | `> text` |
+| Preformatted text | `[pr:]text[:pr]` | text between two lines of three backticks |
+| Centred, right, justified, note, marked | `[c]text[-]`, `[r]…`, `[j]…`, `[n]…`, `[!]…` | `:::center` … `:::`, and `right`, `justify`, `note`, `mark` |
+| Block that opens on a click | `[?:]Title???text[:?]` | `:::details Title` … `:::` |
+| Table | `[t:]` rows with `||`, `|`, `*` `[:t]` | A Markdown table; a table with cells that span stays a `:::table` block in the classic cell notation |
+| Link to a page, with the page's title or with text | `[name]`, `[text:name]` | `[[name]]`, `[[name\|text]]` |
+| Link with an address | an object of type link: `[name]`, `[text:name]` | `[[name]]`, `[[name\|text]]`; an address written out: `[text](https://example.org/)` |
+| Picture, album, video, document on the page | `[name]` | `![[name]]` |
+| The same with a layout | `[:name]` … `[:::::::name]` | `![[name\|right]]`, `![[name\|left small]]`, `![[name\|centre large]]` and so on, by name |
+| Another page included | `[$$$:name]` | `![[name]]` |
+| Button to a page | `[:text:name]` | `[[name\|text\|button]]` |
+| Anchor and link to it | `[#a:]here[:#a]`, `[#:]here?#text[:#]` | `:anchor[here]`, `[text](#here)` |
+| Page name, language, site address, site mail | `[_pagename_]`, `[_language_]`, `[_myurl_]`, `[_mymail_]` | `{{pagename}}`, `{{language}}`, `{{myurl}}`, `{{mymail}}` |
+| Form | `[fo:]` … `[:fi]` … `[:fo]` | `:::form` … `:::` with the same field lines |
+| Records a visitor may edit | `[mf]`, `[mfs]` | `:::form editable`, `:::form editable shared` |
+| Record commands (`:dat`) | `[command:dat]` | `{{dat command}}` |
+| HTML or PHP section | `[h:]` … `[:h]` | `:::html` … `:::` |
+| A site's own definition `[xy]` … `[/]` | from the table of the installation | `:xy[text]` or `:::xy`, named after the definition |
+| Separator, clearing, non-breaking space, soft hyphen | `[_]`, `¶`, `¤`, `¸` | `---` on a line of its own, `:::clear`, `&nbsp;`, `&shy;` |
+| A character that would otherwise be notation | `(¨ ¨)` for brackets | a backslash before it: `\[`, `\*` |
+| Text the update could not convert | | `:::classic` … `:::`, unchanged inside |
+
+Names of layouts, blocks and spans are English words; the syntax helpers in the backend insert them, so nobody has to remember them.
+
+## What the update does
+
+The update step `syntax` runs once per installation, after the steps of 1.0.
+
+| Step | Result |
+|---|---|
+| 1. Read the site's syntax table and its objects | The converter knows the site's own definitions and which names are objects of which type. |
+| 2. Convert each text of each page and language | The new notation, with a `:::classic` block around any part that is not well formed. |
+| 3. Convert the result back and compare | The text is stored only if the comparison is exact. Otherwise it is stored whole in one `:::classic` block. |
+| 4. Record | The original stays in the text versions of the object. The update report names every object with a `:::classic` block; the site check lists them as its own kind. |
+
+Text versions written before the update are in the classic notation; restoring one converts it. **Convert back** in the backend writes every text in the classic notation again, which is always possible; it is the way back for an installation that has to run without NG.
+
+## Where the classic notation remains
+
+| Place | Why |
+|---|---|
+| Text that page PHP prints while a page is built | The code of a site keeps working without being touched. |
+| Object references inside `:::html` sections | Such sections are HTML written by hand; `[name]` in them keeps its meaning. |
+| `:::classic` blocks | Parts the update could not convert. The aim is none; each version of NG is measured by how many remain on the test sites. |
+
+The backend, the syntax helpers, the visual editor and this handbook use the new notation only.
+
+## Survey of the test sites
+
+Measured with `php tests/ng-syntax-survey.php` on NG 1.0.0-alpha.1, over the page texts (pages × languages with content) of the three test databases.
+
+| Site | Texts | Well formed | With HTML sections | Of these with PHP | Only HTML sections | Need an escaped character |
+|---|---|---|---|---|---|---|
+| Standard seed with the test pages | 47 | 46 | 17 | 6 | 5 | 7 |
+| Demo site | 42 | 41 | 12 | 3 | 4 | 7 |
+| Conference seed | 42 | 42 | 20 | 0 | 8 | 5 |
+
+"Well formed" means every span, block and pair is closed in the order it was opened; that is what a conversion without a `:::classic` block needs. The one text that is not is a test page with a deliberate stray `[/]`. All 118 headings start a line. The three sites are small and tidy; a site that has grown over years will have more irregular texts, and the survey is the tool to find out before an update.
+
+## Build order
+
+| Step | Verified by |
+|---|---|
+| 1. Converter both ways for spans, headings, references and sections | Round trip of every text of the test sites and of generated texts with every construct of the table above. |
+| 2. Lists, tables, blocks, forms, record commands, a site's own definitions | The same, plus the copy-over test with identical HTML before and after. |
+| 3. The renderer reads the new notation; the update step converts | Copy-over test on the three seeds and on the 12.9.5 tree; pixel comparison unchanged. |
+| 4. Backend: syntax helpers, visual editor, preview, version restore, **Convert back** | Backend browser test. |
+| 5. Handbook in the new notation | Every example on a handbook page is rendered by a test. |

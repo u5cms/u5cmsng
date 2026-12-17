@@ -17,6 +17,47 @@ u5CMS NG must be able to do everything that classic u5CMS is documented to do, e
 | Better | NG does it in a way that removes a documented limitation; the difference is described. |
 | Missing | NG cannot do it yet; it is on the [roadmap](roadmap.md). |
 
+## Tutorials played through
+
+The tutorials published for classic u5CMS are the practical test of parity: each one is carried out on NG from the first step to the last, on a fresh installation, and the result is recorded here. A tutorial is closed when every step works on NG and no step is harder than before; where NG offers a shorter way, the handbook describes that way. The conference seed (`u5conference.sql`) is exercised the same way: registration, submission, review and the organisers' views.
+
+| Tutorial | Page name there | On NG |
+|---|---|---|
+| HTML, JavaScript, jQuery, PHP | `u5ehtmlandphp` | Open |
+| List with expandable items and an expand-all button | `u5eexpander` | Open |
+| Tabs on a page | `u5etabs` | Open |
+| Personalised serial mails with variables | `u5eserialmails` | Open |
+| Forms: extended functions | `u5eforms` | Open |
+| Forms: pseudo captcha | `u5ecaptcha` | Open |
+| Forms: mail transport | `u5formmail` | Open |
+| Forms: file uploads | `u5euploads` | Open |
+| Forms: datepicker | `u5edatepicker` | Open |
+| Forms: Ctrl+S shortcut | `u5eformctrls` | Open |
+| Forms and database: render entered data on a page | `u5erenderformdata` | Open |
+| Forms and database: users edit their data | `u5eformedit` | Open |
+| Dyna-Form | `u5edynaform` | Open |
+| Disable the notification e-mail to the user | `u5eemailnotification` | Open |
+| Forms: text areas with character counter | `u5etextarea` | Open |
+| Forms: store form data in cookies | `u5ecookies` | Open |
+| Forms: modify the form-data table view | `u5emodifyfd2` | Open |
+| Forms: count items so an order cannot exceed the stock | `u5elimitedoffers` | Open |
+| PayPal in forms | `u5epaypal` | Open |
+| Intranet: automatic inscriptions | `u5eautointranet` | Open |
+| Multipage surveys | `u5emultiquest` | Open |
+| Video: timecode links in captions | `u5eytt` | Open |
+| Video: fallback | `youtubefallbackvideo` | Open |
+| Conference management: a congress site with review process | `u5econgress` | Open |
+| Hide content and comments | `u5ehidecontent` | Open |
+| Resize the backend editor | `u5eresizeeditor` | Open |
+| Keep scroll positions | `u5escroll` | Open |
+| Settings in config.php | `u5econfigphp` | Open |
+| Trusted browsers | `u5etrustedbrowser` | Open |
+| Restrict IP ranges | `u5econfigphpcheckips` | Open |
+| Export static pages | `u5exportstaticpages` | Open |
+| HTTPS | `u5tlsssl` | Open |
+| Rendering tutorial (PDF) | `rendertutorial` | Open |
+| Conference site from the seed: registration, submission, review, organisers' views | `u5conference.sql` | Copy-over and page comparison pass; the workflows have not been exercised step by step |
+
 ## By area
 
 | Area | State | Evidence or gap |

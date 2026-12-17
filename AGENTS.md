@@ -16,6 +16,8 @@ A release is made by pushing the tag `v<version>`: the workflow `.github/workflo
 
 ## What to work on
 
+NG is a product of its own, not a rebuild of classic u5CMS. Anything may be solved differently and better, as long as the update (`r/runonce.php`) converts an existing installation and a test proves the conversion. Before each round of work, ask what an editor, an administrator or a developer would miss if they had to go back, and build that.
+
 NG must be able to do everything classic u5CMS is documented to do, equally well or better, and everything on the roadmap. [docs/ng/parity.md](docs/ng/parity.md) is the list by which the first is checked; a row is closed only by a test or a recorded exercise. [docs/ng/roadmap.md](docs/ng/roadmap.md) lists the capabilities NG is to have beyond that and the steps by which one is built. Keep it current: a row changes in the commit that changes the capability.
 
 ## Tests

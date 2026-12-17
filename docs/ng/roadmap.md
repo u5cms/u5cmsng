@@ -17,18 +17,24 @@ Besides these, NG must be able to do everything classic u5CMS is documented to d
 | Responsive pages by stylesheet, at every width, without a mobile script | Done. [Small screens](responsive.md) | 1.0 |
 | One renderer for page markup, objects and record lists | Done. [Architecture](architecture.md) | 1.0 |
 | An update whose steps are recorded and safe to repeat | Done. [Update an installation](upgrade.md) | 1.0 |
-| Sign-in with OpenID Connect, for the backend and for protected pages | Not yet | 1.1 |
-| Sign-in with SAML, started from NG's own sign-in page | The SAML bridge of the classic backend works through `u5admin/`; NG's sign-in page does not start it | 1.1 |
-| Page search by phrase with spelling suggestions, and marking the place a result points to | Phrase search is optional and has no suggestions; search terms are highlighted on the page | 1.2 |
-| Code objects with a kind (stylesheet, script, template) and exports that follow the kind | Not yet: code objects are of one kind, and the update reports an installation that has typed ones | 1.3 |
-| Site designs: standard and conference design, export of a design, reset to a supplied template | The supplied design is responsive; export and reset are not in the NG backend | 1.3 |
-| Further picture formats and correct media types on upload | The upload stores PNG, GIF, WebP, BMP and AVIF pictures as JPG; verified for PNG | 1.4 |
-| Files that only signed-in visitors can fetch | To be specified | 1.4 |
-| Backup and restore from the NG backend | The update writes a backup before it converts data; backup and restore otherwise open the classic dialogs | 1.4 |
-| Rename, copy, mailings and settings in the NG backend | Open the classic dialogs | 1.5 |
+| A syntax of its own: Markdown at the core, one form for objects, named blocks; the update converts a site's texts and proves each conversion | Designed and surveyed on the test sites. [The NG syntax: design](syntax-design.md) | 1.1 |
+| Every tutorial for classic u5CMS and the conference site played through on NG, each step easier or as easy | Listed. [Parity](parity.md#tutorials-played-through) | 1.1 |
+| Sign-in with OpenID Connect, for the backend and for protected pages | Not yet | 1.2 |
+| Sign-in with SAML, started from NG's own sign-in page | The SAML bridge of the classic backend works through `u5admin/`; NG's sign-in page does not start it | 1.2 |
+| Page search by phrase with spelling suggestions, and marking the place a result points to | Phrase search is optional and has no suggestions; search terms are highlighted on the page | 1.3 |
+| Code objects with a kind (stylesheet, script, template) and exports that follow the kind | Not yet: code objects are of one kind, and the update reports an installation that has typed ones | 1.4 |
+| Site designs: standard and conference design, export of a design, reset to a supplied template | The supplied design is responsive; export and reset are not in the NG backend | 1.4 |
+| Further picture formats and correct media types on upload | The upload stores PNG, GIF, WebP, BMP and AVIF pictures as JPG; verified for PNG | 1.5 |
+| Files that only signed-in visitors can fetch | To be specified | 1.5 |
+| Backup and restore from the NG backend | The update writes a backup before it converts data; backup and restore otherwise open the classic dialogs | 1.5 |
+| Rename, copy, mailings and settings in the NG backend | Open the classic dialogs | 1.6 |
 | A handbook written and checked for NG | Started: installation, update, backend, small screens. The reference pages for forms, mail, accounts and maintenance are being replaced. [Handbook](../README.md) | Every version |
 | A backend that uses the screen economically | Editor, form data and system reviewed: one line per object, syntax helpers that fold away, 24 px controls. [Backend](backend.md#work-on-a-small-screen) | Every version |
 | A check of the whole site: lost references, missing files, pictures without alternative text, missing languages, unreachable pages | Done. [Backend](backend.md#check-the-whole-site) | 1.0 |
+
+## What NG is measured by
+
+NG is a product of its own, not a rebuild. Anything may be solved differently and better than before, on one condition: the update converts an existing installation, and proves it. For each round of work the question is what an editor, an administrator or a developer would miss if they had to go back.
 
 ## How a capability is built
 
