@@ -46,4 +46,5 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 | Understand how NG is built and run its tests | [Architecture and tests](ng/architecture.md) |
 | Know what a version number promises | [Version numbers](ng/versioning.md) |
 | See what is planned and what is done | [Roadmap](ng/roadmap.md) |
+| Check that NG can do what classic u5CMS is documented to do | [Parity with classic u5CMS](ng/parity.md) |
 | Write a handbook page | [Documentation guide](documentation-guide.md) · [Topic template](_templates/topic.md) |

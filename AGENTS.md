@@ -16,7 +16,7 @@ A release is made by pushing the tag `v<version>`: the workflow `.github/workflo
 
 ## What to work on
 
-[docs/ng/roadmap.md](docs/ng/roadmap.md) lists the capabilities NG is to have and the steps by which one is built. Keep it current: a row changes in the commit that changes the capability.
+NG must be able to do everything classic u5CMS is documented to do, equally well or better, and everything on the roadmap. [docs/ng/parity.md](docs/ng/parity.md) is the list by which the first is checked; a row is closed only by a test or a recorded exercise. [docs/ng/roadmap.md](docs/ng/roadmap.md) lists the capabilities NG is to have beyond that and the steps by which one is built. Keep it current: a row changes in the commit that changes the capability.
 
 ## Tests
 

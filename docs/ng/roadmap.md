@@ -6,6 +6,8 @@
 
 This page lists the capabilities u5CMS NG is to have, what the current version already does, and in which version the rest is planned. A capability counts as done when it is built in NG's own architecture, verified by a test in this repository and described in the handbook.
 
+Besides these, NG must be able to do everything classic u5CMS is documented to do: [Parity with classic u5CMS](parity.md).
+
 **State** 1.0.0-alpha.1. The versions on the right are plans, not promises of dates.
 
 ## Capabilities
