@@ -20,7 +20,7 @@ final class SiteCheck
 {
     /** Kinds in the order of the report; the level is fixed per kind. */
     public const KINDS = [
-        'nohome' => 'error', 'gone' => 'error', 'navgone' => 'error', 'nofile' => 'error',
+        'nohome' => 'error', 'gone' => 'error', 'missing' => 'error', 'navgone' => 'error', 'nofile' => 'error',
         'offline' => 'warning', 'navoffline' => 'warning', 'noalt' => 'warning',
         'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'info', 'unused' => 'info', 'classicpart' => 'info',
     ];
@@ -81,6 +81,36 @@ final class SiteCheck
             }
         }
 
+        // ---- references written in the NG notation: [[name]] is a reference whether or not the object exists
+        $ngOn = \U5\Syntax\Source::on($app);
+        $told = [];                                        // object|language|target already reported from the NG text
+        if ($ngOn) {
+            $conv = \U5\Syntax\Source::converter($app);
+            $stored = [];
+            foreach ($db->all('SELECT name, slot, source, compiled FROM ' . \U5\Syntax\Source::TABLE) as $sr) $stored[$sr['name'] . "\n" . $sr['slot']] = $sr;
+            foreach ($rows as $r) {
+                if ($r['typ'] === 'c' || !$live($r) || $r['name'] === 'navigation') continue;
+                $name = (string)$r['name'];
+                foreach ($slots as $i) {
+                    $classic = \U5\Syntax\Source::classic($r['content_' . $i] ?? '');
+                    if ($classic === '') continue;
+                    $have = $stored[$name . "\n" . $i] ?? null;
+                    $ng = ($have && $have['compiled'] === sha1($classic)) ? (string)$have['source'] : $conv->toNg($classic);
+                    // not inside blocks kept as they are, nor inside literal text
+                    $ng = preg_replace('/^(:{3,})(?:html[ \t]*|classic)\n.*?\n\1[ \t]*$/ms', '', $ng);
+                    $ng = preg_replace('/^```\n.*?\n```[ \t]*$/ms', '', (string)$ng);
+                    $ng = preg_replace('/(`+)[^\n]*?\1(?:\{=html\})?/', '', (string)$ng);
+                    if (!preg_match_all('/(?<!\\\\)!?\[\[([^\[\]\n|]+)(?:\|[^\[\]\n]*)?\]\]/', (string)$ng, $wm)) continue;
+                    foreach ($wm[0] as $k => $ref) {
+                        $target = explode('?', trim($wm[1][$k]), 2)[0];
+                        if ($target === '' || isset($by[$target])) continue;
+                        $add(isset($gone[$target]) ? 'gone' : 'missing', $name, $codes[$i], $ref, $target);
+                        $told[$name . '|' . $codes[$i] . '|' . $target] = true;
+                    }
+                }
+            }
+        }
+
         // ---- references in page text
         $imagesOnPages = [];                               // image name => [slot => first page]
         foreach ($rows as $r) {
@@ -104,7 +134,7 @@ final class SiteCheck
                         // A link to a page visitors may not open; inclusions ([$$$:name]) of offline pages are the normal case.
                         if ($to['typ'] === 'p' && $human !== '$$$' && $public($r) && ((int)$to['hidden'] === 1 || !$live($to))) $add('offline', $name, $codes[$i], $piece, $target);
                         if ($to['typ'] === 'i' && !isset($imagesOnPages[$target][$i])) $imagesOnPages[$target][$i] = $name;
-                    } elseif (isset($gone[$target])) {
+                    } elseif (isset($gone[$target]) && !isset($told[$name . '|' . $codes[$i] . '|' . $target])) {
                         $add('gone', $name, $codes[$i], $piece, $target);
                     }
                 }
@@ -158,6 +188,13 @@ final class SiteCheck
             }
         }
 
+        // In the NG notation, a place found in the compiled text is shown as the editor shows it.
+        if ($ngOn) {
+            foreach ($find as $key => $f) {
+                if ($f['ref'] !== '' && in_array($f['kind'], ['offline', 'navgone', 'navoffline'], true)) $find[$key]['ref'] = $conv->toNg($f['ref']);
+                elseif ($f['kind'] === 'gone' && $f['ref'] !== '' && !str_contains($f['ref'], '[[')) $find[$key]['ref'] = $conv->toNg($f['ref']);
+            }
+        }
         $order = array_flip(array_keys(self::KINDS));
         $list = array_values($find);
         usort($list, static fn($a, $b) => [$order[$a['kind']], $a['object'], $a['lang']] <=> [$order[$b['kind']], $b['object'], $b['lang']]);

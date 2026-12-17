@@ -238,12 +238,7 @@ final class Api
     /** The site check: what visitors or editors would stumble over (see SiteCheck). */
     private static function check(array $in): void
     {
-        $r = SiteCheck::run(App::get());
-        if (Source::on(App::get())) {
-            $conv = Source::converter(App::get());
-            foreach ($r['findings'] as $k => $f) if ($f['ref'] !== '' && $f['kind'] !== 'classicpart') $r['findings'][$k]['ref'] = $conv->toNg($f['ref']);
-        }
-        self::json($r);
+        self::json(SiteCheck::run(App::get()));
     }
 
     /** One text from one notation into the other (the visual editor works on the classic form). */

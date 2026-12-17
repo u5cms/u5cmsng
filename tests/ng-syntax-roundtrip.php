@@ -30,7 +30,7 @@ $check = function ($ok, $what, $detail = '') use (&$pass, &$fail) {
 // ---- 1. named cases, with the syntax table of the standard site and a few objects
 $table = [['[b]', '[/]'], ['[i]', '[/]'], ['[u]', '[/]'], ['[x]', '[/]'], ['[h]', '[/]'], ['[m]', '[/]'], ['[up]', '[/]'], ['[dn]', '[/]'], ['[hot]', '[/]'], ['[<]', '[/]'], ['[>]', '[/]'], ['[v]', '[/]'],
     ['[c]', '[-]'], ['[r]', '[-]'], ['[j]', '[-]'], ['[n]', '[-]'], ['[!]', '[-]'], ['[[[[', ']]]]'], ['[[[', ']]]'], ['[[', ']]'], ['[/]', ''], ['[-]', ''], ['[_]', ''],
-    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[:fi]', '[:fo]'], ['[?:]', '[:?]'], ['[??:]', '[:??]'], ['[:??]', ''], ['[bq:]', '[:bq]'], ['[ab]', '[/ab]'], ['[au:]', '[:au]'], ['[go:]', '[:go]'], ['[mf]', ''], ['[pr:]', '[:pr]'], ['[:fo]', ''], ['[:u]', ''], ['[:o]', ''], ['[:?]', ''], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
+    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[:fi]', '[:fo]'], ['[?:]', '[:?]'], ['[??:]', '[:??]'], ['[ca:]', '[:ca]'], ['[:??]', ''], ['[bq:]', '[:bq]'], ['[ab]', '[/ab]'], ['[au:]', '[:au]'], ['[go:]', '[:go]'], ['[mf]', ''], ['[pr:]', '[:pr]'], ['[:fo]', ''], ['[:u]', ''], ['[:o]', ''], ['[:?]', ''], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
 $types = ['start' => 'p', 'contact' => 'p', 'sneaker' => 'i', 'album' => 'a', 'film' => 'v', 'terms' => 'd', 'partner' => 'e', 'dat' => 's', 'footer' => 'p'];
 $c = new Converter($table, static fn($n) => $types[$n] ?? null);
 $cases = [
@@ -89,6 +89,7 @@ $cases = [
     'expandable items'                   => ["¶[??:]First question???First answer.[:??]\n¶[??:]Second???Second answer,\nin two lines.[:??]", ":::details First question\nFirst answer.\n:::\n:::details Second\nSecond answer,\nin two lines.\n:::"],
     'a title that is a question'         => ["¶[??:]Where is it? ???In the hall.[:??]", ":::details Where is it?\nIn the hall.\n:::"],
     'an expandable item inside a line'   => ['See [??:]more???the rest[:??] here', 'See :details[more???the rest] here'],
+    'captions of album pictures'         => ["[ca:][ca]100>>>The hall[/]\n     [ca]101>>>Stage & lights[/]\n[ca]102>>>[/][:ca]", ":::captions\n100: The hall\n     101: Stage & lights\n102:\n:::"],
     'abbreviation'                       => ['[ab]Learning Management System=LMS[/ab]', ':abbr[LMS]{Learning Management System}'],
     'table with header cells'            => ["[t:]\n||    |* ZH *|* BE *||;\n||* Temp *| 22 | [more:contact] ||;\n[:t]", "|    |# ZH |# BE |\n|# Temp | 22 | [[contact|more]] |"],
     'a table with a stray bar stays'     => ["[t:]\n||a|b|\n[:t]", ":::classic\n[t:]\n||a|b|\n[:t]\n:::"],
@@ -182,7 +183,7 @@ foreach ($dbs as $name) {
 // ---- 3. generated texts
 mt_srand(20261217);
 $atoms = ['[b]', '[i]', '[u]', '[x]', '[h]', '[m]', '[up]', '[dn]', '[hot]', '[/]', '[/]', '[/]', '[c]', '[n]', '[-]', '[-]', '[[[[', ']]]]', '[[[', ']]]', '[[', ']]', '[_]',
-    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[?:]', '???', '[:?]', '[??:]', '[:??]', '¶', '\\¶', "[:?]\\¶\n[?:]", "\n¶[??:]", '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]', '[a|b||:dat]', '[x|y|?|(authuser)|1|"q"|\\:dat]', '{{dat', ' form="x"', '"', '[pr:]', '[:pr]', '```',
+    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[ca:]', '[ca]', '100>>>x', '[:ca]', '[?:]', '???', '[:?]', '[??:]', '[:??]', '¶', '\\¶', "[:?]\\¶\n[?:]", "\n¶[??:]", '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]', '[a|b||:dat]', '[x|y|?|(authuser)|1|"q"|\\:dat]', '{{dat', ' form="x"', '"', '[pr:]', '[:pr]', '```',
     "\n", "\n", "\n", "\n\n", ' ', ' ', 'word', 'Zürich', '*', '**', '_', '__', '~', '~~', '=', '==', '^', '`', '``', '\\', '[', ']', '(¨', '¨)', '{{', '}}', '!', ':', ':bold', ':::', ':::html', ':::classic',
     '# ', '## ', '---', '|', '<b>', '</b>', '<br>', '<table>', '<x', '<', '>', '<?php', '?>', '&amp;', '{=html}', '€', '日本'];
 $bad = []; $rounds = 20000; $fenced = 0;

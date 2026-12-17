@@ -94,6 +94,7 @@ Choose **Site check**. NG reads every object once and lists what a visitor or an
 | Level | Kind | What it means |
 |---|---|---|
 | error | **Lost references** | A page refers to an object that has been deleted. Visitors see the brackets as text. |
+| error | **References to nothing** | A text in the NG notation refers with `[[name]]` or `![[name]]` to an object that does not exist. Visitors see the name in brackets. |
 | error | **Navigation without page** | A navigation entry names a page that does not exist. |
 | error | **No file** | An image, document or media object has no uploaded file. |
 | error | **No homepage** | No object is marked as the homepage. |
@@ -104,7 +105,7 @@ Choose **Site check**. NG reads every object once and lists what a visitor or an
 | note | **Not reachable** | A public page is neither in the navigation nor mentioned by any other object. |
 | note | **Not used** | An image, album, document or link is not mentioned by any page or code object. |
 
-The check only reads: it changes nothing and does not run page PHP. It counts an object as used as soon as its name appears in another object, also inside HTML or PHP sections and in code objects, so **Not reachable** and **Not used** err on the side of silence. A reference to a name that never existed cannot be told from ordinary text in brackets and is not reported.
+The check only reads: it changes nothing and does not run page PHP. It counts an object as used as soon as its name appears in another object, also inside HTML or PHP sections and in code objects, so **Not reachable** and **Not used** err on the side of silence. In the NG notation `[[name]]` is a reference whether or not the object exists, so one that leads nowhere is always found. In a text that came from the classic notation, a name in single brackets that never was an object cannot be told from ordinary text and is not reported.
 
 ![Site check: findings by kind with level, object, language and an explanation.](../images/ng/sitecheck.png)
 

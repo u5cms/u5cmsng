@@ -25,6 +25,7 @@ After the update, the texts of a site are written in the NG notation: Markdown f
 | A link to a page or another object | `[[name]]`, with your own text `[[name|text]]` |
 | A button to a page | `[[name|text|button]]` |
 | A picture, album, video or document on the page | `![[name]]`, with a layout `![[name|right small]]` |
+| Captions for the pictures of an album, in the album's text | `:::captions`, one line per picture such as `100: The hall`, then `:::` |
 | Another page included | `![[name]]` |
 | A centred, right-aligned, justified, noted or marked block | `:::center`, `:::right`, `:::justify`, `:::note` or `:::mark`, the text, then `:::` |
 | Tabs; items that open under their title | `:::tab Title`, the text, then `:::`; `:::details Title`, the text, then `:::`; a button for all items: `:expandall[]` ([more](tabs-expandable.md)) |
@@ -73,4 +74,4 @@ A `:::classic` block works as before. To get rid of one, rewrite its content in 
 | Table of NG texts | `u5ng_source` (name, language slot, NG text, fingerprint of the compiled text) |
 | Setting | `notation` in `u5ng_meta`: `ng` or `classic` |
 | Verified by | `php tests/ng-syntax-roundtrip.php` (every text of three test sites and 20 000 generated texts come back character for character), `php tests/ng-syntax-store.php`, the section on the notation in `tests/ng-backend-browser.py` |
-| Not yet | The visual editor shows the compiled form while it is open. Captions of album pictures stay in a `:::classic` block. |
+| Not yet | The visual editor shows the compiled form while it is open. |

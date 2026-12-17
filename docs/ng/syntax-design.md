@@ -15,7 +15,7 @@ The classic notation is a table of replacements. That makes it short to type and
 | Weakness | Consequence |
 |---|---|
 | `[/]` and `[-]` close "whatever is open" | A text cannot be checked for mistakes; a missing close shows as a layout fault somewhere below. |
-| `[text:name]` is a reference only while an object `name` exists | A reference to a deleted object silently turns into text in brackets. The [site check](backend.md#check-the-whole-site) can only find those whose name is still in the history. |
+| `[text:name]` is a reference only while an object `name` exists | A reference to a deleted object silently turns into text in brackets, and only those whose name is still in the history can be found. In the NG notation the [site check](backend.md#check-the-whole-site) reports every `[[name]]` that leads nowhere. |
 | The meaning of a token comes from a table per installation | No editor, tool or assistant outside u5CMS can read or write the text. |
 | `[name]`, `[:name]`, `[::name]` … `[:::::::name]` choose among eight layouts by counting colons | Nobody remembers which is which. |
 
@@ -43,6 +43,7 @@ The classic notation is a table of replacements. That makes it short to type and
 | Quotation | `[bq:]text[:bq]` | `> text` |
 | Preformatted text | `[pr:]text[:pr]` | text between two lines of three backticks; with notation in it, `:::pre` … `:::` |
 | Centred, right, justified, note, marked | `[c]text[-]`, `[r]…`, `[j]…`, `[n]…`, `[!]…` | `:::center` … `:::`, and `right`, `justify`, `note`, `mark` |
+| Captions of album pictures | `[ca:][ca]100>>>text[/]` … `[:ca]` | `:::captions`, lines `100: text`, `:::` |
 | Tab | `[?:]Title???text[:?]`, tabs of one row joined by `\¶` at the line end | `:::tab Title` … `:::`, tabs of one row one after the other |
 | Expandable item | `¶[??:]Title???text[:??]` | `:::details Title` … `:::` |
 | Table | `[t:]`, rows `||cell|*header cell*||;`, `[:t]` | one line per row, `|cell|# header cell|` |
@@ -162,7 +163,7 @@ Measured with `php tests/ng-syntax-survey.php` on NG 1.0.0-alpha.1, over the pag
 | Step | Verified by |
 |---|---|
 | 1. Converter both ways for spans, headings, references, placeholders, blocks closed by `[-]` and HTML sections. **Done** (`src/Syntax/Converter.php`) | `php tests/ng-syntax-roundtrip.php`: named cases, cases of text typed in the new notation, all page texts of the three test sites and generated texts come back character for character; 88 of 131 texts without a `:::classic` block at that stage. |
-| 2. Lists, tables, quotations, blocks that open on a click, abbreviations, forms and groups of fields, the named pairs, a site's own pairs and single tokens. Record commands with named parts, preformatted text between backtick lines; each span chooses its form by itself. **Done.** Open: captions of album pictures (`[ca:]`) | `php tests/ng-syntax-roundtrip.php` (figures of that stage: 58 named cases, 8 cases of typed text), all 131 page texts and 20 000 generated texts come back character for character. Without a `:::classic` block: 129 of 131 texts (46 of 47, 41 of 42, 42 of 42); the two others are the test page with captions and a layout that does not exist. |
+| 2. Lists, tables, quotations, blocks that open on a click, abbreviations, forms and groups of fields, the named pairs, a site's own pairs and single tokens. Record commands with named parts, preformatted text between backtick lines; each span chooses its form by itself. **Done**, captions of album pictures included. The one classic block left on the test sites is a layout that does not exist (`[::::::::album]`) | `php tests/ng-syntax-roundtrip.php` (figures of that stage: 58 named cases, 8 cases of typed text), all 131 page texts and 20 000 generated texts come back character for character. Without a `:::classic` block: 129 of 131 texts (46 of 47, 41 of 42, 42 of 42); the two others are the test page with captions and a layout that does not exist. |
 | 3. The store of NG texts, the update step, reading and saving in the NG backend, preview, versions, the switch back. **Done** (`src/Syntax/Source.php`) | `php tests/ng-syntax-store.php` (13 checks) and the section on the notation in the backend browser test (14 checks); copy-over test. |
 | 4. A renderer, a search index and a where-used list that read the NG text directly; the visual editor on the NG text | Copy-over test on the three seeds and on the 12.9.5 tree with identical pages. |
 | 5. Handbook in the new notation | Every example on a handbook page is rendered by a test. |

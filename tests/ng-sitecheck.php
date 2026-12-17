@@ -28,6 +28,7 @@ $second = $slots[1] ?? null;
 $clean = function () use ($db, $root) {
     $db->exec("DELETE FROM resources WHERE name LIKE 'zzck%'");
     if ($db->tableExists('resources_log')) $db->exec("DELETE FROM resources_log WHERE name LIKE 'zzck%'");
+    if ($db->tableExists('u5ng_source')) $db->exec("DELETE FROM u5ng_source WHERE name LIKE 'zzck%'");
     foreach (glob($root . '/r/zzck*') ?: [] as $d) { array_map('unlink', glob($d . '/*') ?: []); @rmdir($d); }
 };
 $put = function (string $name, string $typ, array $f = []) use ($db) {
@@ -80,6 +81,33 @@ try {
     if ($second) {
         $check($has('fallback', 'zzcknavpage') && !$has('fallback', 'zzckalone'), 'a reachable page without text in a second language is reported once, with the languages');
     }
+    // ---- the same site written in the NG notation: [[name]] is a reference whether or not the object exists
+    $hadTable = $db->tableExists(\U5\Syntax\Source::TABLE);
+    $hadNotation = $db->tableExists('u5ng_meta') ? $db->value("SELECT v FROM u5ng_meta WHERE k='notation'") : null;
+    \U5\Syntax\Source::createTable($app); $db->exec("REPLACE INTO u5ng_meta (k, v) VALUES ('notation', 'ng')"); \U5\Syntax\Source::forget(); \U5\Syntax\Source::sync($app);
+    $conv = \U5\Syntax\Source::converter($app);
+    $typed = "See [[zzcknever]] and [[zzckhtml|the page]], ![[zzckdeleted]], [plain] and `[[zzckcode]]`.\n:::html\n<p>[[zzckinhtml]]</p>\n:::";
+    $compiled = str_replace("\n", "\r\n", $conv->toClassic($typed));
+    $put('zzckng', 'p', ['title_1' => 'Typed in NG', 'content_1' => $compiled]);
+    \U5\Syntax\Source::write($app, 'zzckng', 1, $typed, $compiled);
+    $n = SiteCheck::run($app);
+    $ours = array_values(array_filter($n['findings'], static fn($f) => str_starts_with($f['object'], 'zzck') || str_starts_with($f['target'], 'zzck')));
+    $hasNg = static function (string $kind, string $object, string $target, string $ref = '') use ($ours) {
+        foreach ($ours as $f) if ($f['kind'] === $kind && $f['object'] === $object && $f['target'] === $target && ($ref === '' || $f['ref'] === $ref)) return true;
+        return false;
+    };
+    $check($hasNg('missing', 'zzckng', 'zzcknever', '[[zzcknever]]'), 'NG notation: a reference to an object that never existed is reported', $ours);
+    $check($hasNg('gone', 'zzckng', 'zzckdeleted', '![[zzckdeleted]]'), 'NG notation: a reference to a deleted object is reported with the place as the editor shows it');
+    $check(count(array_filter($ours, static fn($f) => $f['object'] === 'zzckng' && in_array($f['kind'], ['missing', 'gone'], true))) === 2, 'NG notation: existing objects, plain brackets, literal text and HTML blocks are not reported',
+        array_values(array_filter($ours, static fn($f) => $f['object'] === 'zzckng')));
+    $check($hasNg('gone', 'zzckpage', 'zzckdeleted', '[see this:zzckdeleted]') && count(array_filter($ours, static fn($f) => $f['object'] === 'zzckpage' && $f['kind'] === 'gone')) === 2,
+        'NG notation: lost references in texts that were converted are still found, once each', array_values(array_filter($ours, static fn($f) => $f['object'] === 'zzckpage' && $f['kind'] === 'gone')));
+    $check($hasNg('offline', 'zzckpage', 'zzckoffline', '[[zzckoffline|here]]'), 'NG notation: a place found in the stored text is given as the editor shows it', array_values(array_filter($ours, static fn($f) => $f['kind'] === 'offline')));
+    $db->exec("DELETE FROM resources WHERE name='zzckng'");
+    if ($hadNotation === null || $hadNotation === false) $db->exec("DELETE FROM u5ng_meta WHERE k='notation'"); else $db->exec("REPLACE INTO u5ng_meta (k, v) VALUES ('notation', ?)", [$hadNotation]);
+    if (!$hadTable) $db->exec('DROP TABLE IF EXISTS ' . \U5\Syntax\Source::TABLE);
+    \U5\Syntax\Source::forget();
+
     $levels = array_unique(array_map(static fn($f) => $f['level'] . ':' . $f['kind'], $mine));
     $check(!array_filter($mine, static fn($f) => SiteCheck::KINDS[$f['kind']] !== $f['level']), 'every finding carries the level of its kind', $levels);
     $check($r['levels']['error'] === $before['levels']['error'] + 4, 'the summary counts the four new errors', [$before['levels'], $r['levels']]);

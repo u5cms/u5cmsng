@@ -307,6 +307,16 @@ final class Converter
                 for ($k = $i + 1; $k < $end; $k++) { if ($seg[$k][0] !== 'text' && $seg[$k][0] !== 'nl') $plainText = false; $body .= $seg[$k][1]; }
                 if ($plainText && !preg_match('/[\[\]\x{E000}\x{E001}]|\(¨|¨\)|^```/mu', $body)) { $out .= "```\n" . $body . "\n```"; $i = $end; continue; }
             }
+            // captions of the pictures of an album: one line per picture, "100: text"
+            if ($s === '[ca:]' && !$generic && isset($this->pairs[$s]) && ($end = $close($i, $s, $this->pairs[$s])) !== null && $lineStart() && $lineEndWs($end) && $onlyFences() && $end > $i + 1) {
+                $inner = ''; for ($k = $i + 1; $k < $end; $k++) $inner .= $seg[$k][1];
+                $linesOut = [];
+                foreach (explode("\n", $inner) as $line) {
+                    if (!preg_match('/^([ \t]*)\[ca\]([^\[\]>\n:]+)>>>([^\[\]\n]*)\[\/\]$/', $line, $cm) || trim($cm[2]) !== $cm[2] || ($cm[3] !== '' && ($cm[3][0] === ' ' || substr($cm[3], -1) === ' '))) { $linesOut = null; break; }
+                    $linesOut[] = $cm[1] . $cm[2] . ':' . ($cm[3] === '' ? '' : ' ' . $this->escape($cm[3], false, null));
+                }
+                if ($linesOut) { $out .= ":::captions\n" . implode("\n", $linesOut) . "\n:::"; $i = $end; continue; }
+            }
             if ($s === '[t:]' && !$generic && isset($this->pairs[$s]) && ($end = $close($i, $s, $this->pairs[$s])) !== null && $lineStart() && $spaceThenEnd($end) && $onlyFences()
                 && ($rows = $this->tableRows($seg, $i, $end)) !== null) { $out .= implode("\n", $rows); $i = $end; continue; }
             if (isset($this->pairName[$s])) {
@@ -555,6 +565,14 @@ final class Converter
                     $out .= $open; $stack[] = ['heading', self::HEADINGS[$open][1], '', strlen($out)]; $i += strlen($m[0]); continue;
                 }
                 if (preg_match('/\G:::([a-z][a-z0-9-]*)\n/', $s, $m, 0, $i) && isset($this->blockOf[$m[1]])) { $out .= $this->blockOf[$m[1]]; $stack[] = ['fence', '[-]']; $i += strlen($m[0]); continue; }
+                if (isset($this->pairs['[ca:]']) && preg_match('/\G:::captions\n((?:[ \t]*[^\n:\[\]>]+:(?: [^\n]*)?\n)+):::(?=[ \t]*(?:\n|$))/', $s, $m, 0, $i)) {
+                    $entries = [];
+                    foreach (explode("\n", rtrim($m[1], "\n")) as $line) {
+                        preg_match('/^([ \t]*)([^\n:\[\]>]+):(?: ([^\n]*))?$/', $line, $cm);
+                        $entries[] = $cm[1] . '[ca]' . $cm[2] . '>>>' . $this->toClassic($cm[3] ?? '') . '[/]';
+                    }
+                    $out .= '[ca:]' . implode("\n", $entries) . '[:ca]'; $i += strlen($m[0]); continue;
+                }
                 if (preg_match('/\G:::(tab|details) ([^\n]*[^\n \t])\n/', $s, $m, 0, $i) && isset($this->pairOf[$m[1]])) {
                     $title = $this->toClassic($m[2]);
                     $out .= ($m[1] === 'details' ? '¶' : '') . $this->pairOf[$m[1]][0] . $title . (substr($title, -1) === '?' ? ' ' : '') . '???'; $stack[] = ['fence', $this->pairOf[$m[1]][1], $m[1]]; $i += strlen($m[0]); continue;
