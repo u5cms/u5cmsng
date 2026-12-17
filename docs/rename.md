@@ -168,4 +168,4 @@ It verifies all 20 resource/history text columns and every file, rather than
 accepting elapsed time alone. Both sparse and dense dependency cases are
 included. See the release audit for measured results and environment limits.
 
-For backport-specific provenance, measurements, branch scope and validation limits, see [the 12.9.5.2 report](rename-backport-12.9.5.2.md).
+For backport-specific provenance, measurements, branch scope and validation limits, see the 12.9.5.2 report.

@@ -13,7 +13,7 @@ retrieving other objects.
 
 - File issues at https://github.com/laminas/laminas-servicemanager/issues
 - [Online documentation](https://docs.laminas.dev/laminas-servicemanager)
-- [Documentation source files](docs/book/)
+- Documentation source files
 
 ## Benchmarks
 

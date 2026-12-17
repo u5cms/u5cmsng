@@ -1,23 +1,23 @@
-# u5CMS NG 20.0.0-alpha.1
+# u5CMS NG 1.0.0-alpha.1
 
-[u5CMS NG](ng.md) · [Update an installation](ng/upgrade.md) · [Compatibility](ng/compatibility.md)
+[u5CMS NG](../ng.md) · [Update an installation](upgrade.md) · [Compatibility](compatibility.md)
 
-u5CMS NG is a new u5CMS that is copied over an existing installation and built on stable 12.10.48. It replaces the visitor front controller and renderer, adds a backend at `u5/` and extends the update script. All other modules are the classic code, unchanged apart from five files named in the [architecture guide](ng/architecture.md#map-of-the-tree).
+u5CMS NG is a new u5CMS that is copied over an existing installation and built on stable 12.10.48. It replaces the visitor front controller and renderer, adds a backend at `u5/` and extends the update script. All other modules are the classic code, unchanged apart from five files named in the [architecture guide](architecture.md#map-of-the-tree).
 
 ## New
 
 - Visitor pages are UTF-8. The renderer in `src/Render/` produces the markup of the classic renderer for the stored syntax, all object variants and `:dat` positions a–n.
 - Page PHP and a site's own template slots run in the classic runtime at the top level of the request, with their Windows-1252 semantics.
-- Small screens are laid out by CSS. The update translates the style settings of the mobile script `jsmobilespecific` into the code object `cssresponsive`; NG pages no longer load that script or its helper from another server. The stock design is fluid at every width, the navigation opens from a bar that works without JavaScript, and wide windows render pixel-identically to 12.10.48. Every navigation level opens in place. A script that does more than set styles is reported and stays in charge. The backend checks whether a page fits a phone while you edit it, and lists the pages of the whole site that do not. [Small screens](ng/responsive.md)
-- `:dat` can sort and filter by submitted form fields (`~field ASC`, `~field=value`); a command the database rejects no longer stops the page. [DAT additions](ng/dat.md)
-- A new backend at `u5/`: quick open, five-language editor with live preview at desktop and phone widths (a real window of that width, so the small-screen layout shows), a visual editor on the same source, version comparison and recovery, conflict handling, object creation, archive and deletion, form-record status and notes, update report and checks. [The NG backend](ng/backend.md)
-- `r/runonce.php` runs the classic upgrade and then journalled NG steps: site-specific syntax rows are kept, the classic tables are converted to InnoDB and utf8mb4 after a backup, code exports with non-ASCII characters are written as UTF-8 with a byte order mark, and an inventory of the installation is recorded. [Update guide](ng/upgrade.md)
+- Small screens are laid out by CSS. The update translates the style settings of the mobile script `jsmobilespecific` into the code object `cssresponsive`; NG pages no longer load that script or its helper from another server. The stock design is fluid at every width, the navigation opens from a bar that works without JavaScript, and wide windows render pixel-identically to 12.10.48. Every navigation level opens in place. A script that does more than set styles is reported and stays in charge. The backend checks whether a page fits a phone while you edit it, and lists the pages of the whole site that do not. [Small screens](responsive.md)
+- `:dat` can sort and filter by submitted form fields (`~field ASC`, `~field=value`); a command the database rejects no longer stops the page. [DAT additions](dat.md)
+- A new backend at `u5/`: quick open, five-language editor with live preview at desktop and phone widths (a real window of that width, so the small-screen layout shows), a visual editor on the same source, version comparison and recovery, conflict handling, object creation, archive and deletion, form-record status and notes, update report and checks. [The NG backend](backend.md)
+- `r/runonce.php` runs the classic upgrade and then journalled NG steps: site-specific syntax rows are kept, the classic tables are converted to InnoDB and utf8mb4 after a backup, code exports with non-ASCII characters are written as UTF-8 with a byte order mark, and an inventory of the installation is recorded. [Update guide](upgrade.md)
 - Files are uploaded in the NG backend: choose or drop a file on an image, document, audio/video or album object. The classic upload handler stores it, so file names per language, allowed extensions, conversion to JPG and versions follow one set of rules. A file is deleted from its line in the list, and **Where is it used…** lists the referring objects as links into the editor, answered by the classic backend's search.
 - Optional short addresses (`/de/page`), switched on from the backend with a self-test and automatic restore.
 
 ## Changed classic behaviour
 
-The update no longer converts every table to MyISAM, and it widens the `logins` and `mailsubject` columns only when they still have their old type. The [compatibility page](ng/compatibility.md#deliberate-differences) lists the differences in visitor pages.
+The update no longer converts every table to MyISAM, and it widens the `logins` and `mailsubject` columns only when they still have their old type. The [compatibility page](compatibility.md#deliberate-differences) lists the differences in visitor pages.
 
 ## Validation
 

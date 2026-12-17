@@ -356,7 +356,7 @@ at https://github.com/laminas/laminas-servicemanager/issues/59
   `Laminas\ServiceManager\AbstractFactory\ConfigAbstractFactory`, which enables a
   configuration-based approach to providing class dependencies when all
   dependencies are services known to the `ServiceManager`. Please see
-  [the documentation](docs/book/config-abstract-factory.md) for details.
+  the documentation for details.
 - [zendframework/zend-servicemanager#154](https://github.com/zendframework/zend-servicemanager/pull/154) adds
   `Laminas\ServiceManager\Tool\ConfigDumper`, which will introspect a given class
   to determine dependencies, and then create configuration for

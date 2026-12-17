@@ -6,7 +6,7 @@
 
 The NG renderer keeps the fourteen positions of `:dat` and adds two things: sorting and filtering by **submitted form fields**, and a contained failure when one command is wrong. Mark a field with `~`. Existing commands are unaffected, because `~` could not appear in a working command before.
 
-**For** form authors. **Version** NG 20.0.0-alpha.1. **You need** saved records; the examples use a form object `members` with the fields `name` and `age`.
+**For** form authors. **Version** NG 1.0.0-alpha.1. **You need** saved records; the examples use a form object `members` with the fields `name` and `age`.
 
 ## Sort by a submitted field
 

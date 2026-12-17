@@ -6,7 +6,7 @@
 
 NG renders stored content as the classic release did and leaves every classic module in place. The differences are few and deliberate: UTF-8 pages, no Flash fallback, contained `:dat` errors and three attributes that keep classic handlers and scripts working on UTF-8 pages. This page lists what is identical, what differs and how the two halves share one installation.
 
-**For** administrators and maintainers who need to judge an update. **Version** NG 20.0.0-alpha.1 compared with stable 12.10.48. **Scope** visitor pages, stored data and classic modules.
+**For** administrators and maintainers who need to judge an update. **Version** NG 1.0.0-alpha.1 compared with stable 12.10.48. **Scope** visitor pages, stored data and classic modules.
 
 ## Identical by construction or by test
 

@@ -12,7 +12,7 @@ u5CMS NG lays out phones, tablets and narrow windows with CSS. The script that t
 
 ## What changes for visitors
 
-| Situation | Classic 12.10 | NG 20 |
+| Situation | Classic u5CMS 12.10 | u5CMS NG |
 | --- | --- | --- |
 | Decision for the small-screen layout | Width of the device's screen, read by a script | Width of the window, by CSS media query; the layout follows when a window is resized or a tablet is turned |
 | First paint on a phone | The page is hidden until a helper script from another server has loaded and rewritten it, for up to 3.3 seconds | The page appears in its final layout |

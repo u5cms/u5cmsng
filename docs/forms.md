@@ -96,7 +96,7 @@ $u5turnstilesecret = 'YOUR_SECRET_KEY';
 
 Include `grc.php` within each protected form using the installation's existing template integration. The server checks the token; hiding a submit button is only the visible part of the flow. Current widgets keep their own completion, expiry and reset state when more than one protected HTML form is present.
 
-The legacy `$requiregooglerecaptchaonfrontendformsave = 'yes';` setting also requires server verification. Protected installations must supply current Turnstile keys. To deliberately disable verification, disable or remove both protection settings. The [protected-form release notes](https://github.com/u5cms/u5cms/blob/v12.9.5.13/docs/release-12.9.5.13.md#protected-forms) explain the compatibility boundary.
+The legacy `$requiregooglerecaptchaonfrontendformsave = 'yes';` setting also requires server verification. Protected installations must supply current Turnstile keys. To deliberately disable verification, disable or remove both protection settings. The protected-form release notes explain the compatibility boundary.
 
 ## Optional stored-field encryption
 

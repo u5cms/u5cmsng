@@ -91,4 +91,4 @@ Transfer the complete matching `mail/` directory with the release. It contains t
 
 For a failed message, distinguish invalid address, absent SMTPUTF8, TLS/authentication failure, recipient rejection, transport acceptance and inbox delivery. Retain the timestamp and relevant error; omit credentials and full private message content from a public issue.
 
-The [international-address technical report](international-email-2026-11-08.md) documents exact preparation rules, optional schema, compatibility profiles and rollback behaviour.
+The international-address technical report documents exact preparation rules, optional schema, compatibility profiles and rollback behaviour.

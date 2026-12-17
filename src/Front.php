@@ -90,7 +90,7 @@ final class Front
         $corner = $site->previewMode ? '' : '<div id="u5clkycrnr" style="width:30px;height:30px;position:fixed;top:0;left:0;z-index:999;cursor:pointer" '
             . 'onclick="if(typeof clickycorner===\'undefined\')clickycorner=0;clickycorner++;if(clickycorner>1){window.open(\'u5/?edit=' . $c . '&l=' . $l . '\');clickycorner=0}"></div>';
         $template = str_replace(['</html>', '</body>'], ['', $preamble . $corner], $template)
-            . "</body>\n<!-- This site runs with u5CMS NG " . U5NG_VERSION . " from https://yuba.ch/u5cms -->\n</html>";
+            . "</body>\n<!-- This site runs with u5CMS NG " . U5NG_VERSION . " from https://github.com/u5cms/u5cmsng -->\n</html>";
 
         foreach (explode('{{{', $template) as $item) {
             if (strpos($item, '}}}') > 1) {

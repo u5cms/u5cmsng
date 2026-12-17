@@ -113,7 +113,7 @@ To check the transaction history, use an authorised account on a test installati
 2. Choose **View without password resets**. The filtered list omits recovery events. **No.** starts at one and refers only to the displayed order.
 3. Choose **Full log with original IDs**. Check that the edit has the same ID and the recovery events are visible again. Use the original ID when referring to an entry in an audit.
 
-See the [12.10.46 release notes](release-12.10.46.md) for shared storage requirements.
+See the 12.10.46 release notes for shared storage requirements.
 
 ## Before accepting the change
 

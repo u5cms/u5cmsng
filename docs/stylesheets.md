@@ -42,6 +42,6 @@ Edit the stylesheet in the backend's **Code** list. A successful save updates th
 | What you see | What to check |
 | --- | --- |
 | A conflict message appears | Keep the attempted edit. Open the current source, compare the versions and reapply the intended lines. See [Recover text from an earlier version](editing.md#recover-text-from-an-earlier-version). |
-| The editor reopens with the old source | Check the object name and any save message. For older stable installations, see the [12.10.7 CSS save correction](https://github.com/u5cms/u5cms/blob/v12.10.7/docs/release-12.10.7.md). |
+| The editor reopens with the old source | Check the object name and any save message. For older stable installations, see the 12.10.7 CSS save correction. |
 | The editor has the rule, but the export does not | Reload the export with the browser cache disabled. If the rule is still missing, check the export message and the PHP service account's write access to that site's `r/` directory and file. Make corrections in the CMS source so they survive the next export. |
 | The export has the rule, but the paragraph has no border | In the browser's developer tools, inspect the paragraph. Check its class, which stylesheet the page loaded and whether another rule overrides the border. |

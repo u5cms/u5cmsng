@@ -63,4 +63,4 @@ Do not delete progress files merely to make the notice disappear. The current re
 
 The main visibility settings are `$doesfindpasswordprotectedcontent`, `$doesshowpreviewofsuchcontent`, `$doeshideintranetcontenttopublic` and `$excludedobjecttypesinsearchresults`. They control different aspects of finding and displaying content. Test both a public visitor and an authorised account after changing them.
 
-See the [current recovery notes](https://github.com/u5cms/u5cms/blob/v12.9.5.14/docs/release-12.9.5.14.md#search-indexing), [background transport notes](release-12.9.5.11.md) and [laboratory](labs/README.md) for implementation and executed checks. Development lines with the newer search add their own phrase, suggestion and highlighting behaviour; use the matching branch's technical search guide.
+See the current recovery notes, background transport notes and [laboratory](labs/README.md) for implementation and executed checks. Development lines with the newer search add their own phrase, suggestion and highlighting behaviour; use the matching branch's technical search guide.

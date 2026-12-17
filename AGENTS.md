@@ -1,21 +1,19 @@
-# u5CMS contribution guidance
+# Working in this repository
 
-## Public documentation
+This repository is u5CMS NG. It is a project of its own: it has no branch, release or issue in common with any other repository, and nothing here refers to one.
 
-Keep public documentation, release notes, pull requests and comments focused on
-product behaviour, reproducible validation and technical limitations. Use
-invented examples and reserved example domains. Keep customer or installation
-identifiers, private contacts, internal work orders, correspondence, ticket
-instructions and internal acceptance or deployment decisions out of public
-texts. Record private project coordination outside this repository. Apply this
-rule to checkpoints and validation reports as well as handbook pages.
+## Writing
 
-Write public repository descriptions, handbook prose, release notes, issue and pull request titles and descriptions, and maintainer comments in British English. Preserve literal interface labels, identifiers, file paths and language-specific test data. See the [documentation guide](docs/documentation-guide.md).
+Write the handbook, release notes, commit messages and comments in British English. Keep literal interface labels, identifiers and code as they are. Use invented examples and reserved domains (`example.org`); never name a customer, an installation or a person.
 
-## Stable releases
+State what was verified and how. A figure in the handbook comes from a test run of the version it describes.
 
-Follow [release acceptance](docs/release-acceptance.md) for every stable release.
-Use only the Verified stable release workflow for publication. Never create a
-release or version tag directly. Stop on missing evidence or a changed commit.
-Complete distribution verification before declaring success. Keep evidence,
-installation inventories and operational details outside the repository.
+## Versions and releases
+
+Version numbers follow [docs/ng/versioning.md](docs/ng/versioning.md). The version is defined once, in `bootstrap.php`.
+
+Do not create a tag or a release unless the owner of the repository asks for it. Build packages with `scripts/build-ng-packages.sh` from a committed tree, and test the update package itself with `tests/dropin-upgrade-test.sh` before it is handed to anyone.
+
+## Tests
+
+[docs/ng/architecture.md](docs/ng/architecture.md#run-the-tests) lists the tests and their commands. Run the suite of the classic components on a clean checkout.

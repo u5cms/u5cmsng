@@ -6,14 +6,14 @@
 
 Copy the NG package over the installation, keep your `config.php` and your `r/` content, and sign in to the backend. The backend runs `r/runonce.php` once and removes it. The script first performs the classic schema upgrade, then the NG steps: journal tables, conversion of the classic tables to InnoDB and utf8mb4 after a backup, re-encoding of code exports and an inventory. Supplying the script again is safe.
 
-**For** installation administrators. **Version** NG 20.0.0-alpha.1 over any installation that the 12.10 update script supports. **You need** file access and a backend account with higher admin rights. NG itself runs on PHP 8.2 or newer; on an older PHP the installation [stays classic](#a-server-with-php-older-than-82) until the server is raised.
+**For** installation administrators. **Version** NG 1.0.0-alpha.1 over any installation that the 12.10 update script supports. **You need** file access and a backend account with higher admin rights. NG itself runs on PHP 8.2 or newer; on an older PHP the installation [stays classic](#a-server-with-php-older-than-82) until the server is raised.
 
 ## Before you start
 
 1. Make a copy of the site: all files and a database dump. Update the copy first and check the workflows your site uses.
 2. Note local changes to application files. Files you edited inside the CMS directory are overwritten when the package contains a file of the same name. `config.php`, `favicon.ico` and your `r/` and `fileversions/` content are not part of the package.
 3. Finish or cancel a running Rename.
-4. NG 20 builds on the stable line. An installation of a development line (V13–V17) is outside this alpha: its typed code objects, phrase search and OpenID Connect modules are not part of this tree. The update report shows a `base-line` warning for such an installation.
+4. NG builds on the stable classic line. An installation of a development line (V13–V17) is outside this alpha: its typed code objects, phrase search and OpenID Connect modules are not part of this tree. The update report shows a `base-line` warning for such an installation.
 
 ## Procedure
 

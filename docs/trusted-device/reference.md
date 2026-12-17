@@ -41,4 +41,4 @@ Resumption checks the token verifier, allowance, place, account existence and st
 
 The repository's existing suites cover policy and form protection in `tests/trusted-device-regression.php`, real SQL, concurrency and account switching in `tests/trusted-device-database-regression.php`, and repeatable rollout behaviour in `tests/trusted-device-rollout-regression.php`.
 
-Run them only in an appropriate disposable test environment with their documented dependencies. Their existence is not evidence that a particular production installation has been tested. The [release notes](../release-12.9.5.10.md) record the original acceptance scope; [12.9.5.12](https://github.com/u5cms/u5cms/blob/v12.9.5.12/docs/release-12.9.5.12.md) records the account-switching correction.
+Run them only in an appropriate disposable test environment with their documented dependencies. Their existence is not evidence that a particular production installation has been tested. The release notes record the original acceptance scope; 12.9.5.12 records the account-switching correction.

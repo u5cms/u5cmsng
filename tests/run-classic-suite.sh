@@ -3,10 +3,9 @@
 #
 #   tests/run-classic-suite.sh [TREE] [RESULT_FILE]
 #
-# The list mirrors .github/workflows/stable-release.yml. It is used to prove
-# that u5CMS NG, copied over a classic installation, keeps every classic
-# contract: run it once on the untouched 12.10.x tree (baseline) and once on
-# the NG tree, then compare the two result files.
+# These are the tests that came with the classic components NG contains
+# (backend, forms, Rename, indexer, mail, backup). They prove that NG, copied
+# over a classic installation, keeps every contract of those components.
 TREE="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 OUT="${2:-/tmp/u5-suite-$(basename "$TREE").txt}"
 export U5CMS_TEST_PORT="${U5CMS_TEST_PORT:-3306}" U5CMS_TEST_DB="${U5CMS_TEST_DB:-test}"

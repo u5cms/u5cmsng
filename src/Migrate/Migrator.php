@@ -114,7 +114,7 @@ final class Migrator
     }
 
     /**
-     * NG 20 builds on the stable 12.10 line. The development lines V14-V17
+     * NG builds on the stable classic 12.10 line. The development lines V14-V17
      * rename code objects (base!css, htmltemplate!html) and add modules that
      * this tree does not contain; such an installation is reported.
      */
@@ -125,7 +125,7 @@ final class Migrator
         if (!$typed && !$files) return ['status' => 'ok', 'detail' => 'Installation of the stable line.'];
         return ['status' => 'warning', 'detail' => 'This installation carries features of a development line (V14-V17): '
             . ($typed ? $typed . ' typed code objects' : '') . ($typed && $files ? ', ' : '') . implode(', ', $files)
-            . '. u5CMS NG 20 is built on stable 12.10.48 and does not include those modules; check the backend for code objects and restore the matching release if they are needed.'];
+            . '. u5CMS NG is built on classic u5CMS 12.10.48 and does not include those modules; check the backend for code objects and restore the matching release if they are needed.'];
     }
 
     public function meta(string $k): ?string

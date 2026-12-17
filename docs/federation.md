@@ -22,9 +22,9 @@ An identity provider can authenticate a person for u5CMS; u5CMS still decides wh
 
 | Installed development line | OIDC setup, claims, sessions and rollback |
 | --- | --- |
-| V15 | [OpenID Connect](https://github.com/u5cms/u5cms/blob/V15-Phrase-Search-and-OIDC/docs/oidc.md) |
-| V16 | [OpenID Connect](https://github.com/u5cms/u5cms/blob/V16-Default-Design/docs/oidc.md) |
-| V17 | [OpenID Connect](https://github.com/u5cms/u5cms/blob/V17-New-Responsive-Layouts/docs/oidc.md) |
+| V15 | OpenID Connect |
+| V16 | OpenID Connect |
+| V17 | OpenID Connect |
 
 The OIDC guides contain a complete configuration example, provider registration, supported token profile, claim access, session/logout behaviour, operational checks and rollback. Use the PHP requirements of the installed branch as well as those of its authentication dependencies.
 
