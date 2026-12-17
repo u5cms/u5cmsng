@@ -30,7 +30,7 @@ $check = function ($ok, $what, $detail = '') use (&$pass, &$fail) {
 // ---- 1. named cases, with the syntax table of the standard site and a few objects
 $table = [['[b]', '[/]'], ['[i]', '[/]'], ['[u]', '[/]'], ['[x]', '[/]'], ['[h]', '[/]'], ['[m]', '[/]'], ['[up]', '[/]'], ['[dn]', '[/]'], ['[hot]', '[/]'], ['[<]', '[/]'], ['[>]', '[/]'], ['[v]', '[/]'],
     ['[c]', '[-]'], ['[r]', '[-]'], ['[j]', '[-]'], ['[n]', '[-]'], ['[!]', '[-]'], ['[[[[', ']]]]'], ['[[[', ']]]'], ['[[', ']]'], ['[/]', ''], ['[-]', ''], ['[_]', ''],
-    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[?:]', '[:?]'], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
+    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[:fi]', '[:fo]'], ['[?:]', '[:?]'], ['[bq:]', '[:bq]'], ['[ab]', '[/ab]'], ['[au:]', '[:au]'], ['[go:]', '[:go]'], ['[mf]', ''], ['[:fo]', ''], ['[:u]', ''], ['[:o]', ''], ['[:?]', ''], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
 $types = ['start' => 'p', 'contact' => 'p', 'sneaker' => 'i', 'album' => 'a', 'film' => 'v', 'terms' => 'd', 'partner' => 'e', 'dat' => 's', 'footer' => 'p'];
 $c = new Converter($table, static fn($n) => $types[$n] ?? null);
 $cases = [
@@ -67,10 +67,24 @@ $cases = [
     'a line that looks like a title'     => ['# not a title', '\\# not a title'],
     'brackets written out'               => ['(¨b¨) is bold', '\\[b\\] is bold'],
     'a word and a colon before brackets' => ['see note:hot[1]', 'see note\\:hot[1]'],
-    'a list stays classic for now'       => ["Intro\n[u:]\n---one---\n---two---\n[:u]\nOutro", "Intro\n:::classic\n[u:]\n---one---\n---two---\n[:u]\n:::\nOutro"],
+    'unordered list'                     => ["Intro\n[u:]\n---one---\n---[b]two[/]---\n[:u]\nOutro", "Intro\n- one\n- **two**\nOutro"],
+    'ordered list'                       => ["[o:]\n---first---\n---second---\n[:o]", "1. first\n2. second"],
+    'two lists, one after the other'     => ["[u:]\n---a---\n[:u]\n[u:]\n---b---\n[:u]", "- a\n:::classic\n[u:]\n---b---\n[:u]\n:::"],
+    'a list written another way'         => ["[u:]---a---[:u]", ":::classic\n[u:]---a---[:u]\n:::"],
+    'quotation'                          => ["[bq:]To be,\n\nor not.[:bq]", "> To be,\n>\n> or not."],
+    'block that opens on a click'        => ["[?:]Opening hours???\nMon to Fri[:?]", ":::details Opening hours\nMon to Fri\n:::"],
+    'abbreviation'                       => ['[ab]Learning Management System=LMS[/ab]', ':abbr[LMS]{Learning Management System}'],
+    'table with header cells'            => ["[t:]\n||    |* ZH *|* BE *||;\n||* Temp *| 22 | [more:contact] ||;\n[:t]", "|    |# ZH |# BE |\n|# Temp | 22 | [[contact|more]] |"],
+    'a table with a stray bar stays'     => ["[t:]\n||a|b|\n[:t]", ":::classic\n[t:]\n||a|b|\n[:t]\n:::"],
+    'form with a group of fields'        => ["[fo:]\n[fi:]\n[le:]Your data[:le]\n[h:]\n<input name=\"x\" />\n[:h]\n[:fi]\n[:fo]", ":::form\n:::fieldset Your data\n:::html\n<input name=\"x\" />\n:::\n:::\n:::"],
+    'spaces at the ends of lines stay'   => ["[[[[Title]]]]  \n[c]mid[-] \n[fo:] \n[h:] \n<p>\n[:h]\t\n[:fo]  ", "# Title  \n:::center\nmid\n::: \n:::form \n:::html \n<p>\n:::\t\n:::  "],
+    'named pairs inside a line'          => ['[au:]You are signed in as[:au] [go:]start[:go]', ':auth[You are signed in as] :goto[start]'],
+    'records a visitor may edit'         => ['[mf]', ':editable[]'],
+    'lines that look like a list'        => ["- not an item\n1. not numbered\n> not quoted\n| not a table |", "\\- not an item\n1\\. not numbered\n\\> not quoted\n\\| not a table |"],
     'a stray close stays classic'        => ["fine [b]x[/]\nstray [/] here\nfine", "fine **x**\n:::classic\nstray [/] here\n:::\nfine"],
     'an open HTML section stays classic' => ["a\n[h:]<p>", ":::classic\na\n[h:]<p>\n:::"],
-    'classic text with a line of colons' => ["[u:]\n:::\n[:u]", "::::classic\n[u:]\n:::\n[:u]\n::::"],
+    'classic text with a line of colons' => ["[b]open\n:::\nand never closed", "::::classic\n[b]open\n:::\nand never closed\n::::"],
+    'table followed by spaces'           => ["[t:]\n||a|b||;\n[:t]  \nnext", "|a|b|  \nnext"],
 ];
 foreach ($cases as $what => [$classic, $ng]) {
     $got = $c->toNg($classic);
@@ -113,7 +127,7 @@ foreach ($dbs as $name) {
 // ---- 3. generated texts
 mt_srand(20261217);
 $atoms = ['[b]', '[i]', '[u]', '[x]', '[h]', '[m]', '[up]', '[dn]', '[hot]', '[/]', '[/]', '[/]', '[c]', '[n]', '[-]', '[-]', '[[[[', ']]]]', '[[[', ']]]', '[[', ']]', '[_]',
-    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]',
+    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[?:]', '???', '[:?]', '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]',
     "\n", "\n", "\n", "\n\n", ' ', ' ', 'word', 'Zürich', '*', '**', '_', '__', '~', '~~', '=', '==', '^', '`', '``', '\\', '[', ']', '(¨', '¨)', '{{', '}}', '!', ':', ':bold', ':::', ':::html', ':::classic',
     '# ', '## ', '---', '|', '<b>', '&amp;', '{=html}', '€', '日本'];
 $bad = []; $rounds = 20000; $fenced = 0;
