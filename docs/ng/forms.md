@@ -1,0 +1,93 @@
+# Forms
+
+[Handbook](../README.md) · [Write in the NG notation](syntax.md) · [Show the records of a form on a page](form-records.md) · [Let users edit what they sent](edit-own-data.md)
+
+## Summary
+
+A form is a block `:::form` with a block `:::fields` in it: one line per field. This page lists every kind of field, what a visitor must do to have the form accepted, and where the answers go.
+
+**For** editors. **Version** builds of `main` after 1.0.0-alpha.1. **You need** a backend account and a site in the NG notation. A page has one form at most.
+
+![A form with a text field, a number, a date, choices, two boxes, a counted text, two files and a question for people.](../images/ng/form-all-fields.png)
+
+## Write a form
+
+```
+# Workshop
+:::form
+:::fieldset Your booking
+:::fields
+thanks = thanks
+Name*: text
+Seats*: number 1..4
+Day*: date 2027-03-01..2027-03-31
+Meal*: radio meat | fish | vegetarian
+I accept the rules*: checkbox
+Newsletter: checkbox
+Why do you want to come?*: textarea 40..200 as motivation
+Portrait*: upload
+Poster: upload
+How much is hundred minus one (enter digits)?: captcha
+book: submit
+:::
+:::
+:::
+```
+
+`:::fieldset Legend` groups fields under a heading and can be left out.
+
+## The kinds of field
+
+| Line | Field | Stored as |
+|---|---|---|
+| `Name: text` | One line of text. | the text |
+| `E-mail: email` | An address; the browser checks its form. | the address |
+| `Seats: number 1..4` | A number; the range is optional (`1..`, `..4`). | the number |
+| `Day: date 2027-03-01..2027-03-31` | A date with the browser's own calendar; the range is optional. | the date as year-month-day |
+| `Message: textarea` | Several lines of text. | the text |
+| `Message: textarea ..200` | Text of 200 characters at most; the field takes no more. | the text |
+| `Message: textarea 40..200` | Counted text: a counter beside the field, and the form is only accepted while the length is in the range. Runs of spaces and line ends count as one character. | the text, and `ok` under the name with `length` added |
+| `Town: select Bern \| Biel` | A list to choose one from. | the chosen word |
+| `Meal: radio meat \| fish` | Choices of which one is taken. | the chosen word |
+| `Newsletter: checkbox` | A box to tick. | `yes`, or nothing |
+| `Portrait: upload` | A file. It cannot be fetched by its address alone; a page shows it through a record command. | the address of the file |
+| `Poster: upload public` | A file anyone may fetch. Needs `$allowuserPuploads='yes'` in `config.php`. | the address of the file |
+| `Question: captcha` | A question for people: the form is accepted when the answer is 99. `captcha 98` expects 98, and so on from 97 to 122. | the answer |
+| `send: submit` | The button; the label is its text. | |
+| `name = value` | A value that is sent without being shown. | the value |
+
+## Names and mandatory fields
+
+| Write | Effect |
+|---|---|
+| `*` after the label | The form is not accepted while the field is empty, the box is not ticked or the file is missing. |
+| `as name` at the end of the line | The answer is stored under this name. Without it the name is the label in small letters without spaces and signs. |
+| Files | They are stored as `userupload1`, `userupload2` and so on, in the order of the fields. |
+
+In a record command a mandatory field is written with `*`: `fields="name*,userupload1*,motivation*"`.
+
+## Values with a meaning
+
+| Line | Meaning |
+|---|---|
+| `thanks = page` | The page shown after the form was accepted. |
+| `E-mail*: email as youremail` | The address of the visitor; the confirmation goes to it. |
+| `em2cu = off`, `em2me = off`, `in2my = off` | Switch off the e-mail messages a sent form causes. |
+| `firstsaverwins =` | In a form that changes a record: the first of two people who save at once keeps the change. |
+
+## If the result differs
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| The lines show as text | One line is not a field: a kind that does not exist, an option the kind does not have, brackets in a label, or two fields with the same name. | Compare with the table; give one of two equal labels its own name with `as`. |
+| "ERROR: Pupload not available" in place of a field | Public uploads are switched off. | Set `$allowuserPuploads='yes'` in `config.php`, or use `upload`. |
+| A file type is refused | It is not among the allowed endings. | The list is in `configallowedfileextensions.php`. |
+| The form is not accepted and nothing is marked | A counted text is too short or too long, or the answer to the question is not the expected number. | Read the counter; check the question. |
+
+## Reference
+
+| Subject | Value |
+|---|---|
+| Stored as | The HTML of the fields inside the form: a label tied to each field, names with `_mandatory` for mandatory fields, the upload script, a small script for a counted text and for a mandatory box |
+| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks |
+| Not verified | `email`, `select` and `upload public` in this test (the first two are used in `tests/ng-tutorial-render-form-data.py`; the HTML of the third is checked by `tests/ng-syntax-roundtrip.php`); a date outside its range; `textarea ..200`; `captcha` with another number than 99; a counted text in a form that is opened again to change a record |

@@ -34,7 +34,7 @@ send: submit
 
 | Line | Meaning |
 |---|---|
-| `Label: type` | A field with this label. The types are `text`, `email`, `number`, `date`, `textarea`, `select a \| b`, `radio a \| b`, `checkbox`, `upload`, `captcha` and `submit`. |
+| `Label: type` | A field with this label, for example `text`, `email`, `select a \| b`, `upload` or `submit`. [All kinds of field](forms.md#the-kinds-of-field) |
 | `*` after the label | The field must be filled in. |
 | `as name` at the end | The name under which the answer is stored. Without it the name is the label in small letters without spaces and signs: `Name` is stored as `name`. |
 | `name = value` | A value sent with the form without being shown. `thanks` names the page a visitor sees after sending. |
@@ -90,4 +90,4 @@ Create a second page and write a record command. `fields` and `form` are always 
 | Subject | Value |
 |---|---|
 | Verified by | `python3 tests/ng-tutorial-render-form-data.py NG_URL`: the steps of this page in a browser, with the form written as field lines and written in HTML, 25 checks, on the standard site in the NG notation |
-| Not verified | Sending of the e-mail to the visitor (the test installation has no mail transport); the field types `number`, `date`, `radio`, `checkbox` and `captcha` in a browser (their HTML is checked by `tests/ng-syntax-roundtrip.php`) |
+| Not verified | Sending of the e-mail to the visitor (the test installation has no mail transport) |

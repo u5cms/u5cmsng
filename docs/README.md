@@ -47,6 +47,7 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 | Know what a version number promises | [Version numbers](ng/versioning.md) |
 | See what is planned and what is done | [Roadmap](ng/roadmap.md) |
 | Write texts in the NG notation | [Write in the NG notation](ng/syntax.md) |
+| Build a form: every kind of field | [Forms](ng/forms.md) |
 | Show what visitors sent with a form on a page | [Show the records of a form on a page](ng/form-records.md) |
 | Let a user change an answer, or keep a list of entries | [Let users edit what they sent](ng/edit-own-data.md) |
 | Put text behind tabs or titles that open | [Tabs and expandable items](ng/tabs-expandable.md) |

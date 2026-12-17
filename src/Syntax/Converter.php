@@ -716,7 +716,8 @@ final class Converter
      * Form fields, one per line:
      *   Label*: type options as name     a field; * makes it mandatory; "as name" sets the field name (default: the label in small letters)
      *   name = value                     a hidden field
-     * Types: text, email, number, date, textarea, select a | b, radio a | b, checkbox, upload, captcha, submit.
+     * Types: text, email, number 1..10, date 2026-01-01..2026-12-31, textarea 500..2500 (counted, with a counter),
+     * select a | b, radio a | b, checkbox, upload, upload public, captcha (answer 99; captcha 98 asks for 98), submit.
      * Returns the HTML, or null if a line is not a field (the block then stays text, so the mistake shows).
      */
     private function fields(array $lines): ?string
@@ -734,9 +735,24 @@ final class Converter
             [, $label, $star, $type, $options] = $m; $label = trim($label); $options = trim($options);
             if ($label === '') return null;
             if ($type === 'submit') { $out[] = '<input type="submit" value="' . $h($label) . '" />'; continue; }
-            if ($type === 'upload') { $out[] = '<label>' . $h($label) . ($star ? '*' : '') . '</label><script src="upload' . ($star ? '_mandatory' : '') . '"></script>'; continue; }
+            if ($type === 'upload') {
+                if ($options !== '' && $options !== 'public') return null;
+                $out[] = '<label>' . $h($label) . ($star ? '*' : '') . '</label><script src="' . ($options === 'public' ? 'P' : '') . 'upload' . ($star ? '_mandatory' : '') . '"></script>'; continue;
+            }
+            // a range "from..to" after number, date and textarea
+            $from = $to = '';
+            if (in_array($type, ['number', 'date', 'textarea'], true) && $options !== '') {
+                if (!preg_match($type === 'date' ? '/^(\d{4}-\d\d-\d\d)?\.\.(\d{4}-\d\d-\d\d)?$/' : '/^(-?\d+)?\.\.(-?\d+)?$/', $options, $rm)) return null;
+                $from = $rm[1] ?? ''; $to = $rm[2] ?? '';
+            } elseif (in_array($type, ['text', 'email'], true) && $options !== '') return null;
             $name = $as;
-            if ($name === '') $name = $type === 'captcha' ? 'cliving' : preg_replace('/[^a-z0-9]+/', '', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) ?: $label));
+            if ($type === 'captcha') {
+                // the answer is the number of the first letter of the field name: c is 99
+                $answer = $options === '' ? 99 : (int)$options;
+                if ($answer < 97 || $answer > 122 || ($options !== '' && (string)$answer !== $options)) return null;
+                $name = chr($answer) . 'living';
+            }
+            if ($name === '') $name = preg_replace('/[^a-z0-9]+/', '', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) ?: $label));
             if ($name === '' || !preg_match('/^[A-Za-z]/', $name)) $name = 'field' . (count($used) + 1);
             if ($star || $type === 'captcha') $name .= '_mandatory';
             if (isset($used[$name])) return null;
@@ -745,19 +761,35 @@ final class Converter
             $lab = '<label for="' . $id . '">' . $h($label) . ($star ? '*' : '') . '</label>';
             $choices = array_values(array_filter(array_map('trim', explode('|', $options)), static fn($x) => $x !== ''));
             switch ($type) {
-                case 'textarea': $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="5"></textarea>'; break;
+                case 'textarea':
+                    if ($from === '' && $to === '') { $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="5"></textarea>'; break; }
+                    if ($from === '' || (int)$from <= 0) { $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="8" maxlength="' . (int)$to . '"></textarea>'; break; }
+                    // counted text: a counter beside the field and a hidden mandatory value that is only set while the length is in range
+                    $flag = preg_replace('/_mandatory$/', '', $name) . 'length_mandatory';
+                    $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="8" data-min="' . (int)$from . '" data-max="' . ($to === '' ? 0 : (int)$to) . '" oninput="u5fcount(this)" onfocus="u5fcount(this)"></textarea>'
+                        . '<span class="u5fcount" id="' . $id . '-count" aria-live="polite"></span><input type="hidden" name="' . $flag . '" id="' . $id . '-ok" />'
+                        . '<script>window.u5fcount=window.u5fcount||function(t){var n=t.value.replace(/\s+/g," ").replace(/^ | $/g,"").length,a=+t.getAttribute("data-min"),b=+t.getAttribute("data-max"),o=n>=a&&(!b||n<=b);'
+                        . 'document.getElementById(t.id+"-count").textContent=n+" / "+a+(b?"\u2013"+b:"+");document.getElementById(t.id+"-ok").value=o?"ok":"";t.setAttribute("aria-invalid",o?"false":"true")};'
+                        . 'setTimeout(function(){u5fcount(document.getElementById("' . $id . '"))},1);setTimeout(function(){u5fcount(document.getElementById("' . $id . '"))},1500)</script>';
+                    break;
                 case 'select':
                     if (!$choices) return null;
                     $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"><option value=""></option>' . implode('', array_map(static fn($c) => '<option>' . $h($c) . '</option>', $choices)) . '</select>';
                     break;
                 case 'radio':
                     if (!$choices) return null;
-                    $out[] = '<fieldset class="u5choices"><legend>' . $h($label) . ($star ? '*' : '') . '</legend>'
-                        . implode(' ', array_map(static fn($c) => '<label><input type="radio" name="' . $name . '" value="' . $h($c) . '" /> ' . $h($c) . '</label>', $choices)) . '</fieldset>';
+                    $out[] = '<label id="' . $id . '-label">' . $h($label) . ($star ? '*' : '') . '</label><span class="u5choices" role="radiogroup" aria-labelledby="' . $id . '-label">'
+                        . implode(' ', array_map(static fn($c) => '<label><input type="radio" name="' . $name . '" value="' . $h($c) . '" /> ' . $h($c) . '</label>', $choices)) . '</span>';
                     break;
-                case 'checkbox': $out[] = '<label><input type="checkbox" name="' . $name . '" value="' . $h($options !== '' ? $options : 'yes') . '" /> ' . $h($label) . ($star ? '*' : '') . '</label>'; break;
+                case 'checkbox':
+                    $value = $h($options !== '' ? $options : 'yes');
+                    if (!$star) { $out[] = '<label><input type="checkbox" name="' . $name . '" value="' . $value . '" /> ' . $h($label) . '</label>'; break; }
+                    // A box that must be ticked: the form checks mandatory values, not boxes, so the box sets a hidden mandatory value.
+                    $out[] = '<input type="hidden" name="' . $name . '" id="' . $id . '" /><label><input type="checkbox" id="' . $id . '-box" onchange="document.getElementById(&quot;' . $id . '&quot;).value=this.checked?&quot;' . $value . '&quot;:&quot;&quot;" /> '
+                        . $h($label) . '*</label><script>setTimeout(function(){document.getElementById("' . $id . '-box").checked=document.getElementById("' . $id . '").value!==""},1500)</script>';
+                    break;
                 case 'captcha': $out[] = $lab . '<input type="text" id="' . $id . '" name="' . $name . '" />'; break;
-                default: $out[] = $lab . '<input type="' . $type . '" id="' . $id . '" name="' . $name . '" />';
+                default: $out[] = $lab . '<input type="' . $type . '" id="' . $id . '" name="' . $name . '"' . ($from !== '' ? ' min="' . $from . '"' : '') . ($to !== '' ? ' max="' . $to . '"' : '') . ' />';
             }
         }
         return implode("\n", $out);

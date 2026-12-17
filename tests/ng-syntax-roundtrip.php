@@ -128,9 +128,18 @@ $typed = [
         . "<label>Photo</label><script src=\"upload\"></script>\n<input type=\"submit\" value=\"send\" />\n[:h]\n[:fo]"],
     'more kinds of form fields'                => [":::fields\nMessage: textarea\nMeal*: radio meat | fish\nI agree*: checkbox\nHow much is hundred minus one?: captcha\n:::",
         "[h:]\n<label for=\"u5f-message\">Message</label><textarea id=\"u5f-message\" name=\"message\" rows=\"5\"></textarea>\n"
-        . "<fieldset class=\"u5choices\"><legend>Meal*</legend><label><input type=\"radio\" name=\"meal_mandatory\" value=\"meat\" /> meat</label> <label><input type=\"radio\" name=\"meal_mandatory\" value=\"fish\" /> fish</label></fieldset>\n"
-        . "<label><input type=\"checkbox\" name=\"iagree_mandatory\" value=\"yes\" /> I agree*</label>\n"
+        . "<label id=\"u5f-meal_mandatory-label\">Meal*</label><span class=\"u5choices\" role=\"radiogroup\" aria-labelledby=\"u5f-meal_mandatory-label\"><label><input type=\"radio\" name=\"meal_mandatory\" value=\"meat\" /> meat</label> <label><input type=\"radio\" name=\"meal_mandatory\" value=\"fish\" /> fish</label></span>\n"
+        . "<input type=\"hidden\" name=\"iagree_mandatory\" id=\"u5f-iagree_mandatory\" /><label><input type=\"checkbox\" id=\"u5f-iagree_mandatory-box\" onchange=\"document.getElementById(&quot;u5f-iagree_mandatory&quot;).value=this.checked?&quot;yes&quot;:&quot;&quot;\" /> I agree*</label>"
+        . "<script>setTimeout(function(){document.getElementById(\"u5f-iagree_mandatory-box\").checked=document.getElementById(\"u5f-iagree_mandatory\").value!==\"\"},1500)</script>\n"
         . "<label for=\"u5f-cliving_mandatory\">How much is hundred minus one?</label><input type=\"text\" id=\"u5f-cliving_mandatory\" name=\"cliving_mandatory\" />\n[:h]"],
+    'form fields with ranges and options'      => [":::fields\nSeats*: number 1..10\nDay: date 2026-01-01..2026-12-31\nNote: textarea ..200\nPoster: upload public\nHow much is ninety plus eight?: captcha 98\n:::",
+        "[h:]\n<label for=\"u5f-seats_mandatory\">Seats*</label><input type=\"number\" id=\"u5f-seats_mandatory\" name=\"seats_mandatory\" min=\"1\" max=\"10\" />\n"
+        . "<label for=\"u5f-day\">Day</label><input type=\"date\" id=\"u5f-day\" name=\"day\" min=\"2026-01-01\" max=\"2026-12-31\" />\n"
+        . "<label for=\"u5f-note\">Note</label><textarea id=\"u5f-note\" name=\"note\" rows=\"8\" maxlength=\"200\"></textarea>\n"
+        . "<label>Poster</label><script src=\"Pupload\"></script>\n"
+        . "<label for=\"u5f-bliving_mandatory\">How much is ninety plus eight?</label><input type=\"text\" id=\"u5f-bliving_mandatory\" name=\"bliving_mandatory\" />\n[:h]"],
+    'an option a field does not have'          => [":::fields\nName: text 1..3\n:::", ":::fields\nName: text 1..3\n:::"],
+    'counted text'                             => [":::fields\nAbstract*: textarea 500..2500\n:::", null],
     'a line that is not a field leaves the block as text' => [":::fields\nName*: text\njust some words\n:::", ":::fields\nName*: text\njust some words\n:::"],
     'an unknown part of a record command'      => ['{{dat form="orders" colour="red"}}', '{{dat form="orders" colour="red"}}'],
     'brackets that would be a token are text'  => ['A [b] in the text', 'A (¨b¨) in the text'],
@@ -140,7 +149,9 @@ $typed = [
 ];
 foreach ($typed as $what => [$ng, $classic]) {
     $got = $c->toClassic($ng);
-    if ($classic === null) $check(str_starts_with($got, '[h:]<button type="button" class="u5expandall"') && str_contains($got, 'data-open="Open all" data-shut="Close all"') && str_ends_with($got, '>Open all</button>[:h]'), $what, $got);
+    if ($classic === null && $what === 'counted text') $check(str_contains($got, '<textarea id="u5f-abstract_mandatory" name="abstract_mandatory" rows="8" data-min="500" data-max="2500"') && str_contains($got, 'name="abstractlength_mandatory" id="u5f-abstract_mandatory-ok"')
+        && !preg_match('/[\[\]]/', substr($got, 4, -4)), $what, $got);
+    elseif ($classic === null) $check(str_starts_with($got, '[h:]<button type="button" class="u5expandall"') && str_contains($got, 'data-open="Open all" data-shut="Close all"') && str_ends_with($got, '>Open all</button>[:h]'), $what, $got);
     else $check($got === $classic, $what, $got);
 }
 

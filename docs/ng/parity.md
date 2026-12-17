@@ -28,16 +28,16 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Tabs on a page | `u5etabs` | Played through in the NG notation: three tabs in a row, one text at a time. Same test. Shorter on NG: tabs written one after the other form a row; the marks that join them are written by the compiler. [Handbook](tabs-expandable.md) |
 | Personalised serial mails with variables | `u5eserialmails` | Open |
 | Forms: extended functions | `u5eforms` | Open |
-| Forms: pseudo captcha | `u5ecaptcha` | Open |
+| Forms: pseudo captcha | `u5ecaptcha` | Played: a wrong answer is refused, 99 accepted. Same test. On NG a line: `Question: captcha`, with another expected number `captcha 98`. Not played: Turnstile. [Handbook](forms.md) |
 | Forms: mail transport | `u5formmail` | Open |
-| Forms: file uploads | `u5euploads` | Open |
-| Forms: datepicker | `u5edatepicker` | Open |
+| Forms: file uploads | `u5euploads` | Played in the NG notation: an optional and a mandatory file in one form, refused without the mandatory one, both in the record. `tests/ng-tutorial-form-fields.py`. On NG a line: `Portrait*: upload`. Not played: public uploads (the setting is off as delivered), the settings for file names. [Handbook](forms.md) |
+| Forms: datepicker | `u5edatepicker` | Solved differently on NG: `Day: date 2027-03-01..2027-03-31` uses the browser's own calendar and stores year-month-day; the tutorial builds a page with three lists and a calendar script and stores day/month/year. Played in the same test. A site that has the tutorial's page keeps it; it works as before. [Handbook](forms.md) |
 | Forms: Ctrl+S shortcut | `u5eformctrls` | Open |
 | Forms and database: render entered data on a page | `u5erenderformdata` | The parts of the command are read and named ([parts](syntax-design.md#the-parts-of-a-record-command)); the steps are those of the rendering tutorial below |
 | Forms and database: users edit their data | `u5eformedit` | Played through in the NG notation: a form its user opens again filled in and sends again, with the earlier answer kept; a list with entries added, changed and deleted. `tests/ng-tutorial-edit-own-data.py`, 14 checks. Shorter on NG: the list with its links is one line (`table="…" actions="edit,delete"`). Not played: only-mine restrictions, saving without leaving the form, a confirmation value for deleting, the public version of the list. [Handbook](edit-own-data.md) |
 | Dyna-Form | `u5edynaform` | Open |
 | Disable the notification e-mail to the user | `u5eemailnotification` | Open |
-| Forms: text areas with character counter | `u5etextarea` | Open |
+| Forms: text areas with character counter | `u5etextarea` | Played: `Text*: textarea 40..200` shows a counter and is refused outside the range. Same test. On NG a line; the tutorial builds a page with a script that is tied to one field name. [Handbook](forms.md) |
 | Forms: store form data in cookies | `u5ecookies` | Open |
 | Forms: modify the form-data table view | `u5emodifyfd2` | Open |
 | Forms: count items so an order cannot exceed the stock | `u5elimitedoffers` | Open |
