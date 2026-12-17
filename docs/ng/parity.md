@@ -33,7 +33,7 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Forms: file uploads | `u5euploads` | Open |
 | Forms: datepicker | `u5edatepicker` | Open |
 | Forms: Ctrl+S shortcut | `u5eformctrls` | Open |
-| Forms and database: render entered data on a page | `u5erenderformdata` | Open |
+| Forms and database: render entered data on a page | `u5erenderformdata` | The parts of the command are read and named ([parts](syntax-design.md#the-parts-of-a-record-command)); the steps are those of the rendering tutorial below |
 | Forms and database: users edit their data | `u5eformedit` | Open |
 | Dyna-Form | `u5edynaform` | Open |
 | Disable the notification e-mail to the user | `u5eemailnotification` | Open |
@@ -55,7 +55,7 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Restrict IP ranges | `u5econfigphpcheckips` | Open |
 | Export static pages | `u5exportstaticpages` | Open |
 | HTTPS | `u5tlsssl` | Open |
-| Rendering tutorial (PDF) | `rendertutorial` | Open |
+| Rendering tutorial (PDF) | `rendertutorial` | Played through in the NG notation: form with upload, three visitors, records and status in the backend, output by field, status, separator, picture, several fields and as a table. `tests/ng-tutorial-render-form-data.py`, 20 checks. Shorter on NG: the table is one part of the command (`table="Name,E-mail"`). Found and fixed on the way: the status column of the records was labelled as publicity status; the preview of a form raised a script error. Not played: the script that colours the cells; the e-mail to the visitor. [Handbook](form-records.md) |
 | Conference site from the seed: registration, submission, review, organisers' views | `u5conference.sql` | Copy-over and page comparison pass; the workflows have not been exercised step by step |
 
 ## By area

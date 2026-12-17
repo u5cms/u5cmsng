@@ -95,6 +95,7 @@ A record command shows records of a form on a page. The classic notation gives i
 | `images` | k | Size of uploaded pictures, for example `300x0`. |
 | `if`, `then` | l, m | A condition on the field, and the text shown in place of the value when it holds. |
 | `html` | n | How HTML in the data is treated (0 to 5; `!` turns addresses into links). |
+| `table` | NG only | Column titles separated by commas. The records are shown as a table; stands for the HTML of the table and for `before`, `after` and `between`, and cannot be combined with them. |
 
 ## What the update does
 

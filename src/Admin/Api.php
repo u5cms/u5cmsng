@@ -102,6 +102,10 @@ final class Api
                 }
             }
             $inserts = array_values($inserts);
+            // Forms the NG notation has beyond the classic helpers.
+            $cat = $inserts[0]['cat'] ?? 'ELEMENTS';
+            $inserts[] = ['cat' => $cat, 'label' => 'records', 'open' => '{{dat fields="', 'close' => '" form="" table=""}}', 'sample' => '{{dat fields="name*,town" form="formpage" table="Name,Town"}}', 'block' => 0];
+            $inserts[] = ['cat' => $cat, 'label' => 'link', 'open' => '[[', 'close' => ']]', 'sample' => '[[pagename|text]]', 'block' => 0];
         }
         $langs = [];
         foreach ($site->codes() as $slot => $code) {

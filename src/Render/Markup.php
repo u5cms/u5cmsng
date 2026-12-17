@@ -85,6 +85,8 @@ final class Markup
         $firstp = str_contains(substr($s, 1), '<!--u5p-->') ? '<p>' : '';
         if ($site->previewMode > 0) {
             $s = str_replace(['<form', '</form'], ['<xform', '</xform'], $s);
+            // Without a form there is nothing to validate: the validator frame would only report a script error.
+            $s = str_replace('name="fvifr" src="fv.php"', 'name="fvifr" src="about:blank"', $s);
         }
         if ($site->page === 'navigation' && strpos('x' . $s, '#<a href="index.php?c=') > 0) {
             $s = 'Semantic navigation preview (without layout, e. g. for checking links):<br><br>' . $s;

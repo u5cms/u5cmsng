@@ -568,12 +568,26 @@ final class Converter
                 $out .= $this->reference($m[1] === '!', $m[2], $m[3]); $i += strlen($m[0]); continue;
             }
             if ($ch === '{' && preg_match('/\G\{\{dat((?: [a-z]+="(?:\\\\.|[^"\\\\\n\[\]])*")+)\}\}/', $s, $m, 0, $i) && preg_match_all('/ ([a-z]+)="((?:\\\\.|[^"\\\\])*)"/', $m[1], $dm, PREG_SET_ORDER)) {
-                $parts = []; $known = true;
-                foreach ($dm as $pair) { $k = array_search($pair[1], self::DAT, true); if ($k === false || isset($parts[$k])) $known = false; else $parts[$k] = preg_replace('/\\\\(.)/', '$1', $pair[2]); }
+                $parts = []; $known = true; $table = null;
+                foreach ($dm as $pair) {
+                    $value = preg_replace('/\\\\(.)/', '$1', $pair[2]);
+                    if ($pair[1] === 'table' && $table === null) { $table = $value; continue; }
+                    $k = array_search($pair[1], self::DAT, true);
+                    if ($k === false || isset($parts[$k])) $known = false; else $parts[$k] = $value;
+                }
+                // table="Name,Town": the records as a table with these column titles - written out as the HTML and the three separators it stands for.
+                if ($table !== null && (isset($parts[5]) || isset($parts[6]) || isset($parts[7]) || !$parts)) $known = false;
                 if ($known) {
+                    if ($table !== null) { $parts[5] = '<tr><td>'; $parts[6] = '</td></tr>'; $parts[7] = '</td><td>'; }
                     for ($k = 0, $max = max(array_keys($parts)); $k <= $max; $k++) $parts[$k] ??= '';
                     ksort($parts);
-                    $out .= '[' . implode('|', $parts) . ':dat]'; $i += strlen($m[0]); continue;
+                    $cmd = '[' . implode('|', $parts) . ':dat]';
+                    if ($table !== null) {
+                        $titles = array_filter(array_map('trim', explode(',', $table)), static fn($x) => $x !== '');
+                        $head = $titles ? '<tr><th>' . implode('</th><th>', array_map(static fn($x) => htmlspecialchars($x, ENT_NOQUOTES, 'UTF-8'), $titles)) . '</th></tr>' : '';
+                        $cmd = '[h:]<table class="table">' . $head . '[:h]' . $cmd . '[h:]</table>[:h]';
+                    }
+                    $out .= $cmd; $i += strlen($m[0]); continue;
                 }
             }
             if ($ch === '{' && preg_match('/\G\{\{[a-z!]+\}\}/', $s, $m, 0, $i) && ($ph = array_search($m[0], self::PLACEHOLDERS, true)) !== false) { $out .= $ph; $i += strlen($m[0]); continue; }

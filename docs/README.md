@@ -47,6 +47,7 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 | Know what a version number promises | [Version numbers](ng/versioning.md) |
 | See what is planned and what is done | [Roadmap](ng/roadmap.md) |
 | Write texts in the NG notation | [Write in the NG notation](ng/syntax.md) |
+| Show what visitors sent with a form on a page | [Show the records of a form on a page](ng/form-records.md) |
 | Read the design of the NG syntax and how the update converts texts | [The NG syntax: design](ng/syntax-design.md) |
 | Check that NG can do what classic u5CMS is documented to do | [Parity with classic u5CMS](ng/parity.md) |
 | Write a handbook page | [Documentation guide](documentation-guide.md) · [Topic template](_templates/topic.md) |
