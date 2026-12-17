@@ -1,0 +1,395 @@
+<?php
+namespace U5\Syntax;
+
+use U5\App;
+use U5\Text;
+
+/**
+ * Converts page text between the classic notation and the NG notation
+ * (docs/ng/syntax-design.md) - first stage: spans, headings, object
+ * references, placeholders, blocks closed by [-] and HTML sections.
+ *
+ * toNg() is total and exact: for every classic text c,
+ * toClassic(toNg(c)) === c. It gets there by converting a text in segments
+ * (groups of lines in which nothing is left open), checking each segment by
+ * converting it back, and keeping a segment it cannot express inside a
+ * ":::classic" block. toClassic() is total as well: it reads any text.
+ *
+ * Whether a name in brackets is a reference depends on the site, so both
+ * directions ask $typeOf(name) for the type of an object (null: none).
+ */
+final class Converter
+{
+    private const SPANS = ['[b]' => 'bold', '[i]' => 'italic', '[u]' => 'underline', '[x]' => 'strike', '[h]' => 'highlight', '[m]' => 'mono',
+        '[up]' => 'sup', '[dn]' => 'sub', '[hot]' => 'hot', '[<]' => 'larger', '[>]' => 'smaller', '[v]' => 'veil'];
+    private const BLOCKS = ['[c]' => 'center', '[r]' => 'right', '[j]' => 'justify', '[n]' => 'note', '[!]' => 'mark', '[l]' => 'left',
+        '[s]' => 'stayright', '[<:]' => 'largerblock', '[>:]' => 'smallerblock'];
+    private const DELIMS = ['bold' => '**', 'italic' => '*', 'underline' => '__', 'strike' => '~~', 'highlight' => '==', 'sup' => '^', 'sub' => '~'];
+    private const HEADINGS = ['[[[[' => [1, ']]]]'], '[[[' => [2, ']]]'], '[[' => [3, ']]']];
+    private const LAYOUTS = [1 => 'left large', 2 => 'left scroll', 3 => 'right small', 4 => 'centre small', 5 => 'centre scroll', 6 => 'right large', 7 => 'centre large'];
+    private const PLACEHOLDERS = ['[_pagename_]' => '{{pagename}}', '[_language_]' => '{{language}}', '[_mymail_]' => '{{mymail}}', '[_myurl_]' => '{{myurl}}', '[_pagename!_]' => '{{pagename!}}'];
+    private const EMBEDS = ['i', 'a', 'v', 'y', 'f'];
+    private const PUNCT = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
+
+    /** @var array<string,string> classic opening token => name */
+    private array $spans = [], $blocks = [];
+    /** @var array<string,string> name => classic opening token */
+    private array $spanOf = [], $blockOf = [];
+    /** @var array<string,string> other pairs: opening => closing */
+    private array $pairs = [];
+    /** @var array<string,bool> every token of the site's table */
+    private array $tokens = [];
+    private string $tokenRe;
+    /** @var callable(string): ?string */
+    private $typeOf;
+    /** Figures of the last toNg(): segments, classic (segments kept classic), chars, classicChars. */
+    public array $last = [];
+
+    /** @param array<int,array{0:string,1:string}> $table pairs [opening, closing] as typed by an author */
+    public function __construct(array $table, callable $typeOf)
+    {
+        $this->typeOf = $typeOf;
+        foreach ($table as [$a, $b]) {
+            if ($a === '' || $a === '[' || $a === '[h:]' || ($a[0] !== '[' && $a !== '---')) continue;   // single characters with a meaning stay as they are
+            $this->tokens[$a] = true;
+            if ($b !== '' && $b !== ']' && $b[0] === '[') $this->tokens[$b] = true;
+            if (isset(self::HEADINGS[$a])) continue;
+            $inner = substr($a, 1, -1);
+            if ($a[0] === '[' && $b === '[/]') $this->spans[$a] = self::SPANS[$a] ?? (preg_match('/^[a-z][a-z0-9]*$/', $inner) ? $inner : '');
+            elseif ($a[0] === '[' && $b === '[-]') $this->blocks[$a] = self::BLOCKS[$a] ?? (preg_match('/^[a-z][a-z0-9]*$/', $inner) ? $inner : '');
+            elseif ($a[0] === '[' && $b !== '' && $b[0] === '[' && $a !== '[:fi]') $this->pairs[$a] = $b;
+        }
+        $this->spans = array_filter($this->spans); $this->blocks = array_filter($this->blocks);
+        foreach ($this->blocks as $tok => $name) if (in_array($name, $this->spans, true) || in_array($name, ['html', 'classic', 'h1', 'h2', 'h3'], true)) unset($this->blocks[$tok]);
+        $this->spanOf = array_flip($this->spans); $this->blockOf = array_flip($this->blocks);
+        unset($this->tokens['[h:]'], $this->tokens['[:h]']);
+        $list = array_keys($this->tokens);
+        usort($list, static fn($x, $y) => strlen($y) <=> strlen($x));
+        $this->tokenRe = '/\[h:\]|\[:h\]|' . implode('|', array_map(static fn($t) => preg_quote($t, '/'), $list)) . '|\]\]\]\]|\]\]\]|\]\]|\[[^\[\]\n]*\]|\n/u';
+    }
+
+    public static function forSite(App $app): self
+    {
+        $dec = static fn($s) => html_entity_decode(Text::decode((string)$s), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $table = [];
+        foreach ($app->db()->all('SELECT source1, source2 FROM inserts') as $r) $table[] = [$dec($r['source1']), $dec($r['source2'])];
+        $types = [];
+        foreach ($app->db()->all('SELECT name, typ FROM resources WHERE deleted!=1') as $r) $types[(string)$r['name']] = (string)$r['typ'];
+        return new self($table, static fn(string $name) => $types[$name] ?? null);
+    }
+
+    // ================================================================ classic -> NG
+
+    public function toNg(string $classic): string
+    {
+        $src = str_replace("\r\n", "\n", $classic);
+        $this->last = ['segments' => 0, 'classic' => 0, 'chars' => strlen($src), 'classicChars' => 0];
+        if ($src === '') return '';
+        $whole = function () use ($src) { $this->last = ['segments' => 1, 'classic' => 1, 'chars' => strlen($src), 'classicChars' => strlen($src)]; return $this->fence('classic', $src); };
+        if (preg_match('/[\x{E000}\x{E001}]/u', $src) || !mb_check_encoding($src, 'UTF-8')) return $whole();
+        $toks = $this->tokenize($src);
+        if ($toks === null) return $whole();
+
+        // Segments: groups of lines at whose ends nothing is open.
+        $segments = []; $cur = []; $depth = [];
+        foreach ($toks as $t) {
+            if ($t[0] === 'nl' && !$depth) { $segments[] = $cur; $cur = []; continue; }
+            $cur[] = $t;
+            if ($t[0] !== 'tok') continue;
+            $x = $t[1];
+            if (isset($this->spans[$x]) || isset($this->blocks[$x]) || isset(self::HEADINGS[$x]) || isset($this->pairs[$x])) $depth[] = $x;
+            elseif ($depth) {
+                $top = end($depth);
+                if (($x === '[/]' && isset($this->spans[$top])) || ($x === '[-]' && isset($this->blocks[$top])) || (isset(self::HEADINGS[$top]) && self::HEADINGS[$top][1] === $x)
+                    || (($this->pairs[$top] ?? null) === $x)) array_pop($depth);
+            }
+        }
+        $segments[] = $cur;
+
+        $out = []; $pending = null;                         // $pending: classic lines waiting for one common block
+        $flush = function () use (&$out, &$pending) { if ($pending !== null) { $out[] = $this->fence('classic', implode("\n", $pending)); $pending = null; } };
+        foreach ($segments as $seg) {
+            $this->last['segments']++;
+            $plain = implode('', array_map(static fn($t) => $t[1], $seg));
+            $ng = null;
+            foreach ([false, true] as $generic) {
+                $try = $this->segment($seg, $generic);
+                if ($try !== null && $this->toClassic($try) === $plain) { $ng = $try; break; }
+            }
+            if ($ng === null) { $this->last['classic']++; $this->last['classicChars'] += strlen($plain); $pending[] = $plain; continue; }
+            $flush(); $out[] = $ng;
+        }
+        $flush();
+        $result = implode("\n", $out);
+        return $this->toClassic($result) === $src ? $result : $whole();
+    }
+
+    /** @return ?array<int,array{0:string,1:string}> null: an HTML section is not closed */
+    private function tokenize(string $src): ?array
+    {
+        $toks = []; $at = 0; $n = strlen($src);
+        $text = static function (string $s) use (&$toks) { if ($s !== '') $toks[] = ['text', $s]; };
+        while ($at < $n) {
+            if (!preg_match($this->tokenRe, $src, $m, PREG_OFFSET_CAPTURE, $at)) { $text(substr($src, $at)); break; }
+            [$tok, $pos] = $m[0];
+            $text(substr($src, $at, $pos - $at));
+            $at = $pos + strlen($tok);
+            if ($tok === '[h:]') {
+                $end = strpos($src, '[:h]', $at);
+                if ($end === false) return null;
+                $toks[] = ['raw', '[h:]' . substr($src, $at, $end - $at) . '[:h]'];
+                $at = $end + 4;
+            } elseif ($tok === '[:h]') return null;
+            elseif ($tok === "\n") $toks[] = ['nl', "\n"];
+            elseif (isset($this->tokens[$tok]) || in_array($tok, [']]]]', ']]]', ']]'], true)) $toks[] = ['tok', $tok];
+            else $toks[] = ['piece', $tok];
+        }
+        return $toks;
+    }
+
+    /** One segment in the NG notation, or null if it uses something this stage has no form for. */
+    private function segment(array $seg, bool $generic): ?string
+    {
+        $out = ''; $stack = []; $n = count($seg);
+        $lineStart = static function () use (&$out) { return $out === '' || $out[strlen($out) - 1] === "\n"; };
+        $lineEnd = static fn(int $i) => $i + 1 >= $n || $seg[$i + 1][0] === 'nl';
+        $onlyFences = static function () use (&$stack) { foreach ($stack as $s) if ($s[0] !== 'fence') return false; return true; };
+        $guard = static function () use (&$out) {            // "word:" or "!" directly before a bracket would change its meaning
+            if (preg_match('/:[a-z][a-z0-9-]*\z/', $out, $m)) $out = substr($out, 0, -strlen($m[0])) . '\\' . $m[0];
+            elseif ($out !== '' && $out[strlen($out) - 1] === '!' && (strlen($out) < 2 || $out[strlen($out) - 2] !== '\\')) $out = substr($out, 0, -1) . '\\!';
+        };
+        $close = function (int $i, string $openTok, string $closeTok) use ($seg, $n): ?int {      // index of the token that closes $seg[$i]
+            $depth = 0;
+            for ($k = $i + 1; $k < $n; $k++) {
+                if ($seg[$k][0] !== 'tok') continue;
+                $x = $seg[$k][1];
+                $opens = $closeTok === '[-]' ? isset($this->blocks[$x]) : ($closeTok === '[/]' ? isset($this->spans[$x]) : $x === $openTok);
+                if ($opens) $depth++;
+                elseif ($x === $closeTok) { if ($depth === 0) return $k; $depth--; }
+            }
+            return null;
+        };
+        for ($i = 0; $i < $n; $i++) {
+            [$type, $s] = $seg[$i];
+            if ($type === 'nl') { $out .= "\n"; continue; }
+            if ($type === 'text') { $out .= $this->escape($s, $lineStart(), $i + 1 < $n ? $seg[$i + 1] : null); continue; }
+            if ($type === 'raw') {
+                $body = substr($s, 4, -4);
+                if ($lineStart() && $lineEnd($i) && $onlyFences() && strlen($body) >= 2 && $body[0] === "\n" && substr($body, -1) === "\n") {
+                    $out .= $this->fence('html', substr($body, 1, -1));
+                } else {
+                    if ($body === '' || $body[0] === '`' || substr($body, -1) === '`') return null;
+                    $ticks = str_repeat('`', 1 + (preg_match_all('/`+/', $body, $m) ? max(array_map('strlen', $m[0])) : 0));
+                    $out .= $ticks . $body . $ticks . '{=html}';
+                }
+                continue;
+            }
+            if ($type === 'piece') {
+                $ng = $this->piece($s);
+                if ($ng === null) return null;
+                $guard(); $out .= $ng;
+                continue;
+            }
+            // ---- a token of the table
+            if (isset(self::HEADINGS[$s])) {
+                [$level, $closeTok] = self::HEADINGS[$s];
+                $end = $close($i, $s, $closeTok);
+                if ($end === null) return null;
+                $oneLine = true; for ($k = $i + 1; $k < $end; $k++) if ($seg[$k][0] === 'nl') $oneLine = false;
+                if ($lineStart() && $lineEnd($end) && $oneLine && $onlyFences()) { $out .= str_repeat('#', $level) . ' '; $stack[] = ['heading', $closeTok, '']; }
+                else { $out .= ':h' . $level . '['; $stack[] = ['heading', $closeTok, ']']; }
+                continue;
+            }
+            if (isset($this->spans[$s])) {
+                $name = $this->spans[$s];
+                if (!$generic && isset(self::DELIMS[$name])) { $out .= self::DELIMS[$name]; $stack[] = ['span', '[/]', self::DELIMS[$name]]; }
+                else { $out .= ':' . $name . '['; $stack[] = ['span', '[/]', ']']; }
+                continue;
+            }
+            if (isset($this->blocks[$s])) {
+                $end = $close($i, $s, '[-]');
+                if ($end === null) return null;
+                if ($lineStart() && $lineEnd($end) && $onlyFences()) { $out .= ':::' . $this->blocks[$s] . "\n"; $stack[] = ['fence', '[-]', "\n:::"]; }
+                else { $out .= ':' . $this->blocks[$s] . '['; $stack[] = ['block', '[-]', ']']; }
+                continue;
+            }
+            if ($s === '[_]' && $lineStart() && $lineEnd($i)) { $out .= '---'; continue; }
+            $top = $stack ? end($stack) : null;
+            if ($top !== null && $top[1] === $s) { $out .= $top[2]; array_pop($stack); continue; }
+            return null;                                        // a close that closes nothing, or a construct of a later stage
+        }
+        return $stack ? null : $out;
+    }
+
+    /** A piece in brackets that is not a token: reference, placeholder or plain text. */
+    private function piece(string $piece): ?string
+    {
+        if (isset(self::PLACEHOLDERS[$piece])) return self::PLACEHOLDERS[$piece];
+        $inner = substr($piece, 1, -1);
+        $pos = strrpos($inner, ':');
+        $target = $pos === false ? $inner : substr($inner, $pos + 1);
+        $name = explode('?', $target, 2)[0];
+        $type = $name === '' ? null : ($this->typeOf)($name);
+        if ($type === null) return $piece;                      // plain text in brackets
+        if (strpbrk($target, '|\\') !== false) return null;
+        $bang = in_array($type, self::EMBEDS, true) ? '!' : '';
+        if ($pos === false) return $bang . '[[' . $target . ']]';
+        $human = substr($inner, 0, $pos);
+        if ($human === '$$$' && $type === 'p') return '![[' . $target . ']]';
+        if ($human === '' || trim($human, ':') === '') {
+            $colons = strlen($human) + 1;
+            return isset(self::LAYOUTS[$colons]) ? $bang . '[[' . $target . '|' . self::LAYOUTS[$colons] . ']]' : null;
+        }
+        if ($human[0] === ':') {
+            $rest = substr($human, 1);
+            return ($rest !== '' && $rest[0] !== ':') ? $bang . '[[' . $target . '|' . $this->escapeText($rest) . '|button]]' : null;
+        }
+        if (in_array($human, self::LAYOUTS, true)) return null;
+        return $bang . '[[' . $target . '|' . $this->escapeText($human) . ']]';
+    }
+
+    private function escapeText(string $s): string { return str_replace(['\\', '|'], ['\\\\', '\\|'], $s); }
+
+    /** Plain classic text as NG text: characters that would be notation get a backslash. */
+    private function escape(string $s, bool $lineStart, ?array $next): string
+    {
+        $s = str_replace(['(¨', '¨)'], ["\u{E000}", "\u{E001}"], $s);
+        $s = preg_replace('/[\\\\*`^~]|_(?=_)|(?<=_)_|=(?==)|(?<==)=|\{(?=\{)|:(?=[a-z][a-z0-9-]*\[)/', '\\\\$0', $s);
+        $s = preg_replace('/(?<=\n)(?=#{1,3} |:::|---(?:\n|$))/', '\\\\', $s);
+        if ($lineStart && preg_match('/^(#{1,3} |:::)/', $s)) $s = '\\' . $s;
+        if ($lineStart && preg_match('/^---(\n|$)/', $s) && ($next === null || $next[0] === 'nl' || strlen($s) > 3)) $s = '\\' . $s;
+        return str_replace(["\u{E000}", "\u{E001}"], ['\\[', '\\]'], $s);
+    }
+
+    /** A block ":::name" around lines kept as they are; more colons if a line inside looks like a closing line. */
+    private function fence(string $name, string $body): string
+    {
+        $colons = 3;
+        if (preg_match_all('/^(:{3,})(?:html|classic)?[ \t]*$/m', $body, $m)) $colons = 1 + max(array_map('strlen', $m[1]));
+        $c = str_repeat(':', $colons);
+        return $c . $name . "\n" . $body . "\n" . $c;
+    }
+
+    // ================================================================ NG -> classic
+
+    public function toClassic(string $ng): string
+    {
+        $s = str_replace("\r\n", "\n", $ng);
+        // 1. Blocks whose lines are kept as they are.
+        $kept = [];
+        $lines = explode("\n", $s); $outLines = []; $count = count($lines);
+        for ($i = 0; $i < $count; $i++) {
+            if (preg_match('/^(:{3,})(html|classic)$/', $lines[$i], $m)) {
+                for ($k = $i + 1; $k < $count && $lines[$k] !== $m[1]; $k++);
+                if ($k < $count) {
+                    $body = implode("\n", array_slice($lines, $i + 1, $k - $i - 1));
+                    $kept[] = $m[2] === 'html' ? "[h:]\n" . $body . "\n[:h]" : $body;
+                    $outLines[] = "\u{E000}" . (count($kept) - 1) . "\u{E001}";
+                    $i = $k; continue;
+                }
+            }
+            $outLines[] = $lines[$i];
+        }
+        $s = implode("\n", $outLines);
+
+        // 2. Everything else, left to right.
+        $out = ''; $stack = []; $n = strlen($s); $i = 0;
+        $top = static function () use (&$stack) { return $stack ? $stack[count($stack) - 1] : null; };
+        $delims = ['**', '__', '~~', '==', '*', '~', '^'];
+        $nameOfDelim = array_flip(self::DELIMS);
+        while ($i < $n) {
+            $ch = $s[$i];
+            $start = $i === 0 || $s[$i - 1] === "\n";
+            if ($ch === '\\' && $i + 1 < $n && strpos(self::PUNCT, $s[$i + 1]) !== false) {
+                $out .= $s[$i + 1] === '[' ? '(¨' : ($s[$i + 1] === ']' ? '¨)' : $s[$i + 1]);
+                $i += 2; continue;
+            }
+            if ($ch === "\u{E000}"[0] && preg_match('/\G\x{E000}(\d+)\x{E001}/u', $s, $m, 0, $i) && isset($kept[(int)$m[1]])) { $out .= $kept[(int)$m[1]]; $i += strlen($m[0]); continue; }
+            if ($start) {
+                if (preg_match('/\G(#{1,3}) /', $s, $m, 0, $i)) {
+                    $open = array_search(strlen($m[1]), array_map(static fn($h) => $h[0], self::HEADINGS), true);
+                    $out .= $open; $stack[] = ['heading', self::HEADINGS[$open][1]]; $i += strlen($m[0]); continue;
+                }
+                if (preg_match('/\G:::([a-z][a-z0-9-]*)\n/', $s, $m, 0, $i) && isset($this->blockOf[$m[1]])) { $out .= $this->blockOf[$m[1]]; $stack[] = ['fence', '[-]']; $i += strlen($m[0]); continue; }
+            }
+            if ($ch === "\n") {
+                $t = $top();
+                if ($t && $t[0] === 'heading' && $t[1] !== null && ($t[2] ?? '') !== ']') { $out .= $t[1]; array_pop($stack); $t = $top(); }
+                if ($t && $t[0] === 'fence' && preg_match('/\G\n:::(?=\n|$)/', $s, $m, 0, $i)) { $out .= '[-]'; array_pop($stack); $i += 4; continue; }
+                $out .= "\n"; $i++; continue;
+            }
+            if ($ch === '`') {
+                $run = strspn($s, '`', $i);
+                $from = $i + $run; $end = false;
+                while (($p = strpos($s, str_repeat('`', $run), $from)) !== false) {
+                    $len = strspn($s, '`', $p);
+                    if ($len === $run) { $end = $p; break; }
+                    $from = $p + $len;
+                }
+                if ($end !== false) {
+                    $body = substr($s, $i + $run, $end - $i - $run);
+                    if (substr($s, $end + $run, 7) === '{=html}') { $out .= '[h:]' . $body . '[:h]'; $i = $end + $run + 7; continue; }
+                    if (isset($this->spanOf['mono']) && strpos($body, "\n") === false) { $out .= $this->spanOf['mono'] . str_replace(['[', ']'], ['(¨', '¨)'], $body) . '[/]'; $i = $end + $run; continue; }
+                }
+                $out .= str_repeat('`', $run); $i += $run; continue;
+            }
+            if (($ch === '!' || $ch === '[') && preg_match('/\G(!?)\[\[([^\[\]\n|]+)((?:\|(?:\\\\.|[^\[\]\n\\\\|])*)*)\]\]/', $s, $m, 0, $i)) {
+                $out .= $this->reference($m[1] === '!', $m[2], $m[3]); $i += strlen($m[0]); continue;
+            }
+            if ($ch === '{' && preg_match('/\G\{\{[a-z!]+\}\}/', $s, $m, 0, $i) && ($ph = array_search($m[0], self::PLACEHOLDERS, true)) !== false) { $out .= $ph; $i += strlen($m[0]); continue; }
+            if ($ch === ':' && preg_match('/\G:([a-z][a-z0-9-]*)\[/', $s, $m, 0, $i)) {
+                $name = $m[1]; $open = null; $closeTok = null;
+                if (isset($this->spanOf[$name])) { $open = $this->spanOf[$name]; $closeTok = '[/]'; }
+                elseif (isset($this->blockOf[$name])) { $open = $this->blockOf[$name]; $closeTok = '[-]'; }
+                elseif (preg_match('/^h([123])$/', $name, $hm)) { $open = str_repeat('[', 5 - (int)$hm[1]); $closeTok = self::HEADINGS[$open][1]; }
+                if ($open !== null) { $out .= $open; $stack[] = ['dir', $closeTok, ']']; $i += strlen($m[0]); continue; }
+            }
+            if ($ch === '[' && preg_match('/\G\[[^\[\]\n]*\]/', $s, $m, 0, $i)) {
+                $out .= $this->isClassicMeaning($m[0]) ? '(¨' . substr($m[0], 1, -1) . '¨)' : $m[0];
+                $i += strlen($m[0]); continue;
+            }
+            if ($ch === ']') {
+                $t = $top();
+                if ($t && $t[0] === 'dir') { $out .= $t[1]; array_pop($stack); $i++; continue; }
+                $out .= ']'; $i++; continue;
+            }
+            if (strpos('*_~=^', $ch) !== false) {
+                $t = $top();
+                if ($t && $t[0] === 'delim' && substr($s, $i, strlen($t[2])) === $t[2]) { $out .= '[/]'; array_pop($stack); $i += strlen($t[2]); continue; }
+                foreach ($delims as $d) {
+                    if (substr($s, $i, strlen($d)) !== $d || !isset($this->spanOf[$nameOfDelim[$d]])) continue;
+                    $rest = strpos($s, "\n\n", $i); $rest = substr($s, $i + strlen($d), ($rest === false ? $n : $rest) - $i - strlen($d));
+                    if (strpos($rest, $d) === false) continue;
+                    $out .= $this->spanOf[$nameOfDelim[$d]]; $stack[] = ['delim', '[/]', $d]; $i += strlen($d); continue 2;
+                }
+            }
+            if ($start && preg_match('/\G---(?=\n|$)/', $s, $m, 0, $i) && isset($this->tokens['[_]'])) { $out .= '[_]'; $i += 3; continue; }
+            $out .= $ch; $i++;
+        }
+        $t = $top();
+        if ($t && $t[0] === 'heading') $out .= $t[1];
+        return $out;
+    }
+
+    private function reference(bool $bang, string $target, string $rest): string
+    {
+        $parts = $rest === '' ? [] : array_map(static fn($p) => preg_replace('/\\\\(.)/', '$1', $p), preg_split('/(?<!\\\\)\|/', substr($rest, 1)));
+        if (!$parts) {
+            $name = explode('?', $target, 2)[0];
+            return ($bang && ($this->typeOf)($name) === 'p') ? '[$$$:' . $target . ']' : '[' . $target . ']';
+        }
+        if (count($parts) === 1 && ($colons = array_search($parts[0], self::LAYOUTS, true)) !== false) return '[' . str_repeat(':', $colons) . $target . ']';
+        if (count($parts) === 2 && $parts[1] === 'button') return '[:' . $parts[0] . ':' . $target . ']';
+        return '[' . implode('|', $parts) . ':' . $target . ']';
+    }
+
+    /** Would this piece in brackets mean something in the classic notation (a token, a placeholder, a reference)? */
+    private function isClassicMeaning(string $piece): bool
+    {
+        if (isset($this->tokens[$piece]) || isset(self::PLACEHOLDERS[$piece]) || in_array($piece, ['[h:]', '[:h]', '[/]', '[-]'], true)) return true;
+        $inner = substr($piece, 1, -1);
+        $pos = strrpos($inner, ':');
+        $name = explode('?', $pos === false ? $inner : substr($inner, $pos + 1), 2)[0];
+        return $name !== '' && ($this->typeOf)($name) !== null;
+    }
+}

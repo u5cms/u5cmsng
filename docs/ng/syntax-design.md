@@ -6,7 +6,7 @@
 
 u5CMS NG gets a syntax of its own for page text. Its core is Markdown; objects are referred to in one unmistakable form, `[[name]]`; everything else is a named block or span. The update converts the texts of a site: a text is stored in the new notation only if converting it back gives the original text, character for character. The classic notation remains in two places only: in what page PHP prints while a page is built, and inside clearly marked remainders the update could not convert.
 
-**State** Design, planned for 1.1. Nothing on this page is in 1.0.0-alpha.1 yet, except the survey at the end, which was measured with it.
+**State** Design, planned for 1.1. The first stage of the converter exists and is tested ([Build order](#build-order)); the renderer, the update and the backend do not use it yet, so no site's texts change.
 
 ## Why
 
@@ -62,6 +62,16 @@ The classic notation is a table of replacements. That makes it short to type and
 | A character that would otherwise be notation | `(¨ ¨)` for brackets | a backslash before it: `\[`, `\*` |
 | Text the update could not convert | | `:::classic` … `:::`, unchanged inside |
 
+Details that decide how a text reads:
+
+| Rule | Example |
+|---|---|
+| A block written with `:::name` contains exactly the lines between its two marks. | `[c]Mon to Fri[-]` is `:::center`, `Mon to Fri`, `:::` on three lines. |
+| A span or block that does not fit its Markdown or line form has a general form, `:name[text]`. | `Before [[[x]]] after` is `Before :h2[x] after`; `[i][b]x[/][/]` is `:italic[:bold[x]]`. |
+| HTML inside a line is written between backticks with `{=html}` after them. | ``Total: `<b>12</b>`{=html} items`` |
+| Brackets around something that is not an object are text. | `Price [1]` stays `Price [1]`; typed anew, `[contact]` is text and `[[contact]]` the link. |
+| Text between backticks is literal. | `` `[b]` `` shows the characters `[b]` in monospaced type. |
+
 Names of layouts, blocks and spans are English words; the syntax helpers in the backend insert them, so nobody has to remember them.
 
 ## What the update does
@@ -103,8 +113,8 @@ Measured with `php tests/ng-syntax-survey.php` on NG 1.0.0-alpha.1, over the pag
 
 | Step | Verified by |
 |---|---|
-| 1. Converter both ways for spans, headings, references and sections | Round trip of every text of the test sites and of generated texts with every construct of the table above. |
-| 2. Lists, tables, blocks, forms, record commands, a site's own definitions | The same, plus the copy-over test with identical HTML before and after. |
+| 1. Converter both ways for spans, headings, references, placeholders, blocks closed by `[-]` and HTML sections. **Done** (`src/Syntax/Converter.php`) | `php tests/ng-syntax-roundtrip.php`: 37 named cases, 5 cases of text typed in the new notation, all 131 page texts of the three test sites and 20 000 generated texts come back character for character. Without a `:::classic` block: 88 of 131 texts (32 of 47, 27 of 42, 29 of 42). What remains classic at this stage: forms, tables, lists, and the pairs of step 2. |
+| 2. Lists, tables, quotations, preformatted text, blocks that open on a click, abbreviations, anchors, forms, record commands, a site's own pairs | The same, plus the copy-over test with identical HTML before and after. |
 | 3. The renderer reads the new notation; the update step converts | Copy-over test on the three seeds and on the 12.9.5 tree; pixel comparison unchanged. |
 | 4. Backend: syntax helpers, visual editor, preview, version restore, **Convert back** | Backend browser test. |
 | 5. Handbook in the new notation | Every example on a handbook page is rendered by a test. |

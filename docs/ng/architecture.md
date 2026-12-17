@@ -71,6 +71,7 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | `tests/ng-backend-browser.py NG_URL [SHOTS] [CLASSIC_URL]` | Sign-in, edit, preview, save, versions, conflict, visual round trip on every page, typing in the visual editor, object lifecycle, `:dat` additions, code export, a form submitted in a real browser on NG and classic pages, form data and system views. |
 
 | `php tests/ng-sitecheck.php SITE_ROOT` | The site check with prepared faults: lost references, navigation, media without file or alternative text, offline targets, languages, reachability; what must not be reported. |
+| `php tests/ng-syntax-roundtrip.php SITE_ROOT [DATABASE ...]` | The converter between the classic and the NG notation: named cases, every page text of the site, 20 000 generated texts; each must come back character for character. Prints the share converted without a classic block. |
 | `php tests/ng-syntax-survey.php SITE_ROOT [DATABASE]` | Not a test: counts the constructs of the classic notation in a site's texts and the texts that are not well formed. |
 | `php tests/ng-mobile-translate.php` | The reader for the classic mobile script: stock scripts since 12.7, changed styles, scripts with other code, broken input. |
 | `php tests/ng-responsive-migration.php SITE_ROOT` | The update step `responsive-layout` in nine situations on an installed scratch site. |

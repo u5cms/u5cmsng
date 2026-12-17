@@ -17,7 +17,7 @@ Besides these, NG must be able to do everything classic u5CMS is documented to d
 | Responsive pages by stylesheet, at every width, without a mobile script | Done. [Small screens](responsive.md) | 1.0 |
 | One renderer for page markup, objects and record lists | Done. [Architecture](architecture.md) | 1.0 |
 | An update whose steps are recorded and safe to repeat | Done. [Update an installation](upgrade.md) | 1.0 |
-| A syntax of its own: Markdown at the core, one form for objects, named blocks; the update converts a site's texts and proves each conversion | Designed and surveyed on the test sites. [The NG syntax: design](syntax-design.md) | 1.1 |
+| A syntax of its own: Markdown at the core, one form for objects, named blocks; the update converts a site's texts and proves each conversion | Designed; the first of five stages is built: the converter for spans, headings, references and sections, exact on every test text. Not yet used by the renderer or the update. [The NG syntax: design](syntax-design.md) | 1.1 |
 | Every tutorial for classic u5CMS and the conference site played through on NG, each step easier or as easy | Listed. [Parity](parity.md#tutorials-played-through) | 1.1 |
 | Sign-in with OpenID Connect, for the backend and for protected pages | Not yet | 1.2 |
 | Sign-in with SAML, started from NG's own sign-in page | The SAML bridge of the classic backend works through `u5admin/`; NG's sign-in page does not start it | 1.2 |

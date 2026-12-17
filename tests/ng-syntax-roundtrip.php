@@ -1,0 +1,130 @@
+<?php
+/*
+ * The converter between the classic and the NG notation (src/Syntax/Converter.php).
+ *
+ *   php tests/ng-syntax-roundtrip.php SITE_ROOT [DATABASE ...]
+ *
+ * 1. Named cases: a classic text gives the expected NG text and comes back.
+ * 2. Every page text of the site (and of each further DATABASE of the same
+ *    account) comes back character for character; the share converted
+ *    without a ":::classic" block is printed.
+ * 3. Generated texts - tokens, references, punctuation and line breaks in
+ *    random order, well formed or not - come back character for character.
+ * Reads only.
+ */
+if (PHP_SAPI !== 'cli' || empty($argv[1]) || !is_file($argv[1] . '/bootstrap.php')) { fwrite(STDERR, "usage: php tests/ng-syntax-roundtrip.php SITE_ROOT [DATABASE ...]\n"); exit(2); }
+$root = realpath($argv[1]);
+chdir($root);
+$_SERVER += ['REQUEST_URI' => '/', 'HTTP_HOST' => 'localhost', 'SERVER_NAME' => 'localhost'];
+require $root . '/bootstrap.php';
+
+use U5\App;
+use U5\Text;
+use U5\Syntax\Converter;
+
+$pass = $fail = 0;
+$check = function ($ok, $what, $detail = '') use (&$pass, &$fail) {
+    if ($ok) { $pass++; echo "PASS $what\n"; } else { $fail++; echo "FAIL $what " . (is_string($detail) ? $detail : json_encode($detail, JSON_UNESCAPED_UNICODE)) . "\n"; }
+};
+
+// ---- 1. named cases, with the syntax table of the standard site and a few objects
+$table = [['[b]', '[/]'], ['[i]', '[/]'], ['[u]', '[/]'], ['[x]', '[/]'], ['[h]', '[/]'], ['[m]', '[/]'], ['[up]', '[/]'], ['[dn]', '[/]'], ['[hot]', '[/]'], ['[<]', '[/]'], ['[>]', '[/]'], ['[v]', '[/]'],
+    ['[c]', '[-]'], ['[r]', '[-]'], ['[j]', '[-]'], ['[n]', '[-]'], ['[!]', '[-]'], ['[[[[', ']]]]'], ['[[[', ']]]'], ['[[', ']]'], ['[/]', ''], ['[-]', ''], ['[_]', ''],
+    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[?:]', '[:?]'], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
+$types = ['start' => 'p', 'contact' => 'p', 'sneaker' => 'i', 'album' => 'a', 'film' => 'v', 'terms' => 'd', 'partner' => 'e', 'dat' => 's', 'footer' => 'p'];
+$c = new Converter($table, static fn($n) => $types[$n] ?? null);
+$cases = [
+    'main title'                         => ['[[[[Welcome]]]]', '# Welcome'],
+    'subtitle and under-subtitle'        => ["[[[Courses]]]\n[[Dates]]", "## Courses\n### Dates"],
+    'bold and italic'                    => ['A [b]bold[/] and an [i]italic[/] word', 'A **bold** and an *italic* word'],
+    'bold around italic'                 => ['[b]very [i]much[/] so[/]', '**very *much* so**'],
+    'italic directly around bold'        => ['[i][b]x[/][/]', ':italic[:bold[x]]'],
+    'underlined, crossed out, marked'    => ['[u]a[/] [x]b[/] [h]c[/]', '__a__ ~~b~~ ==c=='],
+    'superscript and subscript'          => ['m[up]2[/] and H[dn]2[/]O', 'm^2^ and H~2~O'],
+    'spans without a Markdown form'      => ['[hot]new[/] [<]big[/] [m]code[/]', ':hot[new] :larger[big] :mono[code]'],
+    'title with a span'                  => ['[[[[The [i]new[/] hall]]]]', '# The *new* hall'],
+    'title inside a line'                => ['Before [[[x]]] after', 'Before :h2[x] after'],
+    'link to a page'                     => ['See [contact] or [write to us:contact].', 'See [[contact]] or [[contact|write to us]].'],
+    'link with a query'                  => ['[more:start?x=1]', '[[start?x=1|more]]'],
+    'picture and album on the page'      => ["[sneaker]\n[album]", "![[sneaker]]\n![[album]]"],
+    'picture with a layout'              => ['[:::sneaker] [::::::sneaker]', '![[sneaker|right small]] ![[sneaker|right large]]'],
+    'included page'                      => ['[$$$:footer]', '![[footer]]'],
+    'button'                             => ['[:Register now:contact]', '[[contact|Register now|button]]'],
+    'document and link object with text' => ['[Terms (PDF):terms], [our partner:partner]', '[[terms|Terms (PDF)]], [[partner|our partner]]'],
+    'record command'                     => ['[list course town:dat]', '[[dat|list course town]]'],
+    'text in brackets stays text'        => ['Price [1] and [see below]', 'Price [1] and [see below]'],
+    'placeholders'                       => ['[_pagename_] in [_language_]', '{{pagename}} in {{language}}'],
+    'centred block on its lines'         => ["[c]Opening hours\nMon to Fri[-]\nNext", ":::center\nOpening hours\nMon to Fri\n:::\nNext"],
+    'block inside a line'                => ['a [r]b[-] c', 'a :right[b] c'],
+    'block that starts with a picture'    => ["[j][sneaker] A [b]shoe[/] is\n\nfootwear.[-]", ":::justify\n![[sneaker]] A **shoe** is\n\nfootwear.\n:::"],
+    'note with a bold word'              => ['[n]Please [b]register[/] early.[-]', ":::note\nPlease **register** early.\n:::"],
+    'separator'                          => ["above\n[_]\nbelow", "above\n---\nbelow"],
+    'HTML section on its lines'          => ["[h:]\n<div class=\"x\">\n<?php echo 1; ?>\n</div>\n[:h]", ":::html\n<div class=\"x\">\n<?php echo 1; ?>\n</div>\n:::"],
+    'HTML inside a line'                 => ['Total: [h:]<b>12</b>[:h] items', 'Total: `<b>12</b>`{=html} items'],
+    'HTML with a backtick'               => ['[h:]<code>a`b</code>[:h]', '``<code>a`b</code>``{=html}'],
+    'references in HTML stay as typed'   => ["[h:]\n<p>[sneaker] [b]x[/]</p>\n[:h]", ":::html\n<p>[sneaker] [b]x[/]</p>\n:::"],
+    'characters that are notation'       => ['2 * 3 = 6, a_b, ~5, x^2, C:\\dir, `tick`', '2 \\* 3 = 6, a_b, \\~5, x\\^2, C:\\\\dir, \\`tick\\`'],
+    'a line that looks like a title'     => ['# not a title', '\\# not a title'],
+    'brackets written out'               => ['(¨b¨) is bold', '\\[b\\] is bold'],
+    'a word and a colon before brackets' => ['see note:hot[1]', 'see note\\:hot[1]'],
+    'a list stays classic for now'       => ["Intro\n[u:]\n---one---\n---two---\n[:u]\nOutro", "Intro\n:::classic\n[u:]\n---one---\n---two---\n[:u]\n:::\nOutro"],
+    'a stray close stays classic'        => ["fine [b]x[/]\nstray [/] here\nfine", "fine **x**\n:::classic\nstray [/] here\n:::\nfine"],
+    'an open HTML section stays classic' => ["a\n[h:]<p>", ":::classic\na\n[h:]<p>\n:::"],
+    'classic text with a line of colons' => ["[u:]\n:::\n[:u]", "::::classic\n[u:]\n:::\n[:u]\n::::"],
+];
+foreach ($cases as $what => [$classic, $ng]) {
+    $got = $c->toNg($classic);
+    $check($got === $ng && $c->toClassic($got) === $classic, $what, ['ng' => $got, 'back' => $c->toClassic($got)]);
+}
+// What an author types in the NG notation reads as intended.
+$typed = [
+    'code in backticks is literal'             => ['Type `[b]` for bold', 'Type [m](¨b¨)[/] for bold'],
+    'brackets that would be a token are text'  => ['A [b] in the text', 'A (¨b¨) in the text'],
+    'a name in brackets is not a reference'    => ['Call [contact] now', 'Call (¨contact¨) now'],
+    'a lone asterisk is an asterisk'           => ['5 * 3', '5 * 3'],
+    'an unknown block name is text'            => [":::nothing\nx\n:::", ":::nothing\nx\n:::"],
+];
+foreach ($typed as $what => [$ng, $classic]) $check($c->toClassic($ng) === $classic, $what, $c->toClassic($ng));
+
+// ---- 2. the texts of the site(s)
+$db = App::get()->db();
+$dbs = array_slice($argv, 2) ?: [null];
+foreach ($dbs as $name) {
+    if ($name !== null) $db->pdo()->exec('USE `' . str_replace('`', '', $name) . '`');
+    $conv = Converter::forSite(App::get());
+    $n = $exact = $clean = 0; $chars = $kept = 0; $not = []; $with = [];
+    foreach ($db->all("SELECT * FROM resources WHERE deleted!=1 AND typ='p' ORDER BY name") as $r) {
+        for ($i = 1; $i <= 5; $i++) {
+            $src = str_replace("\r\n", "\n", Text::decode((string)$r['content_' . $i]));
+            if (trim($src) === '') continue;
+            $n++;
+            $ng = $conv->toNg($src);
+            if ($conv->toClassic($ng) === $src) $exact++; else $not[] = $r['name'] . '_' . $i;
+            $chars += $conv->last['chars']; $kept += $conv->last['classicChars'];
+            if ($conv->last['classic'] === 0) $clean++; else $with[] = $r['name'] . '_' . $i;
+        }
+    }
+    $label = $name ?? 'site';
+    $check($n > 0 && $exact === $n, "$label: all $n page texts come back character for character", $not);
+    echo sprintf("     %s: %d of %d texts without a classic block (%.1f %%), %.1f %% of the characters converted\n     with a classic block: %s\n",
+        $label, $clean, $n, $n ? 100 * $clean / $n : 0, $chars ? 100 * ($chars - $kept) / $chars : 0, implode(' ', $with));
+}
+
+// ---- 3. generated texts
+mt_srand(20261217);
+$atoms = ['[b]', '[i]', '[u]', '[x]', '[h]', '[m]', '[up]', '[dn]', '[hot]', '[/]', '[/]', '[/]', '[c]', '[n]', '[-]', '[-]', '[[[[', ']]]]', '[[[', ']]]', '[[', ']]', '[_]',
+    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]',
+    "\n", "\n", "\n", "\n\n", ' ', ' ', 'word', 'Zürich', '*', '**', '_', '__', '~', '~~', '=', '==', '^', '`', '``', '\\', '[', ']', '(¨', '¨)', '{{', '}}', '!', ':', ':bold', ':::', ':::html', ':::classic',
+    '# ', '## ', '---', '|', '<b>', '&amp;', '{=html}', '€', '日本'];
+$bad = []; $rounds = 20000; $fenced = 0;
+for ($k = 0; $k < $rounds; $k++) {
+    $len = mt_rand(1, 14); $s = '';
+    for ($j = 0; $j < $len; $j++) $s .= $atoms[mt_rand(0, count($atoms) - 1)];
+    $ng = $c->toNg($s);
+    if ($c->toClassic($ng) !== $s) { $bad[] = $s; if (count($bad) >= 3) break; }
+    if ($c->last['classic'] ?? 0) $fenced++;
+}
+$check(!$bad, "$rounds generated texts come back character for character", $bad);
+echo sprintf("     %.1f %% of the generated texts needed a classic block (they are mostly not well formed)\n", 100 * $fenced / $rounds);
+echo "--- $pass passed, $fail failed ---\n";
+exit($fail ? 1 : 0);
