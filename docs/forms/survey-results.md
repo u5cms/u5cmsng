@@ -1,6 +1,6 @@
 # Turn a survey into a reviewed results table
 
-[Documentation home](../README.md) · [Forms and exports](../forms.md)
+[Documentation home](../README.md) · [Forms and exports](../ng/forms.md)
 
 ## Summary
 
@@ -82,7 +82,7 @@ Keep the same source, selection and status when adding columns. The full table a
 
 ## Using an existing spreadsheet
 
-For an existing spreadsheet, **Form data** also offers **import from Excel**. The importer accepts tab-separated data with a header row. Remove the system status column from the pasted data and check the target form name. Match the form's machine field names and inspect the imported records' status before including them in a reviewed view. See [forms and exports](../forms.md#view-and-export-the-result) for the reverse journey.
+For an existing spreadsheet, **Form data** also offers **import from Excel**. The importer accepts tab-separated data with a header row. Remove the system status column from the pasted data and check the target form name. Match the form's machine field names and inspect the imported records' status before including them in a reviewed view. See [forms and exports](../ng/forms.md) for the reverse journey.
 
 ## If the result differs
 
@@ -93,6 +93,6 @@ For an existing spreadsheet, **Form data** also offers **import from Excel**. Th
 | The image is missing | Check that uploads are enabled for the installation, the file type is permitted and the upload completed before submission. Test image access with an intended reader. |
 | A value is missing in a translated form | Check the input's `name` and the option's stored `value` in both languages. |
 
-For linked list and detail pages, use the [course directory](../dat.md). The [DAT reference](../dat/parameters.md) explains all fourteen positions. The original [form-rendering tutorial](https://yuba.ch/r/rendertutorial/rendertutorial_en.pdf) illustrates the progression with a jazz survey.
+For linked list and detail pages, use the [course directory](../ng/form-records.md#a-directory-with-a-page-for-each-record). The [DAT reference](../dat/parameters.md) explains all fourteen positions. The original [form-rendering tutorial](https://yuba.ch/r/rendertutorial/rendertutorial_en.pdf) illustrates the progression with a jazz survey.
 
 Continue with [Scenario 2, a list that contributors can edit](manage-entries.md). There the contributor can change a saved response directly.

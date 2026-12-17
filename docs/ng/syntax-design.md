@@ -98,6 +98,8 @@ A record command shows records of a form on a page. The classic notation gives i
 | `if`, `then` | l, m | A condition on the field, and the text shown in place of the value when it holds. |
 | `html` | n | How HTML in the data is treated (0 to 5; `!` turns addresses into links). |
 | `table` | NG only | Column titles separated by commas. The records are shown as a table; stands for the HTML of the table and for `before`, `after` and `between`, and cannot be combined with them. |
+| `list` | NG only | The text between the fields of an entry. The records are shown as a list; stands for the HTML of the list and for `before`, `after` and `between`, and cannot be combined with them or with `table`. |
+| `link` | NG only | The name of a page. The first field of each record becomes a link to that page, which gets the number of the record and shows it with `id="?"`. Needs `table` or `list`. |
 | `actions` | NG only | `edit`, `delete` or both, separated by a comma, each optionally with the word to show (`edit=change`). Adds a last column to the table with the links that open a record in its form and delete it. Needs `table`. |
 
 ### Forms the NG notation has of its own

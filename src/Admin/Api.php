@@ -218,6 +218,7 @@ final class Api
         $where = 'formname=?';
         $args = [$form];
         if (($in['status'] ?? '') !== '') { $where .= ' AND status=?'; $args[] = (int)$in['status']; }
+        if (($in['format'] ?? '') === 'csv') self::recordsCsv($form, $db->all("SELECT * FROM formdata WHERE $where ORDER BY id", $args), (string)($in['status'] ?? ''));
         $limit = min(500, max(1, (int)($in['limit'] ?? 100)));
         $offset = max(0, (int)($in['offset'] ?? 0));
         $total = (int)$db->value("SELECT COUNT(*) FROM formdata WHERE $where", $args);
@@ -232,7 +233,52 @@ final class Api
                 'ip' => explode(' ', (string)$r['ip'])[0], 'fields' => array_map([Text::class, 'decode'], $rec)]
                 + (!empty($in['raw']) ? ['raw' => bin2hex((string)$r['headcsv'] . "\n" . (string)$r['datacsv'])] : []);
         }
-        self::json(['ok' => true, 'total' => $total, 'columns' => array_keys($columns), 'records' => $out]);
+        self::json(['ok' => true, 'total' => $total, 'columns' => self::answersFirst(array_keys($columns)), 'records' => $out]);
+    }
+
+    /** What visitors answered comes first; the switches a form sends along (who gets which e-mail) come last. */
+    private static function answersFirst(array $fields): array
+    {
+        $switch = static fn($f) => in_array($f, ['in2my', 'em2cu', 'em2me'], true);
+        return array_values(array_merge(array_filter($fields, static fn($f) => !$switch($f)), array_filter($fields, $switch)));
+    }
+
+    /**
+     * The records of a form as one table for a spreadsheet: UTF-8 with a byte
+     * order mark, semicolons, one column per field that any record has. A cell
+     * a spreadsheet would run as a formula is written as text.
+     */
+    private static function recordsCsv(string $form, array $rows, string $status): void
+    {
+        $fields = [];
+        $records = [];
+        foreach ($rows as $r) {
+            $rec = array_map([Text::class, 'decode'], Dat::record($r));
+            foreach (array_keys($rec) as $k) $fields[$k] = true;
+            $records[] = [$r, $rec];
+        }
+        $fields = self::answersFirst(array_keys($fields));
+        $cell = static function ($v): string {
+            $v = str_replace(["\r\n", "\r"], "\n", (string)$v);
+            if ($v !== '' && strpbrk($v[0], "=+-@\t") !== false && !is_numeric($v)) $v = "'" . $v;
+            return preg_match('/[";\n]/', $v) ? '"' . str_replace('"', '""', $v) . '"' : $v;
+        };
+        $line = static fn(array $cells): string => implode(';', array_map($cell, $cells)) . "\r\n";
+        $out = "\xEF\xBB\xBF" . $line(array_merge(['ID', 'Status', 'Notes', 'User'], array_map(static fn($f) => str_replace('_mandatory', '*', $f), $fields), ['Sent', 'IP']));
+        foreach ($records as [$r, $rec]) {
+            $cells = [(int)$r['id'], (int)$r['status'], str_replace(',.', ';', Text::decode((string)$r['notes'])), Text::decode((string)$r['authuser'])];
+            foreach ($fields as $f) $cells[] = $rec[$f] ?? '';
+            $cells[] = date('Y-m-d H:i:s', (int)$r['time']);
+            $cells[] = explode(' ', (string)$r['ip'])[0];
+            $out .= $line($cells);
+        }
+        $file = preg_replace('/[^A-Za-z0-9_-]/', '', $form) . ($status !== '' ? '-status' . (int)$status : '') . '-' . date('Ymd-His') . '.csv';
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $file . '"');
+        header('Cache-Control: no-store');
+        header('X-Content-Type-Options: nosniff');
+        echo $out;
+        exit;
     }
 
     /** The site check: what visitors or editors would stumble over (see SiteCheck). */

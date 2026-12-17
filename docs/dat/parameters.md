@@ -1,10 +1,10 @@
 # DAT parameter reference
 
-[Course directory exercise](../dat.md) · [Documentation home](../README.md)
+[Course directory exercise](../ng/form-records.md#a-directory-with-a-page-for-each-record) · [Documentation home](../README.md)
 
 ## Summary
 
-A DAT command has up to fourteen positions, separated by vertical bars. The form object's name and the requested fields determine the source. The other positions select records and control their display. Start with the [working list and detail pages](../dat.md#enter-and-display-two-courses), then change one position at a time.
+A DAT command has up to fourteen positions, separated by vertical bars. The form object's name and the requested fields determine the source. The other positions select records and control their display. Start with the [working list and detail pages](../ng/form-records.md#a-directory-with-a-page-for-each-record), then change one position at a time.
 
 **For** form authors who already have saved records. **Version** stable 12.10.3 and 12.10.4; tutorial and fixed recipes rechecked on 12.10.20. **Scope** the `:dat` command in a page source. The [recipe page](recipes.md) adds a table, different separators, conditional output and staff review against a known four-record dataset.
 

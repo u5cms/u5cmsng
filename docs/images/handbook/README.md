@@ -21,8 +21,6 @@ These PNGs show the actual interface and results of the handbook's practice exer
 | [09 — Survey step one](09-survey-step-one.png) | Alex's address and workshop | [Multipage survey](../../forms/multipage-surveys.md) |
 | [10 — Survey step two](10-survey-step-two.png) | Remembered address and final-step answers | [Multipage survey](../../forms/multipage-surveys.md) |
 | [11 — Two exports](11-survey-export-links.png) | Starts and finishes have separate xls links | [Match the exports](../../forms/multipage-surveys.md#3-match-the-two-exports) |
-| [12 — DAT list](12-dat-course-list.png) | Two saved courses as links | [Course directory](../../dat.md) |
-| [13 — DAT detail](13-dat-course-detail.png) | The selected course's own values | [Course directory](../../dat.md) |
 | [14 — DAT recipes](14-dat-recipes.png) | Table, latest reference, separators and non-answer label | [Recipes](../../dat/recipes.md) |
 | [15 — PHP field report](15-gfdf-report.png) | A missing field versus a present, empty answer | [`gfdf`](../../forms/gfdf.md) |
 | [16 — Staff review](16-review-note-and-status.png) | Status and Notes on the same row | [Review a record](../../dat/recipes.md#3-combine-a-staff-note-with-a-status) |

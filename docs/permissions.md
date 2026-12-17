@@ -82,7 +82,7 @@ The corresponding independent SQL exercise observed:
 
 All stored owners were unchanged after the exercise. Another form's record remained outside the selected form, and an unverified identity could not use the central allowance. The lesson is that changing scope changes an access decision, while the underlying submission continues to record its original owner.
 
-For a worked example on real pages, build the [personal course list and detail view](dat.md#show-each-contributor-their-own-courses).
+For a worked example on real pages, build the [list of each visitor's own courses](ng/form-records.md#each-visitors-own-records).
 
 ## Central SELF administration
 
@@ -119,4 +119,4 @@ See the 12.10.46 release notes for shared storage requirements.
 
 Test a person's own record, a colleague's record, another organisation, a subdomain, a different form and a disallowed record state. Check both the visible list and the actual edit/delete action. A filtered display alone does not establish authorisation.
 
-The [laboratory](labs/README.md) explains how to repeat the nine-case ownership exercise. [SELF technical details](onlymine.md) cover the DAT filter and optional site writer; [forms](forms.md) covers submission and storage behaviour.
+The [laboratory](labs/README.md) explains how to repeat the nine-case ownership exercise. [SELF technical details](onlymine.md) cover the DAT filter and optional site writer; [forms](ng/forms.md) covers submission and storage behaviour.

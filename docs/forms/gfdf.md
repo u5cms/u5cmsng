@@ -1,6 +1,6 @@
 # Read a saved form field with PHP (`gfdf`)
 
-[Handbook](../README.md) · [Questionnaire](../questionnaires.md) · [DAT without PHP](../dat.md)
+[Handbook](../README.md) · [Questionnaire](../questionnaires.md) · [DAT without PHP](../ng/form-records.md)
 
 ## Summary
 
@@ -8,7 +8,7 @@
 
 **For** authors permitted to run PHP on CMS pages. **Version** exercised on stable 12.10.20 with the normal CMS database connection and encoding. **You need** the [four questionnaire responses](../questionnaires.md), an administrator and a practice installation that permits PHP page execution.
 
-For an ordinary list or table, use [DAT](../dat.md). Use this pattern when you need a calculation or another operation that requires PHP. `gfdf` is example code, not a built-in function that appears merely by entering its name.
+For an ordinary list or table, use [DAT](../ng/form-records.md). Use this pattern when you need a calculation or another operation that requires PHP. `gfdf` is example code, not a built-in function that appears merely by entering its name.
 
 ## 1. Prepare one private report page
 

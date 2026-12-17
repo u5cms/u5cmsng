@@ -28,7 +28,7 @@ The merged handbook also passed the repository's stable acceptance workflow with
 
 ## Course directory with DAT
 
-The [DAT exercise](../dat.md) and its [parameter examples](../dat/parameters.md) supply the actual page sources for a separate browser check. The walkthrough creates those pages on its disposable site and signs in two accounts. Each submits a course through the ordinary form. The check follows the resulting list and detail links, checks personal and signed-out access, and reads the fixed sort, limit and replacement examples. An address without an ID can select the first matching course. The test keeps that behaviour visible.
+The [DAT exercise](../ng/form-records.md) and its [parameter examples](../dat/parameters.md) supply the actual page sources for a separate browser check. The walkthrough creates those pages on its disposable site and signs in two accounts. Each submits a course through the ordinary form. The check follows the resulting list and detail links, checks personal and signed-out access, and reads the fixed sort, limit and replacement examples. An address without an ID can select the first matching course. The test keeps that behaviour visible.
 
 The [DAT browser check](../../tests/documentation-dat.cjs) runs as part of the same walkthrough below. The original 40-scenario result above retains its historical baseline.
 

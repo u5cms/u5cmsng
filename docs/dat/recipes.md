@@ -1,6 +1,6 @@
 # DAT recipes you can check against four records
 
-[Handbook](../README.md) · [DAT tutorial](../dat.md) · [All fourteen parameters](parameters.md)
+[Handbook](../README.md) · [DAT tutorial](../ng/form-records.md) · [All fourteen parameters](parameters.md)
 
 ## Summary
 
@@ -71,7 +71,7 @@ This picture captures the change before refreshing the data view. The row can re
 
 ![The actual DAT result after review: three rows remain new and Sample A appears in the staff-reviewed list.](../images/handbook/17-reviewed-dat-result.png)
 
-Notes matching is a substring match. It is an editorial selection mechanism, not a separate account permission. Anyone allowed to read `evaluationdat` receives the rows its commands select. For personal records, use [SELF on both list and detail pages](../dat.md#show-each-contributor-their-own-courses).
+Notes matching is a substring match. It is an editorial selection mechanism, not a separate account permission. Anyone allowed to read `evaluationdat` receives the rows its commands select. For personal records, use [SELF on both list and detail pages](../ng/form-records.md#each-visitors-own-records).
 
 ## 4. Learn the positions by changing one
 
@@ -89,8 +89,8 @@ Do not sort with `eventdate_mandatory ASC` or `useful_mandatory DESC`: submitted
 
 | Task | Complete example |
 | --- | --- |
-| Link each row to a detail page | [Course directory](../dat.md#enter-and-display-two-courses) |
-| Display only the current person's rows | [Personal course pages](../dat.md#show-each-contributor-their-own-courses) |
+| Link each row to a detail page | [Course directory](../ng/form-records.md#a-directory-with-a-page-for-each-record) |
+| Display only the current person's rows | [Each visitor's own records](../ng/form-records.md#each-visitors-own-records) |
 | Display a user-uploaded image or file link | [Upload result pages](../forms/uploads.md) |
 | Let contributors edit/delete their entries | [Equipment list](../forms/manage-entries.md) |
 | Run code over a packed field | [`gfdf` report](../forms/gfdf.md) |

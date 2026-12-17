@@ -1,6 +1,6 @@
 # Reopen a personal or shared form with MF and MFS
 
-[Documentation home](../README.md) · [Forms and exports](../forms.md) · [Editable lists](manage-entries.md)
+[Documentation home](../README.md) · [Forms and exports](../ng/forms.md) · [Editable lists](manage-entries.md)
 
 ## Summary
 

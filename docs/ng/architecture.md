@@ -49,7 +49,7 @@ flowchart TD
 
 ## The renderer
 
-`Markup::render()` keeps the classic algorithm step by step, because stored pages depend on its exact string behaviour: raw `[h:]` sections; escaping, line breaks and the ordered `inserts` definitions for everything else; clean-up and automatic paragraphs; then every remaining `[…]` token that names an object. `Objects` replaces the repeated branches of the classic file with tables that map the number of leading colons to size and position. `Dat` is a native port of the `:dat` command with the [NG additions](dat.md).
+`Markup::render()` keeps the classic algorithm step by step, because stored pages depend on its exact string behaviour: raw `[h:]` sections; escaping, line breaks and the ordered `inserts` definitions for everything else; clean-up and automatic paragraphs; then every remaining `[…]` token that names an object. `Objects` replaces the repeated branches of the classic file with tables that map the number of leading colons to size and position. `Dat` is a native port of the `:dat` command with the [NG additions](form-records.md).
 
 ## Writing from the NG backend
 
@@ -76,6 +76,7 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | `python3 tests/ng-tutorial-edit-own-data.py NG_URL [SHOTS]` | A tutorial carried out in a browser in the NG notation: an intranet form its user opens again and sends again; a list with entries added, changed and deleted. |
 | `python3 tests/ng-tutorial-conference.py NG_URL MAIL_DIR [SHOTS]` | The conference site from a new installation, with three people in a browser and captured e-mail: login, abstract with file, registration, reviewer assigned, score, acceptance, public list. |
 | `python3 tests/ng-tutorial-tabs-expander.py NG_URL [SHOTS]` | Two tutorials carried out in a browser in the NG notation: tabs in a row, expandable items, the button for all. |
+| `python3 tests/ng-handbook-forms-records.py NG_URL [SHOTS]` | A course form, a list whose entries open a detail page, order and choice by an answer, own records, what the form handler refuses, the records in the backend and as a CSV file read back cell by cell. |
 | `python3 tests/ng-tutorial-form-fields.py NG_URL [SHOTS]` | A form with every kind of field written one per line, in a browser: refused when filled in wrongly in five ways, accepted when right, the stored record read back. |
 | `php tests/ng-syntax-store.php SITE_ROOT` | The store of NG texts and the update step `syntax`: nothing stored changes, a text comes back as typed, a text changed elsewhere is derived again, a site set back stays set back. |
 | `php tests/ng-syntax-survey.php SITE_ROOT [DATABASE]` | Not a test: counts the constructs of the classic notation in a site's texts and the texts that are not well formed. |

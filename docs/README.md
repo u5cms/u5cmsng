@@ -20,11 +20,24 @@ This handbook explains how to install, update, edit and maintain a website with 
 | I want to… | Guide |
 | --- | --- |
 | Edit a page with live preview, in source or visually | [The backend](ng/backend.md) |
+| Write texts: titles, lists, links, pictures, blocks | [Write in the NG notation](ng/syntax.md) |
 | Upload or delete a picture, a document or album pictures | [The backend: upload a file](ng/backend.md#upload-a-file) |
 | Find the pages that use an object | [The backend: find where an object is used](ng/backend.md#find-where-an-object-is-used) |
+| Find what is broken or missing on the whole site | [The backend: check the whole site](ng/backend.md#check-the-whole-site) |
+| Put text behind tabs or titles that open | [Tabs and expandable items](ng/tabs-expandable.md) |
 | See a page as phone, tablet and desktop, and find content that does not fit | [Small screens: find content that does not fit](ng/responsive.md#find-content-that-does-not-fit) |
 | Adjust the look on phones and narrow windows | [Small screens](ng/responsive.md) |
-| Sort and filter a list of form records in the page | [`:dat` in NG](ng/dat.md) |
+
+## Forms and records
+
+| I want to… | Guide |
+| --- | --- |
+| Build a form: every kind of field, and what the site accepts | [Forms](ng/forms.md) |
+| Show what visitors sent on a page, as a list or a table | [Show the records of a form on a page](ng/form-records.md) |
+| Build a directory with a page for each record | [A directory with a page for each record](ng/form-records.md#a-directory-with-a-page-for-each-record) |
+| Sort the records or show only some | [Order and choose by an answer](ng/form-records.md#order-and-choose-by-an-answer) |
+| Take the records to a spreadsheet | [Take the records to a spreadsheet](ng/form-records.md#take-the-records-to-a-spreadsheet) |
+| Run a conference with registration, abstracts and review | [Run a conference site](ng/conference.md) |
 
 ## Reference for the classic components
 
@@ -33,8 +46,8 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 | Topic | Pages |
 | --- | --- |
 | Writing pages | [Your first page](first-page.md) · [Editing and formatting](editing.md) · [Pages, navigation and the homepage](navigation.md) · [Images and documents](media.md) · [Rename a resource](renaming.md) |
-| Forms | [Registration form](forms.md) · [Questionnaires](questionnaires.md) · [Statistics](statistics.md) · [Multipage surveys](forms/multipage-surveys.md) · [Form uploads](forms/uploads.md) · [Revisable entries](forms/manage-entries.md) · [`gfdf`](forms/gfdf.md) · [Calendar](calendar.md) · [DynaForm](dynaform.md) |
-| Records in pages | [Display records with DAT](dat.md) · [DAT recipes](dat/recipes.md) · [DAT parameters](dat/parameters.md) |
+| Forms | [Questionnaires](questionnaires.md) · [Statistics](statistics.md) · [Multipage surveys](forms/multipage-surveys.md) · [Form uploads](forms/uploads.md) · [Revisable entries](forms/manage-entries.md) · [`gfdf`](forms/gfdf.md) · [Calendar](calendar.md) · [DynaForm](dynaform.md) |
+| Records in pages, in the classic notation | [DAT recipes](dat/recipes.md) · [DAT parameters](dat/parameters.md) |
 | Mail | [Personalised serial mail](serial-mail.md) · [Email delivery](email.md) · [Authenticated messaging](authenticated-messaging.md) |
 | Accounts and access | [Accounts, permissions and SELF records](permissions.md) · [Trusted browsers](trusted-browsers.md) · [SAML](saml.md) · [Login host policy](login-host-policy.md) |
 | Running a site | [Configuration](configuration.md) · [Stylesheets](stylesheets.md) · [Search and indexing](search-indexing.md) · [Updates, backups and recovery](updates-backups.md) · [Server monitoring](server-monitoring.md) |
@@ -46,12 +59,7 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 | Understand how NG is built and run its tests | [Architecture and tests](ng/architecture.md) |
 | Know what a version number promises | [Version numbers](ng/versioning.md) |
 | See what is planned and what is done | [Roadmap](ng/roadmap.md) |
-| Write texts in the NG notation | [Write in the NG notation](ng/syntax.md) |
-| Build a form: every kind of field | [Forms](ng/forms.md) |
-| Show what visitors sent with a form on a page | [Show the records of a form on a page](ng/form-records.md) |
 | Let a user change an answer, or keep a list of entries | [Let users edit what they sent](ng/edit-own-data.md) |
-| Put text behind tabs or titles that open | [Tabs and expandable items](ng/tabs-expandable.md) |
-| Run a conference with registration, abstracts and review | [Run a conference site](ng/conference.md) |
 | Read the design of the NG syntax and how the update converts texts | [The NG syntax: design](ng/syntax-design.md) |
 | Check that NG can do what classic u5CMS is documented to do | [Parity with classic u5CMS](ng/parity.md) |
 | Write a handbook page | [Documentation guide](documentation-guide.md) · [Topic template](_templates/topic.md) |

@@ -32,7 +32,7 @@ After the update, the texts of a site are written in the NG notation: Markdown f
 | A form, a group of fields, the fields | `:::form` … `:::`, inside it `:::fieldset Legend` … `:::`, inside that `:::fields` with one line per field, such as `Name*: text` ([step by step](form-records.md)) |
 | HTML | A line that is HTML from its first to its last character is taken as it is: `<table class="x">`. Inside a line, a tag such as `<b>`, `<span class="x">`, `<br>` or `<a href="…">` is HTML and the text around it is text. |
 | Several lines of HTML or PHP, scripts | `:::html`, the code, then `:::`; a piece inside a line that is not a single tag: `` `<script>go()</script>`{=html} `` |
-| Records of a form, as a list or as a table | `{{dat fields="name*,town" form="orders"}}`, `{{dat fields="name*,town" form="orders" table="Name,Town"}}` ([step by step](form-records.md)); with links to change and delete, add `actions="edit,delete"` ([step by step](edit-own-data.md)) |
+| Records of a form, as a list or as a table | `{{dat fields="name*,town" form="orders"}}`, `{{dat fields="name*,town" form="orders" table="Name,Town"}}` ([step by step](form-records.md)); with links to change and delete, add `actions="edit,delete"` ([step by step](edit-own-data.md)); as a list whose entries open a page for one record, `list=", " link="page"` ([step by step](form-records.md#a-directory-with-a-page-for-each-record)) |
 | Page name, language, site address, site mail | `{{pagename}}`, `{{language}}`, `{{myurl}}`, `{{mymail}}` |
 | A character that would otherwise be notation | a backslash before it: `\*`, `\#`, `\<b>` |
 

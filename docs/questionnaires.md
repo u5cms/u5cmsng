@@ -144,7 +144,7 @@ Choose **Excel (CSV)** in the data view. Import as UTF-8 with a semicolon separa
 | --- | --- |
 | Check counts, percentages and numerical summaries | [Statistics with the four practice responses](statistics.md) |
 | Publish only reviewed suggestions | [Review, publish and withdraw rows](forms/survey-results.md) |
-| Format records without PHP | [DAT](dat.md) and [DAT recipes](dat/recipes.md) |
+| Format records without PHP | [DAT](ng/form-records.md) and [DAT recipes](dat/recipes.md) |
 | Read individual values in PHP | [The `gfdf` exercise](forms/gfdf.md) |
 | Split a questionnaire into steps | [Multipage surveys and matching their exports](forms/multipage-surveys.md) |
 | Let one person revise a response | [MF and MFS](forms/mf-mfs.md) |

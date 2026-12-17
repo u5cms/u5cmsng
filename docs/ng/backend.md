@@ -83,7 +83,7 @@ The backend is laid out to show as much of the work as possible. At 1280 × 720 
 
 ## Form data
 
-Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. Export and the remaining tools open the classic form-data view.
+Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. The answers stand before the switches a form sends along. **CSV** downloads the records shown, all or those of the chosen status, as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). Statistics, mailings to the senders and deleting open the classic form-data view (**More tools**).
 
 ![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
 

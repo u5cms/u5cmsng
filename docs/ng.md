@@ -18,7 +18,7 @@ u5CMS NG is a new u5CMS that you copy over an existing installation. Signing in 
 | Edit pages in the new backend | [The NG backend](ng/backend.md) |
 | Know what behaves exactly as before and what differs deliberately | [Compatibility](ng/compatibility.md) |
 | Know how phones and narrow windows are served, and adjust it | [Small screens: responsive by stylesheet](ng/responsive.md) |
-| Sort or filter a `:dat` list by a submitted form field | [DAT additions](ng/dat.md) |
+| Show, sort and choose the records of a form on a page | [Show the records of a form on a page](ng/form-records.md) |
 | Understand the code, run the tests or continue the work | [Architecture and tests](ng/architecture.md) |
 
 ## What is new

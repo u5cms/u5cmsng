@@ -6,7 +6,7 @@
 
 Visitors fill in a form; another page shows what they sent, as a list or as a table. You need two pages and one line: `{{dat fields="name*,town" form="orders" table="Name,Town"}}`. This page builds a small survey and its result page step by step.
 
-**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.2. **You need** a backend account and a site in the NG notation.
+**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.2; `list`, `link` and the CSV file in builds of `main` after it. **You need** a backend account and a site in the NG notation.
 
 ![The result page in the editor: one line with the record command, and the table in the live preview.](../images/ng/records-table.png)
 
@@ -50,7 +50,7 @@ Give visitors the address of the page (`index.php?c=survey`). Each answer become
 
 ## 3. Look at the records
 
-Choose **Form data**, then the form. Each record has a **Status**: a new one has 1. Set the status of a record you want to release to 4; the change is saved at once.
+Choose **Form data**, then the form. Each record has a **Status**: a new one has 1. Set the status of a record you want to release to 4; the change is saved at once. **CSV** gives the records as a file for a spreadsheet: [take the records to a spreadsheet](#take-the-records-to-a-spreadsheet).
 
 ![Form data: the records of the survey with status, time and the submitted fields.](../images/ng/records-backend.png)
 
@@ -66,8 +66,12 @@ Create a second page and write a record command. `fields` and `form` are always 
 | Several fields | `fields="name*,youremail*,LikeJazz*"` |
 | An uploaded picture, 100 pixels high | `fields="name*,userupload1"` and `images="0x100"` |
 | A table | add `table="Name,E-mail,Jazz"`: one column per field, with these titles |
+| A list with one entry per record | add `list=", "`: the text between the fields of an entry |
+| A page of its own for each record | add `link="page"` to a table or a list: [a directory with a page for each record](#a-directory-with-a-page-for-each-record) |
+| In the order of an answer, or only some records | `sort="~name* ASC"`, `where="~town=Bern"`: [order and choose by an answer](#order-and-choose-by-an-answer) |
+| Only what the visitor sent | `where="SELF"`: [each visitor's own records](#each-visitors-own-records) |
 
-`table` writes the HTML of a table around the records for you. To shape the output yourself, leave it out and give the HTML with `before`, `after` and `between`:
+`table` and `list` write the HTML around the records for you. To shape the output yourself, leave them out and give the HTML with `before`, `after` and `between`:
 
 ```
 <table class="JazzTable"><tr><th>Name</th><th>E-mail</th><th>Jazz</th></tr>
@@ -77,17 +81,102 @@ Create a second page and write a record command. `fields` and `form` are always 
 
 [All parts of a record command](syntax-design.md#the-parts-of-a-record-command)
 
+## A directory with a page for each record
+
+Three pages make a directory: a form, a list, and a page that shows one record. The example collects courses.
+
+`courseentry`, the form:
+
+```
+# Add a course
+:::form
+:::fields
+thanks = courses
+Course*: text
+Town*: text
+add: submit
+:::
+:::
+```
+
+`courses`, the list. `link` names the page that shows one record; the first field of each entry becomes the link to it:
+
+```
+# Courses
+{{dat fields="course*,town*" form="courseentry" id="ALL" status="1" sort="~course* ASC" list=" / " link="coursedetail"}}
+
+[[courseentry|Add a course|button]]
+```
+
+`coursedetail`, the page for one record. `id="?"` takes the number of the record from the address the link leads to:
+
+```
+# Course
+{{dat fields="course*,town*" form="courseentry" id="?" status="1" between=" in "}}
+
+[[courses|All courses]]
+```
+
+![The list page in the editor: one record command with list and link, and the list of courses in the live preview.](../images/ng/records-list.png)
+
+| Rule | Reason |
+|---|---|
+| Give the detail page the same `status` and `where` as the list. | The detail page chooses its record anew: it shows any record of the form that the command allows, whatever number stands in the address. |
+| Do not put the detail page into the navigation. | Opened without a number it shows the first record. |
+| `link` needs `list` or `table`, and the name of a page. | With your own `before` and `after`, write the link yourself: `<a href="index.php?c=coursedetail&id=$id">`. |
+
+## Order and choose by an answer
+
+| Write | Result |
+|---|---|
+| `sort="~course* ASC"` | In the order of the answers to `course`. Text sorts by the alphabet, with accented letters among their letters when PHP has `intl`; numbers sort as numbers. |
+| `sort="~town* ASC, ~course* ASC"` | By town, then by course. |
+| `sort="~age DESC LIMIT 2"` | The two records with the highest age. |
+| `sort="id DESC"` | Newest first, by the number of the record. |
+| `where="~town*=Biel"` | Only records whose town is Biel. |
+| `where="~town*~=bie"` | Only records whose town contains the text, in capitals or small letters. |
+| `where="~age=19 && ~town*~=bie"` | Both conditions. |
+
+A field that no record has sorts as empty, and a command the database cannot carry out shows a message in its place while the rest of the page is shown.
+
+## Each visitor's own records
+
+`where="SELF"` shows the records the signed-in user sent:
+
+```
+# My courses
+{{dat fields="course*,town*" form="courseentry" id="ALL" where="SELF" status="1" table="Course,Town" link="coursedetail"}}
+```
+
+Put such a page, and the form, where only signed-in users get: on pages that ask for a login. To a visitor who is not signed in, `SELF` shows the records that were sent without signing in. Which users count as the same owner is a setting of the site: [accounts, permissions and SELF](../permissions.md).
+
+## Take the records to a spreadsheet
+
+In **Form data**, choose the form and **CSV**. The file holds the records shown: all of them, or those of the status chosen beside the button.
+
+![Form data: the records of the course form, and the CSV button beside the choice of status.](../images/ng/records-export.png)
+
+| Property | Value |
+|---|---|
+| Columns | `ID`, `Status`, `Notes`, `User`, one column per field that any record has (a mandatory field is marked `*`), `Sent`, `IP` |
+| Format | UTF-8 with a byte order mark, semicolons between the cells, one line per record; a spreadsheet program opens it directly |
+| A cell with a semicolon, quotation marks or a line break | Stays one cell |
+| A cell that begins with `=`, `+`, `-` or `@` and is not a number | Gets an apostrophe in front, so that a spreadsheet shows it as text and does not calculate it |
+| Who gets the file | Accounts that may open **Form data** |
+
 ## If the result differs
 
 | What you see | Likely cause | What to do |
 |---|---|---|
 | Nothing where the records should be | No record has the status you ask for, or `form` is not the page name of the form. | Leave `status` out to see all records; check the name. |
-| The command shows as text | A part has a name the command does not know, or `table` is combined with `before`, `after` or `between`. | Use the names of the table above; choose `table` or your own HTML. |
+| The command shows as text | A part has a name the command does not know; `table` or `list` is combined with `before`, `after` or `between`, or with each other; `link` stands without `table` or `list`. | Use the names of the table above; choose `table`, `list` or your own HTML. |
+| The list is not in the order asked for | The field in `sort` is written differently from the form: a mandatory field needs its `*`. | Write `~course*` for a field entered as `Course*`. |
+| The own list shows records of other people | The reader is not signed in and sees what was sent without signing in. | Put the list and the form on pages that ask for a login. |
 | A notice that the e-mail could not be sent | The site has no working mail transport. The record is saved all the same. | Set up mail for the site. |
 
 ## Reference
 
 | Subject | Value |
 |---|---|
-| Verified by | `python3 tests/ng-tutorial-render-form-data.py NG_URL`: the steps of this page in a browser, with the form written as field lines and written in HTML, 25 checks, on the standard site in the NG notation |
-| Not verified | Sending of the e-mail to the visitor (the test installation has no mail transport) |
+| Verified by | `python3 tests/ng-tutorial-render-form-data.py NG_URL`: the steps 1 to 4 in a browser, with the form written as field lines and written in HTML, 25 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: the directory with list, link and detail page, order and choice by an answer, own records signed in and not signed in, the CSV file read back cell by cell, 27 checks. Both on the standard site in the NG notation. Order by text and by number, a limit, and a command the database refuses: `tests/ng-backend-browser.py` |
+| Not verified | Sending of the e-mail to the visitor (the test installation has no mail transport); own records with two user accounts, and with owners counted by domain; the CSV file opened in a spreadsheet program |

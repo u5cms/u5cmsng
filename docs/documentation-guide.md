@@ -27,13 +27,13 @@ Keep the order predictable, but omit inapplicable sections. A short task page ca
 
 Start a new page from the [topic template](_templates/topic.md). Put **For** and **Version** below the summary. Add **You need** or **Scope** when it helps someone decide whether they can follow the steps. Keep the handbook link near the title. Where a reader needs a skill taught in an earlier guide, link to its relevant step.
 
-Place the complete worked path before optional variants and evidence. In [Forms and exports](forms.md), for example, the reader can submit a name and find it in the CSV before reading how the handler validated the field.
+Place the complete worked path before optional variants and evidence. In [Forms and exports](ng/forms.md), for example, the reader can submit a name and find it in the CSV before reading how the handler validated the field.
 
 ## Choose an illustration
 
 Use a cropped screenshot for a control that is easily confused with its neighbour. Show enough of the interface for readers to locate it, use invented example content and name the relevant control in the alternative text. The [first-page guide](first-page.md#write-save-and-open) shows why the round preview control and the adjacent letter **P** need separate instructions.
 
-Use a diagram for relationships across pages, as in [the course directory](dat.md#set-up-the-exercise). Keep file contents and commands as selectable text. A reader should be able to complete the task with images hidden.
+Use a diagram for relationships across pages. Keep file contents and commands as selectable text. A reader should be able to complete the task with images hidden.
 
 ## Make a tutorial a lesson someone can follow
 

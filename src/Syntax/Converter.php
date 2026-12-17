@@ -645,16 +645,29 @@ final class Converter
                 $out .= $this->reference($m[1] === '!', $m[2], $m[3]); $i += strlen($m[0]); continue;
             }
             if ($ch === '{' && preg_match('/\G\{\{dat((?: [a-z]+="(?:\\\\.|[^"\\\\\n\[\]])*")+)\}\}/', $s, $m, 0, $i) && preg_match_all('/ ([a-z]+)="((?:\\\\.|[^"\\\\])*)"/', $m[1], $dm, PREG_SET_ORDER)) {
-                $parts = []; $known = true; $table = null; $actions = null;
+                $parts = []; $known = true; $table = null; $actions = null; $list = null; $link = null;
                 foreach ($dm as $pair) {
                     $value = preg_replace('/\\\\(.)/', '$1', $pair[2]);
                     if ($pair[1] === 'table' && $table === null) { $table = $value; continue; }
                     if ($pair[1] === 'actions' && $actions === null) { $actions = $value; continue; }
+                    if ($pair[1] === 'list' && $list === null) { $list = $value; continue; }
+                    if ($pair[1] === 'link' && $link === null) { $link = trim($value); continue; }
                     $k = array_search($pair[1], self::DAT, true);
                     if ($k === false || isset($parts[$k])) $known = false; else $parts[$k] = $value;
                 }
                 // table="Name,Town": the records as a table with these column titles - written out as the HTML and the three separators it stands for.
                 if ($table !== null && (isset($parts[5]) || isset($parts[6]) || isset($parts[7]) || !$parts)) $known = false;
+                // list=", ": the records as a list, the fields of a record joined by this text.
+                if ($list !== null && ($table !== null || isset($parts[5]) || isset($parts[6]) || isset($parts[7]) || !$parts || strpos($list, '|') !== false || strpos($list, '@@') !== false)) $known = false;
+                // link="page": the first field of each record leads to this page, which gets the number of the record (id="?" there).
+                $count = count(array_filter(array_map('trim', explode(',', $parts[0] ?? '')), static fn($x) => $x !== ''));
+                if ($link !== null && (($table === null && $list === null) || !preg_match('/^!?[a-z0-9_-]+$/i', $link) || $count < 1)) $known = false;
+                $anchor = $link !== null ? '<a class="u5recordlink" href="index.php?c=' . $link . '&id=$id">' : '';
+                $gaps = static function (string $sep) use ($anchor, $count): array {      // [before the first gap or the end, the separators]
+                    if ($anchor === '') return ['', $sep];
+                    if ($count < 2) return ['</a>', $sep];
+                    return ['', '</a>' . $sep . ($count > 2 ? str_repeat('@@' . $sep, $count - 2) : '')];
+                };
                 // actions="edit,delete" (or "edit=Change,delete=Remove"): a last column with the links to edit and to delete the record.
                 $links = '';
                 if ($actions !== null) {
@@ -667,7 +680,8 @@ final class Converter
                     }
                 }
                 if ($known) {
-                    if ($table !== null) { $parts[5] = '<tr><td>'; $parts[6] = ($links !== '' ? '</td><td>' . $links : '') . '</td></tr>'; $parts[7] = '</td><td>'; }
+                    if ($table !== null) { [$end, $sep] = $gaps('</td><td>'); $parts[5] = '<tr><td>' . $anchor; $parts[6] = $end . ($links !== '' ? '</td><td>' . $links : '') . '</td></tr>'; $parts[7] = $sep; }
+                    if ($list !== null) { [$end, $sep] = $gaps($list); $parts[5] = '<li>' . $anchor; $parts[6] = $end . '</li>'; $parts[7] = $sep; }
                     for ($k = 0, $max = max(array_keys($parts)); $k <= $max; $k++) $parts[$k] ??= '';
                     ksort($parts);
                     $cmd = '[' . implode('|', $parts) . ':dat]';
@@ -676,6 +690,7 @@ final class Converter
                         $head = $titles ? '<tr><th>' . implode('</th><th>', array_map(static fn($x) => htmlspecialchars($x, ENT_NOQUOTES, 'UTF-8'), $titles)) . '</th>' . ($links !== '' ? '<th></th>' : '') . '</tr>' : '';
                         $cmd = '[h:]<table class="table">' . $head . '[:h]' . $cmd . '[h:]</table>[:h]';
                     }
+                    if ($list !== null) $cmd = '[h:]<ul class="u5records">[:h]' . $cmd . '[h:]</ul>[:h]';
                     $out .= $cmd; $i += strlen($m[0]); continue;
                 }
                 $out .= $m[0]; $i += strlen($m[0]); continue;      // a command with a part it does not know stays text, all of it

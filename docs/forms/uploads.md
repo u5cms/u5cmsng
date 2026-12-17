@@ -1,6 +1,6 @@
 # Add form uploads and use their generated links
 
-[Documentation home](../README.md) · [Forms and exports](../forms.md) · [MF and MFS](mf-mfs.md)
+[Documentation home](../README.md) · [Forms and exports](../ng/forms.md) · [MF and MFS](mf-mfs.md)
 
 ## Summary
 
@@ -21,7 +21,7 @@ The configuration sample enables ordinary uploads and disables public Puploads. 
 
 ## Add one attachment to an existing form
 
-1. Start with the [worked registration form](../forms.md#a-worked-registration-form), using a practice page with the intended login restrictions.
+1. Start with the [worked registration form](../ng/forms.md), using a practice page with the intended login restrictions.
 2. Put this inside its `[h:]…[:h]` block, before the submit button:
 
    ```html
@@ -102,7 +102,7 @@ The two identical-looking script lines deliberately produce different numbered f
 | Save the form | The form handler stores the URL as a field value in the response's `datacsv`, alongside the other values. |
 | Show a result or reopen it | Backend views and DAT can render the stored upload value as a link; MF/MFS/edit loaders restore it into its matching widget. |
 
-For a list, use the stored upload field through [DAT](../dat.md) and its [parameter reference](../dat/parameters.md). The standard renderer recognises `userupload…` values and handles upload links. Preserve its protected-file routing; do not publish a raw storage path or construct a public URL for a protected attachment.
+For a list, use the stored upload field through [DAT](../ng/form-records.md) and its [parameter reference](../dat/parameters.md). The standard renderer recognises `userupload…` values and handles upload links. Preserve its protected-file routing; do not publish a raw storage path or construct a public URL for a protected attachment.
 
 The protected file endpoint used by the standard form-data views is `ffff.php`. Its ordinary protected-upload access is associated with backend accounts, not automatically with the person who submitted a reader form. If submitters need to download their attachments, explicitly design and test that access path. Public Pupload needs no such login and is unsuitable as a shortcut for private sharing.
 

@@ -17,11 +17,11 @@ Use these complete page sources with their linked exercises. Each text file is t
 
 | Page object | Complete source | Worked procedure |
 | --- | --- | --- |
-| `courseentry` | [Page source](pages/courseentry.txt) | [Instructions](../dat.md) |
-| `courses` | [Page source](pages/courses.txt) | [Instructions](../dat.md) |
-| `coursedetail` | [Page source](pages/coursedetail.txt) | [Instructions](../dat.md) |
-| `mycourses` | [Page source](pages/mycourses.txt) | [Instructions](../dat.md) |
-| `mycourse` | [Page source](pages/mycourse.txt) | [Instructions](../dat.md) |
+| `courseentry` | [Page source](pages/courseentry.txt) | [Instructions](../ng/form-records.md) |
+| `courses` | [Page source](pages/courses.txt) | [Instructions](../ng/form-records.md) |
+| `coursedetail` | [Page source](pages/coursedetail.txt) | [Instructions](../ng/form-records.md) |
+| `mycourses` | [Page source](pages/mycourses.txt) | [Instructions](../ng/form-records.md) |
+| `mycourse` | [Page source](pages/mycourse.txt) | [Instructions](../ng/form-records.md) |
 | `datcheck` | [Page source](pages/datcheck.txt) | [Instructions](../dat/parameters.md) |
 | `workshoppoll` | [Page source](pages/workshoppoll.txt) | [Instructions](../forms/survey-results.md) |
 | `pollresults` | [Page source](pages/pollresults.txt) | [Instructions](../forms/survey-results.md) |

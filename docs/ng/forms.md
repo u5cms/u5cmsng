@@ -6,7 +6,7 @@
 
 A form is a block `:::form` with a block `:::fields` in it: one line per field. This page lists every kind of field, what a visitor must do to have the form accepted, and where the answers go.
 
-**For** editors. **Version** NG 1.0.0-alpha.2. **You need** a backend account and a site in the NG notation. A page has one form at most.
+**For** editors. **Version** NG 1.0.0-alpha.2. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
 
 ![A form with a text field, a number, a date, choices, two boxes, a counted text, two files and a question for people.](../images/ng/form-all-fields.png)
 
@@ -75,6 +75,20 @@ In a record command a mandatory field is written with `*`: `fields="name*,userup
 | `em2cu = off`, `em2me = off`, `in2my = off` | Switch off the e-mail messages a sent form causes. |
 | `firstsaverwins =` | In a form that changes a record: the first of two people who save at once keeps the change. |
 
+## What the site accepts
+
+The browser checks a form before it is sent; the site checks it again when it arrives, whoever sent it and however.
+
+| Sent | Result |
+|---|---|
+| A form with an empty mandatory field | Not stored. In the browser the field is marked. |
+| A field the form on the page does not have | Not stored: the site compares the names that arrive with the form as it is saved. Change the form on its page, not in the browser. |
+| Text in any script, signs and emoji | Stored and shown as sent. |
+
+The records are in the backend under **Form data**, where they can be read, given a status and a note, and taken away as a CSV file. A page shows them with a record command. [Show the records of a form on a page](form-records.md)
+
+The languages of a page each have their own text of the form. Labels may differ between them; the names under which the answers are stored must be the same, so give translated fields their name with `as`.
+
 ## If the result differs
 
 | What you see | Likely cause | What to do |
@@ -83,11 +97,12 @@ In a record command a mandatory field is written with `*`: `fields="name*,userup
 | "ERROR: Pupload not available" in place of a field | Public uploads are switched off. | Set `$allowuserPuploads='yes'` in `config.php`, or use `upload`. |
 | A file type is refused | It is not among the allowed endings. | The list is in `configallowedfileextensions.php`. |
 | The form is not accepted and nothing is marked | A counted text is too short or too long, or the answer to the question is not the expected number. | Read the counter; check the question. |
+| "ERROR: Data cannot be saved" after sending | A field arrived that the saved form does not have, for example because the form was changed in one language only. | Give the fields the same names in every language. |
 
 ## Reference
 
 | Subject | Value |
 |---|---|
 | Stored as | The HTML of the fields inside the form: a label tied to each field, names with `_mandatory` for mandatory fields, the upload script, a small script for a counted text and for a mandatory box |
-| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks |
-| Not verified | `email`, `select` and `upload public` in this test (the first two are used in `tests/ng-tutorial-render-form-data.py`; the HTML of the third is checked by `tests/ng-syntax-roundtrip.php`); a date outside its range; `textarea ..200`; `captcha` with another number than 99; a counted text in a form that is opened again to change a record |
+| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: an empty mandatory field and an unknown field sent straight to the site, text in several scripts stored and read back. 27 checks |
+| Not verified | `email`, `select` and `upload public` in this test (the first two are used in `tests/ng-tutorial-render-form-data.py`; the HTML of the third is checked by `tests/ng-syntax-roundtrip.php`); a date outside its range; `textarea ..200`; `captcha` with another number than 99; a counted text in a form that is opened again to change a record; a form with different labels in two languages; protection of a public form by a challenge service (`$requireturnstileonfrontendformsave` in `config.php`), which needs keys of that service |

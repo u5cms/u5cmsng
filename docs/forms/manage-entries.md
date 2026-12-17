@@ -1,6 +1,6 @@
 # Let contributors manage their own entries
 
-[Documentation home](../README.md) · [Forms and exports](../forms.md)
+[Documentation home](../README.md) · [Forms and exports](../ng/forms.md)
 
 ## Summary
 
