@@ -27,7 +27,7 @@ After the update, the texts of a site are written in the NG notation: Markdown f
 | A picture, album, video or document on the page | `![[name]]`, with a layout `![[name|right small]]` |
 | Another page included | `![[name]]` |
 | A centred, right-aligned, justified, noted or marked block | `:::center`, `:::right`, `:::justify`, `:::note` or `:::mark`, the text, then `:::` |
-| A block that opens on a click | `:::details Title`, the text, then `:::` |
+| Tabs; items that open under their title | `:::tab Title`, the text, then `:::`; `:::details Title`, the text, then `:::`; a button for all items: `:expandall[]` ([more](tabs-expandable.md)) |
 | A form, a group of fields, the fields | `:::form` … `:::`, inside it `:::fieldset Legend` … `:::`, inside that `:::fields` with one line per field, such as `Name*: text` ([step by step](form-records.md)) |
 | HTML | A line that is HTML from its first to its last character is taken as it is: `<table class="x">`. Inside a line, a tag such as `<b>`, `<span class="x">`, `<br>` or `<a href="…">` is HTML and the text around it is text. |
 | Several lines of HTML or PHP, scripts | `:::html`, the code, then `:::`; a piece inside a line that is not a single tag: `` `<script>go()</script>`{=html} `` |

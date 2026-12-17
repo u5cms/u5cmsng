@@ -24,8 +24,8 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Tutorial | Page name there | On NG |
 |---|---|---|
 | HTML, JavaScript, jQuery, PHP | `u5ehtmlandphp` | Open |
-| List with expandable items and an expand-all button | `u5eexpander` | Open |
-| Tabs on a page | `u5etabs` | Open |
+| List with expandable items and an expand-all button | `u5eexpander` | Played through in the NG notation: items that open by themselves, one button for all. `tests/ng-tutorial-tabs-expander.py`, 15 checks with the tabs. Shorter on NG: `:expandall[]` in place of a page of one's own with style and script that is then included. Not played: items with a search hit open by themselves. [Handbook](tabs-expandable.md) |
+| Tabs on a page | `u5etabs` | Played through in the NG notation: three tabs in a row, one text at a time. Same test. Shorter on NG: tabs written one after the other form a row; the marks that join them are written by the compiler. [Handbook](tabs-expandable.md) |
 | Personalised serial mails with variables | `u5eserialmails` | Open |
 | Forms: extended functions | `u5eforms` | Open |
 | Forms: pseudo captcha | `u5ecaptcha` | Open |

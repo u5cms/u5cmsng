@@ -75,6 +75,7 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | `python3 tests/ng-tutorial-render-form-data.py NG_URL [SHOTS]` | A tutorial carried out in a browser in the NG notation: build a form, send it as three visitors, release a record, show the records by field, status, picture and as a table. |
 | `python3 tests/ng-tutorial-edit-own-data.py NG_URL [SHOTS]` | A tutorial carried out in a browser in the NG notation: an intranet form its user opens again and sends again; a list with entries added, changed and deleted. |
 | `python3 tests/ng-tutorial-conference.py NG_URL MAIL_DIR [SHOTS]` | The conference site from a new installation, with three people in a browser and captured e-mail: login, abstract with file, registration, reviewer assigned, score, acceptance, public list. |
+| `python3 tests/ng-tutorial-tabs-expander.py NG_URL [SHOTS]` | Two tutorials carried out in a browser in the NG notation: tabs in a row, expandable items, the button for all. |
 | `php tests/ng-syntax-store.php SITE_ROOT` | The store of NG texts and the update step `syntax`: nothing stored changes, a text comes back as typed, a text changed elsewhere is derived again, a site set back stays set back. |
 | `php tests/ng-syntax-survey.php SITE_ROOT [DATABASE]` | Not a test: counts the constructs of the classic notation in a site's texts and the texts that are not well formed. |
 | `php tests/ng-mobile-translate.php` | The reader for the classic mobile script: stock scripts since 12.7, changed styles, scripts with other code, broken input. |

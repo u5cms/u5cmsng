@@ -30,7 +30,7 @@ $check = function ($ok, $what, $detail = '') use (&$pass, &$fail) {
 // ---- 1. named cases, with the syntax table of the standard site and a few objects
 $table = [['[b]', '[/]'], ['[i]', '[/]'], ['[u]', '[/]'], ['[x]', '[/]'], ['[h]', '[/]'], ['[m]', '[/]'], ['[up]', '[/]'], ['[dn]', '[/]'], ['[hot]', '[/]'], ['[<]', '[/]'], ['[>]', '[/]'], ['[v]', '[/]'],
     ['[c]', '[-]'], ['[r]', '[-]'], ['[j]', '[-]'], ['[n]', '[-]'], ['[!]', '[-]'], ['[[[[', ']]]]'], ['[[[', ']]]'], ['[[', ']]'], ['[/]', ''], ['[-]', ''], ['[_]', ''],
-    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[:fi]', '[:fo]'], ['[?:]', '[:?]'], ['[bq:]', '[:bq]'], ['[ab]', '[/ab]'], ['[au:]', '[:au]'], ['[go:]', '[:go]'], ['[mf]', ''], ['[pr:]', '[:pr]'], ['[:fo]', ''], ['[:u]', ''], ['[:o]', ''], ['[:?]', ''], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
+    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[:fi]', '[:fo]'], ['[?:]', '[:?]'], ['[??:]', '[:??]'], ['[:??]', ''], ['[bq:]', '[:bq]'], ['[ab]', '[/ab]'], ['[au:]', '[:au]'], ['[go:]', '[:go]'], ['[mf]', ''], ['[pr:]', '[:pr]'], ['[:fo]', ''], ['[:u]', ''], ['[:o]', ''], ['[:?]', ''], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
 $types = ['start' => 'p', 'contact' => 'p', 'sneaker' => 'i', 'album' => 'a', 'film' => 'v', 'terms' => 'd', 'partner' => 'e', 'dat' => 's', 'footer' => 'p'];
 $c = new Converter($table, static fn($n) => $types[$n] ?? null);
 $cases = [
@@ -84,7 +84,11 @@ $cases = [
     'two lists, one after the other'     => ["[u:]\n---a---\n[:u]\n[u:]\n---b---\n[:u]", "- a\n:::classic\n[u:]\n---b---\n[:u]\n:::"],
     'a list written another way'         => ["[u:]---a---[:u]", ":::classic\n[u:]---a---[:u]\n:::"],
     'quotation'                          => ["[bq:]To be,\n\nor not.[:bq]", "> To be,\n>\n> or not."],
-    'block that opens on a click'        => ["[?:]Opening hours???\nMon to Fri[:?]", ":::details Opening hours\nMon to Fri\n:::"],
+    'tabs in a row'                      => ["[?:]Beethoven???Born in Bonn.[:?]\\¶\n\\¶\n[?:]Mozart???Born in [b]Salzburg[/].[:?]\\¶\n[?:]Haydn???\nBorn in Rohrau.[:?]\nAfter", ":::tab Beethoven\nBorn in Bonn.\n:::\n\n:::tab Mozart\nBorn in **Salzburg**.\n:::\n:::tab Haydn\n\nBorn in Rohrau.\n:::\nAfter"],
+    'tabs on lines of their own'         => ["[?:]One???a[:?]\n[?:]Two???b[:?]", ":::tab One\na\n:::\n:tab[Two???b]"],
+    'expandable items'                   => ["¶[??:]First question???First answer.[:??]\n¶[??:]Second???Second answer,\nin two lines.[:??]", ":::details First question\nFirst answer.\n:::\n:::details Second\nSecond answer,\nin two lines.\n:::"],
+    'a title that is a question'         => ["¶[??:]Where is it? ???In the hall.[:??]", ":::details Where is it?\nIn the hall.\n:::"],
+    'an expandable item inside a line'   => ['See [??:]more???the rest[:??] here', 'See :details[more???the rest] here'],
     'abbreviation'                       => ['[ab]Learning Management System=LMS[/ab]', ':abbr[LMS]{Learning Management System}'],
     'table with header cells'            => ["[t:]\n||    |* ZH *|* BE *||;\n||* Temp *| 22 | [more:contact] ||;\n[:t]", "|    |# ZH |# BE |\n|# Temp | 22 | [[contact|more]] |"],
     'a table with a stray bar stays'     => ["[t:]\n||a|b|\n[:t]", ":::classic\n[t:]\n||a|b|\n[:t]\n:::"],
@@ -107,6 +111,8 @@ $typed = [
     'typed HTML: a table around a command'     => ["<table id=\"t\">\n{{dat fields=\"name\" form=\"orders\" before=\"<tr><td>\" after=\"</td></tr>\"}}\n</table>", "[h:]<table id=\"t\">[:h]\n[name|orders||||<tr><td>|</td></tr>:dat]\n[h:]</table>[:h]"],
     'typed HTML: tags in a sentence'           => ['Press <kbd>Ctrl</kbd> and **S** <br> now', 'Press [h:]<kbd>[:h]Ctrl[h:]</kbd>[:h] and [b]S[/] [h:]<br>[:h] now'],
     'typed HTML: a script tag is text in a line' => ['see <script> here', 'see <script> here'],
+    'typed: tabs separated by an empty line'   => [":::tab One\na\n:::\n\n:::tab Two\nb\n:::", "[?:]One???a[:?]\\¶\n\\¶\n[?:]Two???b[:?]"],
+    'typed: a button for all expandable items' => [':expandall[Open all|Close all]', null],
     'code in backticks is literal'             => ['Type `[b]` for bold', 'Type [m](¨b¨)[/] for bold'],
     'a block of code is literal'               => ["```\nif (a[0]) *p = 1;\n```", "[pr:]if (a(¨0¨)) *p = 1;[:pr]"],
     'record command, parts in any order'       => ['{{dat form="orders" fields="name"}}', '[name|orders:dat]'],
@@ -132,7 +138,11 @@ $typed = [
     'a lone asterisk is an asterisk'           => ['5 * 3', '5 * 3'],
     'an unknown block name is text'            => [":::nothing\nx\n:::", ":::nothing\nx\n:::"],
 ];
-foreach ($typed as $what => [$ng, $classic]) $check($c->toClassic($ng) === $classic, $what, $c->toClassic($ng));
+foreach ($typed as $what => [$ng, $classic]) {
+    $got = $c->toClassic($ng);
+    if ($classic === null) $check(str_starts_with($got, '[h:]<button type="button" class="u5expandall"') && str_contains($got, 'data-open="Open all" data-shut="Close all"') && str_ends_with($got, '>Open all</button>[:h]'), $what, $got);
+    else $check($got === $classic, $what, $got);
+}
 
 // ---- 2. the texts of the site(s)
 $db = App::get()->db();
@@ -161,7 +171,7 @@ foreach ($dbs as $name) {
 // ---- 3. generated texts
 mt_srand(20261217);
 $atoms = ['[b]', '[i]', '[u]', '[x]', '[h]', '[m]', '[up]', '[dn]', '[hot]', '[/]', '[/]', '[/]', '[c]', '[n]', '[-]', '[-]', '[[[[', ']]]]', '[[[', ']]]', '[[', ']]', '[_]',
-    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[?:]', '???', '[:?]', '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]', '[a|b||:dat]', '[x|y|?|(authuser)|1|"q"|\\:dat]', '{{dat', ' form="x"', '"', '[pr:]', '[:pr]', '```',
+    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[?:]', '???', '[:?]', '[??:]', '[:??]', '¶', '\\¶', "[:?]\\¶\n[?:]", "\n¶[??:]", '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]', '[a|b||:dat]', '[x|y|?|(authuser)|1|"q"|\\:dat]', '{{dat', ' form="x"', '"', '[pr:]', '[:pr]', '```',
     "\n", "\n", "\n", "\n\n", ' ', ' ', 'word', 'Zürich', '*', '**', '_', '__', '~', '~~', '=', '==', '^', '`', '``', '\\', '[', ']', '(¨', '¨)', '{{', '}}', '!', ':', ':bold', ':::', ':::html', ':::classic',
     '# ', '## ', '---', '|', '<b>', '</b>', '<br>', '<table>', '<x', '<', '>', '<?php', '?>', '&amp;', '{=html}', '€', '日本'];
 $bad = []; $rounds = 20000; $fenced = 0;

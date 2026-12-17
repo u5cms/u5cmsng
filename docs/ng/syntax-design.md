@@ -43,7 +43,8 @@ The classic notation is a table of replacements. That makes it short to type and
 | Quotation | `[bq:]text[:bq]` | `> text` |
 | Preformatted text | `[pr:]text[:pr]` | text between two lines of three backticks; with notation in it, `:::pre` … `:::` |
 | Centred, right, justified, note, marked | `[c]text[-]`, `[r]…`, `[j]…`, `[n]…`, `[!]…` | `:::center` … `:::`, and `right`, `justify`, `note`, `mark` |
-| Block that opens on a click | `[?:]Title???text[:?]` | `:::details Title` … `:::` |
+| Tab | `[?:]Title???text[:?]`, tabs of one row joined by `\¶` at the line end | `:::tab Title` … `:::`, tabs of one row one after the other |
+| Expandable item | `¶[??:]Title???text[:??]` | `:::details Title` … `:::` |
 | Table | `[t:]`, rows `||cell|*header cell*||;`, `[:t]` | one line per row, `|cell|# header cell|` |
 | Link to a page, with the page's title or with text | `[name]`, `[text:name]` | `[[name]]`, `[[name\|text]]` |
 | Link with an address | an object of type link: `[name]`, `[text:name]` | `[[name]]`, `[[name\|text]]`; an address written out: `[text](https://example.org/)` |
@@ -106,6 +107,7 @@ Because the NG text is the source and the stored form is compiled from it, the N
 |---|---|
 | `table="Name,Town"` in a record command | The HTML of a table around the command and its three separators. |
 | `actions="edit,delete"` with `table` | A last column with the links that open a record in its form and delete it. |
+| `:expandall[Open all\|Close all]` | A button with the script that opens and closes all expandable items of the page. |
 | `:::fields` with lines such as `Name*: text`, `Town: select Bern \| Biel`, `thanks = thanks` | The HTML of the fields: a label tied to each field, the field names, `_mandatory`, hidden values, the upload script. |
 
 ## What the update does

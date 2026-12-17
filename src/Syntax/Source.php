@@ -17,6 +17,8 @@ use U5\Text;
 final class Source
 {
     public const TABLE = 'u5ng_source';
+    /** Raised when a form of the notation changes its meaning: stored NG texts are then derived again from the compiled texts. */
+    public const VERSION = 2;
     private static ?Converter $converter = null;
     private static ?bool $on = null;
 
@@ -24,8 +26,11 @@ final class Source
     public static function on(App $app): bool
     {
         if (self::$on === null) {
-            try { self::$on = $app->db()->tableExists(self::TABLE) && $app->db()->value("SELECT v FROM u5ng_meta WHERE k='notation'") === 'ng'; }
-            catch (\Throwable $e) { self::$on = false; }
+            try {
+                self::$on = $app->db()->tableExists(self::TABLE) && $app->db()->value("SELECT v FROM u5ng_meta WHERE k='notation'") === 'ng';
+                // An update brought a newer notation and its step has not run yet: derive everything again now.
+                if (self::$on && (string)$app->db()->value("SELECT v FROM u5ng_meta WHERE k='source_version'") !== (string)self::VERSION) self::sync($app);
+            } catch (\Throwable $e) { self::$on = false; }
         }
         return self::$on;
     }
@@ -76,6 +81,12 @@ final class Source
     public static function sync(App $app): array
     {
         $db = $app->db(); $conv = self::converter($app);
+        $version = null;
+        try { $version = $db->value("SELECT v FROM u5ng_meta WHERE k='source_version'"); } catch (\Throwable $e) {}
+        if ((string)$version !== (string)self::VERSION) {
+            $db->exec('DELETE FROM ' . self::TABLE);
+            try { $db->exec('REPLACE INTO u5ng_meta (k, v) VALUES (?,?)', ['source_version', (string)self::VERSION]); } catch (\Throwable $e) {}
+        }
         $have = [];
         foreach ($db->all('SELECT name, slot, source, compiled FROM ' . self::TABLE) as $r) $have[$r['name'] . "\n" . $r['slot']] = $r;
         $out = ['texts' => 0, 'derived' => 0, 'kept' => 0, 'remainder' => []];
