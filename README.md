@@ -6,7 +6,9 @@ u5CMS NG is a new u5CMS that you copy over an existing installation: UTF-8 visit
 
 ![The NG editor with the source of a page on the left and the live preview of the site on the right.](docs/images/ng/editor.png)
 
-**[Documentation & tutorials →](docs/README.md)** · [Downloads](https://github.com/u5cms/u5cms/releases) · [Branch guide](BRANCHES.md) · [u5CMS website](https://yuba.ch/u5cms/)
+**[Documentation & tutorials →](docs/README.md)** · [u5CMS website](https://yuba.ch/u5cms/)
+
+u5CMS NG is developed in this repository, [u5cms/u5cmsng](https://github.com/u5cms/u5cmsng), on the branch `main`. It is a project of its own, separate from the repository of the classic u5CMS line; the release notes of earlier versions and the branch guide in this tree describe that classic line and are kept as history.
 
 ## Documentation and tutorials
 

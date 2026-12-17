@@ -791,7 +791,7 @@
   function systemView(body) {
     var main = h('main', { class: 'main system' }); body.appendChild(main);
     main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, 'u5CMS NG', h('small', { text: S.boot.version })), h('span', { class: 'spacer' }),
-      h('a', { class: 'btn', href: 'https://github.com/u5cms/u5cms/blob/main/docs/README.md', target: '_blank', rel: 'noopener', text: t('help') }),
+      h('a', { class: 'btn', href: 'https://github.com/u5cms/u5cmsng/blob/main/docs/ng/backend.md', target: '_blank', rel: 'noopener', text: t('help') }),
       h('a', { class: 'btn', href: '../u5admin/', text: t('classic') })));
     var grid = h('div', { class: 'cards' }); main.appendChild(grid);
     api('report').then(function (r) {
