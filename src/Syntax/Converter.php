@@ -30,6 +30,8 @@ final class Converter
         '[bq:]' => ['quote', false], '[pr:]' => ['pre', false], '[?:]' => ['details', false], '[??:]' => ['details2', false], '[go:]' => ['goto', false],
         '[s:]' => ['share', false], '[lo:]' => ['logo', false], '[au:]' => ['auth', false], '[in:]' => ['intranetlogin', false], '[l:]' => ['url', false],
         '[#a:]' => ['anchor', false], '[#:]' => ['anchorlink', false], '[ab]' => ['abbr', false], '[ac]' => ['acronym', false], '[ca:]' => ['caption', false]];
+    /** The parts of a record command, [a|b|c|...:dat], in their order. */
+    private const DAT = ['fields', 'form', 'id', 'where', 'status', 'before', 'after', 'between', 'sort', 'breaks', 'images', 'if', 'then', 'html'];
     private const SINGLES = ['[mf]' => 'editable', '[mfs]' => 'editable-shared', '[_]' => 'separator'];
     private const HEADINGS = ['[[[[' => [1, ']]]]'], '[[[' => [2, ']]]'], '[[' => [3, ']]']];
     private const LAYOUTS = [1 => 'left large', 2 => 'left scroll', 3 => 'right small', 4 => 'centre small', 5 => 'centre scroll', 6 => 'right large', 7 => 'centre large'];
@@ -251,8 +253,19 @@ final class Converter
             }
             if (isset($this->spans[$s])) {
                 $name = $this->spans[$s];
-                if (!$generic && isset(self::DELIMS[$name])) { $out .= self::DELIMS[$name]; $stack[] = ['span', '[/]', self::DELIMS[$name]]; }
-                else { $out .= ':' . $name . '['; $stack[] = ['span', '[/]', ']']; }
+                $d = self::DELIMS[$name] ?? null;
+                if ($d !== null && !$generic) {
+                    // The Markdown form only where it reads back the same: not empty, within one paragraph,
+                    // not inside a span of the same kind, not directly inside one written with the same character unless that one is longer.
+                    $end = $close($i, $s, '[/]');
+                    $ok = $end !== null && $end > $i + 1;
+                    for ($k = $i + 1; $ok && $k < $end - 1; $k++) if ($seg[$k][0] === 'nl' && $seg[$k + 1][0] === 'nl') $ok = false;
+                    foreach ($stack as $open) if ($open[0] === 'span' && $open[2] === $d) $ok = false;
+                    $parent = $stack ? end($stack) : null;
+                    if ($ok && $parent && $parent[0] === 'span' && $parent[2] !== ']' && $parent[2][0] === $d[0] && ($parent[3] ?? -1) === strlen($out) && strlen($parent[2]) <= strlen($d)) $ok = false;
+                    if ($ok) { $out .= $d; $stack[] = ['span', '[/]', $d, strlen($out)]; continue; }
+                }
+                $out .= ':' . $name . '['; $stack[] = ['span', '[/]', ']'];
                 continue;
             }
             if (isset($this->blocks[$s])) {
@@ -265,6 +278,11 @@ final class Converter
             if ($s === '[_]' && $lineStart() && $lineEnd($i)) { $out .= '---'; continue; }
             if (isset($this->singles[$s])) { $out .= ':' . $this->singles[$s] . '[]'; continue; }
             $spaceThenEnd = static fn(int $k) => $lineEnd($k) || ($seg[$k + 1][0] === 'text' && trim($seg[$k + 1][1], " \t") === '' && $lineEnd($k + 1));
+            if ($s === '[pr:]' && !$generic && isset($this->pairs[$s]) && ($end = $close($i, $s, $this->pairs[$s])) !== null && $lineStart() && $lineEndWs($end) && $onlyFences() && $end > $i + 1) {
+                $body = ''; $plainText = true;
+                for ($k = $i + 1; $k < $end; $k++) { if ($seg[$k][0] !== 'text' && $seg[$k][0] !== 'nl') $plainText = false; $body .= $seg[$k][1]; }
+                if ($plainText && !preg_match('/[\[\]\x{E000}\x{E001}]|\(¨|¨\)|^```/mu', $body)) { $out .= "```\n" . $body . "\n```"; $i = $end; continue; }
+            }
             if ($s === '[t:]' && !$generic && isset($this->pairs[$s]) && ($end = $close($i, $s, $this->pairs[$s])) !== null && $lineStart() && $spaceThenEnd($end) && $onlyFences()
                 && ($rows = $this->tableRows($seg, $i, $end)) !== null) { $out .= implode("\n", $rows); $i = $end; continue; }
             if (isset($this->pairName[$s])) {
@@ -379,6 +397,14 @@ final class Converter
         if (isset(self::PLACEHOLDERS[$piece])) return self::PLACEHOLDERS[$piece];
         $inner = substr($piece, 1, -1);
         $pos = strrpos($inner, ':');
+        if ($pos !== false && substr($inner, $pos + 1) === 'dat' && ($this->typeOf)('dat') === 's') {
+            $parts = explode('|', substr($inner, 0, $pos));
+            if (count($parts) <= count(self::DAT) && substr($inner, 0, $pos) !== '') {
+                $ng = '{{dat';
+                foreach ($parts as $k => $v) if ($v !== '' || $k === count($parts) - 1) $ng .= ' ' . self::DAT[$k] . '="' . str_replace(['\\', '"'], ['\\\\', '\\"'], $v) . '"';
+                return $ng . '}}';
+            }
+        }
         $target = $pos === false ? $inner : substr($inner, $pos + 1);
         $name = explode('?', $target, 2)[0];
         $type = $name === '' ? null : ($this->typeOf)($name);
@@ -432,6 +458,14 @@ final class Converter
         $kept = [];
         $lines = explode("\n", $s); $outLines = []; $count = count($lines);
         for ($i = 0; $i < $count; $i++) {
+            if ($lines[$i] === '```' && isset($this->pairs['[pr:]'])) {
+                for ($k = $i + 1; $k < $count && rtrim($lines[$k], " \t") !== '```'; $k++);
+                if ($k < $count && $k > $i + 1) {
+                    $kept[] = '[pr:]' . str_replace(['[', ']'], ['(¨', '¨)'], implode("\n", array_slice($lines, $i + 1, $k - $i - 1))) . '[:pr]';
+                    $outLines[] = "\u{E000}" . (count($kept) - 1) . "\u{E001}" . substr($lines[$k], 3);
+                    $i = $k; continue;
+                }
+            }
             if (preg_match('/^(:{3,})(html[ \t]*|classic)$/', $lines[$i], $m)) {
                 $html = $m[2] !== 'classic';
                 for ($k = $i + 1; $k < $count && !($lines[$k] === $m[1] || ($html && str_starts_with($lines[$k], $m[1]) && trim(substr($lines[$k], strlen($m[1])), " \t") === '')); $k++);
@@ -532,6 +566,15 @@ final class Converter
             }
             if (($ch === '!' || $ch === '[') && preg_match('/\G(!?)\[\[([^\[\]\n|]+)((?:\|(?:\\\\.|[^\[\]\n\\\\|])*)*)\]\]/', $s, $m, 0, $i)) {
                 $out .= $this->reference($m[1] === '!', $m[2], $m[3]); $i += strlen($m[0]); continue;
+            }
+            if ($ch === '{' && preg_match('/\G\{\{dat((?: [a-z]+="(?:\\\\.|[^"\\\\\n\[\]])*")+)\}\}/', $s, $m, 0, $i) && preg_match_all('/ ([a-z]+)="((?:\\\\.|[^"\\\\])*)"/', $m[1], $dm, PREG_SET_ORDER)) {
+                $parts = []; $known = true;
+                foreach ($dm as $pair) { $k = array_search($pair[1], self::DAT, true); if ($k === false || isset($parts[$k])) $known = false; else $parts[$k] = preg_replace('/\\\\(.)/', '$1', $pair[2]); }
+                if ($known) {
+                    for ($k = 0, $max = max(array_keys($parts)); $k <= $max; $k++) $parts[$k] ??= '';
+                    ksort($parts);
+                    $out .= '[' . implode('|', $parts) . ':dat]'; $i += strlen($m[0]); continue;
+                }
             }
             if ($ch === '{' && preg_match('/\G\{\{[a-z!]+\}\}/', $s, $m, 0, $i) && ($ph = array_search($m[0], self::PLACEHOLDERS, true)) !== false) { $out .= $ph; $i += strlen($m[0]); continue; }
             if ($ch === ':' && preg_match('/\G:(abbr|acronym)\[((?:\\\\.|[^\[\]\\\\\n])+)\]\{([^={}\\\\\n]+)\}/', $s, $m, 0, $i) && isset($this->pairOf[$m[1]])) {

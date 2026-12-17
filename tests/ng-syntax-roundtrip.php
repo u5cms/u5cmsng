@@ -30,7 +30,7 @@ $check = function ($ok, $what, $detail = '') use (&$pass, &$fail) {
 // ---- 1. named cases, with the syntax table of the standard site and a few objects
 $table = [['[b]', '[/]'], ['[i]', '[/]'], ['[u]', '[/]'], ['[x]', '[/]'], ['[h]', '[/]'], ['[m]', '[/]'], ['[up]', '[/]'], ['[dn]', '[/]'], ['[hot]', '[/]'], ['[<]', '[/]'], ['[>]', '[/]'], ['[v]', '[/]'],
     ['[c]', '[-]'], ['[r]', '[-]'], ['[j]', '[-]'], ['[n]', '[-]'], ['[!]', '[-]'], ['[[[[', ']]]]'], ['[[[', ']]]'], ['[[', ']]'], ['[/]', ''], ['[-]', ''], ['[_]', ''],
-    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[:fi]', '[:fo]'], ['[?:]', '[:?]'], ['[bq:]', '[:bq]'], ['[ab]', '[/ab]'], ['[au:]', '[:au]'], ['[go:]', '[:go]'], ['[mf]', ''], ['[:fo]', ''], ['[:u]', ''], ['[:o]', ''], ['[:?]', ''], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
+    ['[u:]', '[:u]'], ['[o:]', '[:o]'], ['---', '---<br />'], ['[t:]', '[:t]'], ['[fo:]', '[:fo]'], ['[:fi]', '[:fo]'], ['[?:]', '[:?]'], ['[bq:]', '[:bq]'], ['[ab]', '[/ab]'], ['[au:]', '[:au]'], ['[go:]', '[:go]'], ['[mf]', ''], ['[pr:]', '[:pr]'], ['[:fo]', ''], ['[:u]', ''], ['[:o]', ''], ['[:?]', ''], ['[h:]', '[:h]'], ['[', ']'], ['(¨', '¨)'], ['¶', '']];
 $types = ['start' => 'p', 'contact' => 'p', 'sneaker' => 'i', 'album' => 'a', 'film' => 'v', 'terms' => 'd', 'partner' => 'e', 'dat' => 's', 'footer' => 'p'];
 $c = new Converter($table, static fn($n) => $types[$n] ?? null);
 $cases = [
@@ -38,7 +38,10 @@ $cases = [
     'subtitle and under-subtitle'        => ["[[[Courses]]]\n[[Dates]]", "## Courses\n### Dates"],
     'bold and italic'                    => ['A [b]bold[/] and an [i]italic[/] word', 'A **bold** and an *italic* word'],
     'bold around italic'                 => ['[b]very [i]much[/] so[/]', '**very *much* so**'],
-    'italic directly around bold'        => ['[i][b]x[/][/]', ':italic[:bold[x]]'],
+    'italic directly around bold'        => ['[i][b]x[/][/]', '*:bold[x]*'],
+    'bold directly around italic'        => ['[b][i]x[/] y[/]', '***x* y**'],
+    'bold inside bold'                   => ['[b]a [b]b[/] c[/]', '**a :bold[b] c**'],
+    'a span over two paragraphs'         => ["[b]one\n\ntwo[/] and [i]three[/]", ":bold[one\n\ntwo] and *three*"],
     'underlined, crossed out, marked'    => ['[u]a[/] [x]b[/] [h]c[/]', '__a__ ~~b~~ ==c=='],
     'superscript and subscript'          => ['m[up]2[/] and H[dn]2[/]O', 'm^2^ and H~2~O'],
     'spans without a Markdown form'      => ['[hot]new[/] [<]big[/] [m]code[/]', ':hot[new] :larger[big] :mono[code]'],
@@ -51,7 +54,11 @@ $cases = [
     'included page'                      => ['[$$$:footer]', '![[footer]]'],
     'button'                             => ['[:Register now:contact]', '[[contact|Register now|button]]'],
     'document and link object with text' => ['[Terms (PDF):terms], [our partner:partner]', '[[terms|Terms (PDF)]], [[partner|our partner]]'],
-    'record command'                     => ['[list course town:dat]', '[[dat|list course town]]'],
+    'record command'                     => ['[course*,town|courseentry|?|(authuser)|1|<b>$id: |</b>:dat]', '{{dat fields="course*,town" form="courseentry" id="?" where="(authuser)" status="1" before="<b>$id: " after="</b>"}}'],
+    'record command with empty parts'    => ['[name|orders||||<li>|:dat]', '{{dat fields="name" form="orders" before="<li>" after=""}}'],
+    'record command with a quote mark'   => ['[name|orders|ALL|||<p class="x">|</p>||~name ASC:dat]', '{{dat fields="name" form="orders" id="ALL" before="<p class=\\"x\\">" after="</p>" sort="~name ASC"}}'],
+    'preformatted text'                  => ["[pr:]line one\n  line * two[:pr]", "```\nline one\n  line * two\n```"],
+    'preformatted text with notation'    => ["[pr:]a [b]b[/][:pr]", ":pre[a **b**]"],
     'text in brackets stays text'        => ['Price [1] and [see below]', 'Price [1] and [see below]'],
     'placeholders'                       => ['[_pagename_] in [_language_]', '{{pagename}} in {{language}}'],
     'centred block on its lines'         => ["[c]Opening hours\nMon to Fri[-]\nNext", ":::center\nOpening hours\nMon to Fri\n:::\nNext"],
@@ -93,6 +100,9 @@ foreach ($cases as $what => [$classic, $ng]) {
 // What an author types in the NG notation reads as intended.
 $typed = [
     'code in backticks is literal'             => ['Type `[b]` for bold', 'Type [m](¨b¨)[/] for bold'],
+    'a block of code is literal'               => ["```\nif (a[0]) *p = 1;\n```", "[pr:]if (a(¨0¨)) *p = 1;[:pr]"],
+    'record command, parts in any order'       => ['{{dat form="orders" fields="name"}}', '[name|orders:dat]'],
+    'an unknown part of a record command'      => ['{{dat form="orders" colour="red"}}', '{{dat form="orders" colour="red"}}'],
     'brackets that would be a token are text'  => ['A [b] in the text', 'A (¨b¨) in the text'],
     'a name in brackets is not a reference'    => ['Call [contact] now', 'Call (¨contact¨) now'],
     'a lone asterisk is an asterisk'           => ['5 * 3', '5 * 3'],
@@ -127,7 +137,7 @@ foreach ($dbs as $name) {
 // ---- 3. generated texts
 mt_srand(20261217);
 $atoms = ['[b]', '[i]', '[u]', '[x]', '[h]', '[m]', '[up]', '[dn]', '[hot]', '[/]', '[/]', '[/]', '[c]', '[n]', '[-]', '[-]', '[[[[', ']]]]', '[[[', ']]]', '[[', ']]', '[_]',
-    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[?:]', '???', '[:?]', '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]',
+    '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[?:]', '???', '[:?]', '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]', '[a|b||:dat]', '[x|y|?|(authuser)|1|"q"|\\:dat]', '{{dat', ' form="x"', '"', '[pr:]', '[:pr]', '```',
     "\n", "\n", "\n", "\n\n", ' ', ' ', 'word', 'Zürich', '*', '**', '_', '__', '~', '~~', '=', '==', '^', '`', '``', '\\', '[', ']', '(¨', '¨)', '{{', '}}', '!', ':', ':bold', ':::', ':::html', ':::classic',
     '# ', '## ', '---', '|', '<b>', '&amp;', '{=html}', '€', '日本'];
 $bad = []; $rounds = 20000; $fenced = 0;

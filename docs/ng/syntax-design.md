@@ -6,7 +6,7 @@
 
 u5CMS NG gets a syntax of its own for page text. Its core is Markdown; objects are referred to in one unmistakable form, `[[name]]`; everything else is a named block or span. The update converts the texts of a site: a text is stored in the new notation only if converting it back gives the original text, character for character. The classic notation remains in two places only: in what page PHP prints while a page is built, and inside clearly marked remainders the update could not convert.
 
-**State** Design, planned for 1.1. The converter exists for all constructs but three and is tested ([Build order](#build-order)); the renderer, the update and the backend do not use it yet, so no site's texts change.
+**State** Design, planned for 1.1. The converter exists for all constructs but one and is tested ([Build order](#build-order)); the renderer, the update and the backend do not use it yet, so no site's texts change.
 
 ## Why
 
@@ -41,7 +41,7 @@ The classic notation is a table of replacements. That makes it short to type and
 | Abbreviation, acronym | `[ab]Learning Management System=LMS[/ab]` | `:abbr[LMS]{Learning Management System}` |
 | Unordered and ordered list | `[u:]` `---item---` `[:u]`, `[o:]` … `[:o]` | `- item`, `1. item` |
 | Quotation | `[bq:]text[:bq]` | `> text` |
-| Preformatted text | `[pr:]text[:pr]` | `:::pre` … `:::` (text between two lines of three backticks is planned for text without notation in it) |
+| Preformatted text | `[pr:]text[:pr]` | text between two lines of three backticks; with notation in it, `:::pre` … `:::` |
 | Centred, right, justified, note, marked | `[c]text[-]`, `[r]…`, `[j]…`, `[n]…`, `[!]…` | `:::center` … `:::`, and `right`, `justify`, `note`, `mark` |
 | Block that opens on a click | `[?:]Title???text[:?]` | `:::details Title` … `:::` |
 | Table | `[t:]`, rows `||cell|*header cell*||;`, `[:t]` | one line per row, `|cell|# header cell|` |
@@ -56,7 +56,7 @@ The classic notation is a table of replacements. That makes it short to type and
 | Form, group of fields with its legend | `[fo:]` … `[:fo]`, `[fi:]` `[le:]Your data[:le]` … `[:fi]` | `:::form` … `:::`, `:::fieldset Your data` … `:::` |
 | Records a visitor may edit | `[mf]`, `[mfs]` | `:editable[]`, `:editable-shared[]` |
 | Signed-in user, redirect, banner picture, share | `[au:]text[:au]`, `[go:]page[:go]`, `[lo:]name[:lo]`, `[s:]text[:s]` | `:auth[text]`, `:goto[page]`, `:logo[name]`, `:share[text]` |
-| Record commands (`:dat`) | `[command:dat]` | `{{dat …}}` with named parts (to be designed; until then `[[dat\|command]]`) |
+| Record command | `[course*,town\|courseentry\|?\|(authuser)\|1\|<li>\|</li>:dat]` | `{{dat fields="course*,town" form="courseentry" id="?" where="(authuser)" status="1" before="<li>" after="</li>"}}` |
 | HTML or PHP section | `[h:]` … `[:h]` | `:::html` … `:::` |
 | A site's own definition `[xy]` … `[/]` | from the table of the installation | `:xy[text]` or `:::xy`, named after the definition |
 | Separator, clearing, non-breaking space, soft hyphen | `[_]`, `¶`, `¤`, `¸` | `---` on a line of its own, `:::clear`, `&nbsp;`, `&shy;` |
@@ -76,6 +76,25 @@ Details that decide how a text reads:
 | Text between backticks is literal. | `` `[b]` `` shows the characters `[b]` in monospaced type. |
 
 Names of layouts, blocks and spans are English words; the syntax helpers in the backend insert them, so nobody has to remember them.
+
+### The parts of a record command
+
+A record command shows records of a form on a page. The classic notation gives its up to fourteen parts by position; the NG notation names them, in any order, and leaves out the empty ones.
+
+| Part | Position | Meaning |
+|---|---|---|
+| `fields` | a | Fields to show, separated by commas; `*` marks a mandatory field, `?` a system field. |
+| `form` | b | Page name of the form. |
+| `id` | c | A record number, `ALL`, or `?` for the number in the address. |
+| `where` | d | Which records: `?`, `(authuser)`, `SELF`, a comparison of the notes, or `~field=value`. |
+| `status` | e | Only records with this status. |
+| `before`, `after` | f, g | HTML before and after each record. |
+| `between` | h | HTML between the fields. |
+| `sort` | i | Order and limit, or `~field ASC`. |
+| `breaks` | j | What a line break in the data becomes. |
+| `images` | k | Size of uploaded pictures, for example `300x0`. |
+| `if`, `then` | l, m | A condition on the field, and the text shown in place of the value when it holds. |
+| `html` | n | How HTML in the data is treated (0 to 5; `!` turns addresses into links). |
 
 ## What the update does
 
@@ -117,7 +136,7 @@ Measured with `php tests/ng-syntax-survey.php` on NG 1.0.0-alpha.1, over the pag
 | Step | Verified by |
 |---|---|
 | 1. Converter both ways for spans, headings, references, placeholders, blocks closed by `[-]` and HTML sections. **Done** (`src/Syntax/Converter.php`) | `php tests/ng-syntax-roundtrip.php`: named cases, cases of text typed in the new notation, all page texts of the three test sites and generated texts come back character for character; 88 of 131 texts without a `:::classic` block at that stage. |
-| 2. Lists, tables, quotations, blocks that open on a click, abbreviations, forms and groups of fields, the named pairs, a site's own pairs and single tokens. **Done.** Open: named parts for record commands, captions of album pictures (`[ca:]`), the backtick form for preformatted text; a span that has no Markdown form in its place still turns every span of its segment into the general form | `php tests/ng-syntax-roundtrip.php`: 51 named cases, 5 cases of typed text, all 131 page texts and 20 000 generated texts come back character for character. Without a `:::classic` block: 129 of 131 texts (46 of 47, 41 of 42, 42 of 42); the two others are the test page with captions and a layout that does not exist. |
+| 2. Lists, tables, quotations, blocks that open on a click, abbreviations, forms and groups of fields, the named pairs, a site's own pairs and single tokens. Record commands with named parts, preformatted text between backtick lines; each span chooses its form by itself. **Done.** Open: captions of album pictures (`[ca:]`) | `php tests/ng-syntax-roundtrip.php`: 58 named cases, 8 cases of typed text, all 131 page texts and 20 000 generated texts come back character for character. Without a `:::classic` block: 129 of 131 texts (46 of 47, 41 of 42, 42 of 42); the two others are the test page with captions and a layout that does not exist. |
 | 3. The renderer reads the new notation; the update step converts | Copy-over test on the three seeds and on the 12.9.5 tree; pixel comparison unchanged. |
 | 4. Backend: syntax helpers, visual editor, preview, version restore, **Convert back** | Backend browser test. |
 | 5. Handbook in the new notation | Every example on a handbook page is rendered by a test. |
