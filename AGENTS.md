@@ -14,6 +14,10 @@ Version numbers follow [docs/ng/versioning.md](docs/ng/versioning.md). The versi
 
 A release is made by pushing the tag `v<version>`: the workflow `.github/workflows/release.yml` builds the packages from the tagged tree and publishes them with the notes in `.github/release-notes/<version>.md`. Do not push a version tag unless the owner of the repository asks for the release. Before the tag, build the packages with `scripts/build-ng-packages.sh` from the committed tree and test the update package itself with `tests/dropin-upgrade-test.sh` and the full package with `tests/fresh-install-test.sh`.
 
+## What to work on
+
+[docs/ng/roadmap.md](docs/ng/roadmap.md) lists the capabilities NG is to have and the steps by which one is built. Keep it current: a row changes in the commit that changes the capability.
+
 ## Tests
 
 [docs/ng/architecture.md](docs/ng/architecture.md#run-the-tests) lists the tests and their commands. Run the suite of the classic components on a clean checkout.

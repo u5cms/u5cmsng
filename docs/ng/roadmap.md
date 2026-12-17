@@ -1,0 +1,44 @@
+# Roadmap
+
+[Handbook](../README.md) · [What NG is](../ng.md) · [Version numbers](versioning.md) · [Release notes](release-1.0.0-alpha.1.md)
+
+## Summary
+
+This page lists the capabilities u5CMS NG is to have, what the current version already does, and in which version the rest is planned. A capability counts as done when it is built in NG's own architecture, verified by a test in this repository and described in the handbook.
+
+**State** 1.0.0-alpha.1. The versions on the right are plans, not promises of dates.
+
+## Capabilities
+
+| Capability | In 1.0.0-alpha.1 | Planned |
+| --- | --- | --- |
+| Responsive pages by stylesheet, at every width, without a mobile script | Done. [Small screens](responsive.md) | 1.0 |
+| One renderer for page markup, objects and record lists | Done. [Architecture](architecture.md) | 1.0 |
+| An update whose steps are recorded and safe to repeat | Done. [Update an installation](upgrade.md) | 1.0 |
+| Sign-in with OpenID Connect, for the backend and for protected pages | Not yet | 1.1 |
+| Sign-in with SAML, started from NG's own sign-in page | The SAML bridge of the classic backend works through `u5admin/`; NG's sign-in page does not start it | 1.1 |
+| Page search by phrase with spelling suggestions, and marking the place a result points to | Phrase search is optional and has no suggestions; search terms are highlighted on the page | 1.2 |
+| Code objects with a kind (stylesheet, script, template) and exports that follow the kind | Not yet: code objects are of one kind, and the update reports an installation that has typed ones | 1.3 |
+| Site designs: standard and conference design, export of a design, reset to a supplied template | The supplied design is responsive; export and reset are not in the NG backend | 1.3 |
+| Further picture formats and correct media types on upload | The upload stores PNG, GIF, WebP, BMP and AVIF pictures as JPG; verified for PNG | 1.4 |
+| Files that only signed-in visitors can fetch | To be specified | 1.4 |
+| Backup and restore from the NG backend | The update writes a backup before it converts data; backup and restore otherwise open the classic dialogs | 1.4 |
+| Rename, copy, mailings and settings in the NG backend | Open the classic dialogs | 1.5 |
+| A handbook written and checked for NG | Started: installation, update, backend, small screens. The reference pages for forms, mail, accounts and maintenance are being replaced. [Handbook](../README.md) | Every version |
+| A backend that uses the screen economically | To be reviewed view by view | Every version |
+
+## How a capability is built
+
+| Step | Result |
+| --- | --- |
+| 1. Specify | A handbook page in draft: what an administrator, an editor or a visitor can do, and what stays as it was for a site that is copied over. |
+| 2. Build | Code in NG's own structure (`src/`, `u5/`), reusing the classic components where their rules must stay the same for both backends. |
+| 3. Verify | A test in `tests/` that fails without the capability; the copy-over test still passes. |
+| 4. Describe | The handbook page, with what was checked and what was not. |
+
+## Not planned
+
+| Item | Reason |
+| --- | --- |
+| A second update path besides copying the package over the installation | One path keeps every update the same. [Version numbers](versioning.md) |
+| A layout that depends on JavaScript | Pages must be usable without it. |
