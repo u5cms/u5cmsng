@@ -30,7 +30,7 @@ After the update, the texts of a site are written in the NG notation: Markdown f
 | A block that opens on a click | `:::details Title`, the text, then `:::` |
 | A form and a group of fields | `:::form` … `:::`, inside it `:::fieldset Legend` … `:::` |
 | HTML or PHP | `:::html`, the code, then `:::`; inside a line `` `<b>code</b>`{=html} `` |
-| Records of a form, as a list or as a table | `{{dat fields="name*,town" form="orders"}}`, `{{dat fields="name*,town" form="orders" table="Name,Town"}}` ([step by step](form-records.md)) |
+| Records of a form, as a list or as a table | `{{dat fields="name*,town" form="orders"}}`, `{{dat fields="name*,town" form="orders" table="Name,Town"}}` ([step by step](form-records.md)); with links to change and delete, add `actions="edit,delete"` ([step by step](edit-own-data.md)) |
 | Page name, language, site address, site mail | `{{pagename}}`, `{{language}}`, `{{myurl}}`, `{{mymail}}` |
 | A character that would otherwise be notation | a backslash before it: `\*`, `\#` |
 

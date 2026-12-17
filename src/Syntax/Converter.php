@@ -568,23 +568,35 @@ final class Converter
                 $out .= $this->reference($m[1] === '!', $m[2], $m[3]); $i += strlen($m[0]); continue;
             }
             if ($ch === '{' && preg_match('/\G\{\{dat((?: [a-z]+="(?:\\\\.|[^"\\\\\n\[\]])*")+)\}\}/', $s, $m, 0, $i) && preg_match_all('/ ([a-z]+)="((?:\\\\.|[^"\\\\])*)"/', $m[1], $dm, PREG_SET_ORDER)) {
-                $parts = []; $known = true; $table = null;
+                $parts = []; $known = true; $table = null; $actions = null;
                 foreach ($dm as $pair) {
                     $value = preg_replace('/\\\\(.)/', '$1', $pair[2]);
                     if ($pair[1] === 'table' && $table === null) { $table = $value; continue; }
+                    if ($pair[1] === 'actions' && $actions === null) { $actions = $value; continue; }
                     $k = array_search($pair[1], self::DAT, true);
                     if ($k === false || isset($parts[$k])) $known = false; else $parts[$k] = $value;
                 }
                 // table="Name,Town": the records as a table with these column titles - written out as the HTML and the three separators it stands for.
                 if ($table !== null && (isset($parts[5]) || isset($parts[6]) || isset($parts[7]) || !$parts)) $known = false;
+                // actions="edit,delete" (or "edit=Change,delete=Remove"): a last column with the links to edit and to delete the record.
+                $links = '';
+                if ($actions !== null) {
+                    if ($table === null || trim($parts[1] ?? '') === '') $known = false;
+                    foreach (array_filter(array_map('trim', explode(',', $actions)), static fn($x) => $x !== '') as $a) {
+                        [$what, $label] = array_map('trim', explode('=', $a, 2)) + [1 => ''];
+                        if ($what !== 'edit' && $what !== 'delete') { $known = false; break; }
+                        $links .= ($links === '' ? '' : ' ') . '<a class="u5record' . $what . '" href="' . $what[0] . '?n=' . htmlspecialchars(trim($parts[1] ?? ''), ENT_COMPAT, 'UTF-8') . '&id=$id">'
+                            . htmlspecialchars($label !== '' ? $label : $what, ENT_NOQUOTES, 'UTF-8') . '</a>';
+                    }
+                }
                 if ($known) {
-                    if ($table !== null) { $parts[5] = '<tr><td>'; $parts[6] = '</td></tr>'; $parts[7] = '</td><td>'; }
+                    if ($table !== null) { $parts[5] = '<tr><td>'; $parts[6] = ($links !== '' ? '</td><td>' . $links : '') . '</td></tr>'; $parts[7] = '</td><td>'; }
                     for ($k = 0, $max = max(array_keys($parts)); $k <= $max; $k++) $parts[$k] ??= '';
                     ksort($parts);
                     $cmd = '[' . implode('|', $parts) . ':dat]';
                     if ($table !== null) {
                         $titles = array_filter(array_map('trim', explode(',', $table)), static fn($x) => $x !== '');
-                        $head = $titles ? '<tr><th>' . implode('</th><th>', array_map(static fn($x) => htmlspecialchars($x, ENT_NOQUOTES, 'UTF-8'), $titles)) . '</th></tr>' : '';
+                        $head = $titles ? '<tr><th>' . implode('</th><th>', array_map(static fn($x) => htmlspecialchars($x, ENT_NOQUOTES, 'UTF-8'), $titles)) . '</th>' . ($links !== '' ? '<th></th>' : '') . '</tr>' : '';
                         $cmd = '[h:]<table class="table">' . $head . '[:h]' . $cmd . '[h:]</table>[:h]';
                     }
                     $out .= $cmd; $i += strlen($m[0]); continue;

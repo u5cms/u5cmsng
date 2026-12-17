@@ -103,6 +103,8 @@ $typed = [
     'a block of code is literal'               => ["```\nif (a[0]) *p = 1;\n```", "[pr:]if (a(¨0¨)) *p = 1;[:pr]"],
     'record command, parts in any order'       => ['{{dat form="orders" fields="name"}}', '[name|orders:dat]'],
     'records as a table'                       => ['{{dat fields="name*,town" form="orders" status="1" table="Name, Town & country"}}', '[h:]<table class="table"><tr><th>Name</th><th>Town &amp; country</th></tr>[:h][name*,town|orders|||1|<tr><td>|</td></tr>|</td><td>:dat][h:]</table>[:h]'],
+    'records with links to edit and delete'    => ['{{dat fields="name*" form="!jokes" id="ALL" table="Name" actions="edit,delete=Remove"}}', '[h:]<table class="table"><tr><th>Name</th><th></th></tr>[:h][name*|!jokes|ALL|||<tr><td>|</td><td><a class="u5recordedit" href="e?n=!jokes&id=$id">edit</a> <a class="u5recorddelete" href="d?n=!jokes&id=$id">Remove</a></td></tr>|</td><td>:dat][h:]</table>[:h]'],
+    'actions need a table'                     => ['{{dat fields="name" form="orders" actions="edit"}}', '{{dat fields="name" form="orders" actions="edit"}}'],
     'records as a table without titles'        => ['{{dat fields="name" form="orders" table=""}}', '[h:]<table class="table">[:h][name|orders||||<tr><td>|</td></tr>|</td><td>:dat][h:]</table>[:h]'],
     'a table and separators of one\'s own'     => ['{{dat fields="name" form="orders" table="Name" before="<li>"}}', '{{dat fields="name" form="orders" table="Name" before="<li>"}}'],
     'an unknown part of a record command'      => ['{{dat form="orders" colour="red"}}', '{{dat form="orders" colour="red"}}'],
