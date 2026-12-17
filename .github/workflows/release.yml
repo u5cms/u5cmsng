@@ -34,8 +34,10 @@ jobs:
           cd "$RUNNER_TEMP/out"
           test -f "u5cms-ng-$VERSION-update.zip"
           test -f "u5cms-ng-$VERSION-full.zip"
-          unzip -l "u5cms-ng-$VERSION-update.zip" | grep -q ' r/runonce.php$'
-          ! unzip -l "u5cms-ng-$VERSION-update.zip" | grep -q ' config.php$'
+          unzip -l "u5cms-ng-$VERSION-update.zip" > update.txt
+          grep -q ' r/runonce.php$' update.txt
+          ! grep -q ' config.php$' update.txt
+          rm update.txt
           sha256sum u5cms-ng-"$VERSION"-*.zip > SHA256SUMS
 
       - name: Publish
