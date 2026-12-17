@@ -19,11 +19,14 @@ Create a page whose name starts with `!`, for example `!profile`. A new intranet
 :::form
 :::fieldset Your data
 :auth[You are signed in as]
-:::html
-<input type="hidden" name="thanks" value="thanks" />
-<label>Town*</label><input type="text" name="town_mandatory" />
-<label>Instrument</label><select name="instrument"><option value="">please select</option><option>piano</option><option>bass</option></select>
-<input type="submit" value="save" />
+:::fields
+thanks = thanks
+in2my = off
+em2cu = off
+em2me = off
+Town*: text
+Instrument: select piano | bass | drums
+save: submit
 :::
 :::
 :editable[]
@@ -38,7 +41,7 @@ Create a page whose name starts with `!`, for example `!profile`. A new intranet
 
 Each user sees only the own answer; `:editable-shared[]` in place of `:editable[]` makes one answer that all users of the page share. In **Form data** the current answer has the status *new* and each earlier one is kept with the status *earlier version*.
 
-Three hidden fields switch off the messages a sent form causes: `in2my`, `em2cu` and `em2me`, each with `value="off"`.
+The three lines `in2my = off`, `em2cu = off` and `em2me = off` switch off the messages a sent form causes.
 
 ## A list with entries to add, change and delete
 
@@ -50,12 +53,15 @@ You need two intranet pages: the form for one entry, and the list.
 # A joke
 :::form
 :::fieldset Your joke
+:::fields
+thanks = !jokeslist
+firstsaverwins =
+Name*: text
+Joke*: textarea
+save: submit
+:::
 :::html
-<input type="hidden" name="thanks" value="!jokeslist" />
-<input type="hidden" name="firstsaverwins" />
-<label>Name*</label><input type="text" name="name_mandatory" />
-<label>Joke*</label><textarea name="joke_mandatory"></textarea>
-<input type="submit" value="save" /> <a href="index.php?c=!jokeslist">cancel</a>
+<a href="index.php?c=!jokeslist">cancel</a>
 <!-- TOEDITITEMS_LOGINS_SAME_AS_[!jokesform] -->
 <!-- TODELETEITEMS_LOGINS_SAME_AS_[!jokesform] -->
 :::

@@ -107,6 +107,17 @@ $typed = [
     'actions need a table'                     => ['{{dat fields="name" form="orders" actions="edit"}}', '{{dat fields="name" form="orders" actions="edit"}}'],
     'records as a table without titles'        => ['{{dat fields="name" form="orders" table=""}}', '[h:]<table class="table">[:h][name|orders||||<tr><td>|</td></tr>|</td><td>:dat][h:]</table>[:h]'],
     'a table and separators of one\'s own'     => ['{{dat fields="name" form="orders" table="Name" before="<li>"}}', '{{dat fields="name" form="orders" table="Name" before="<li>"}}'],
+    'form fields, one per line'                => [":::form\n:::fields\nthanks = thanks\nName*: text\nE-mail*: email as youremail\nDo you like jazz?*: select +1 | +2 as LikeJazz\nPhoto: upload\nsend: submit\n:::\n:::",
+        "[fo:]\n[h:]\n<input type=\"hidden\" name=\"thanks\" value=\"thanks\" />\n<label for=\"u5f-name_mandatory\">Name*</label><input type=\"text\" id=\"u5f-name_mandatory\" name=\"name_mandatory\" />\n"
+        . "<label for=\"u5f-youremail_mandatory\">E-mail*</label><input type=\"email\" id=\"u5f-youremail_mandatory\" name=\"youremail_mandatory\" />\n"
+        . "<label for=\"u5f-LikeJazz_mandatory\">Do you like jazz?*</label><select id=\"u5f-LikeJazz_mandatory\" name=\"LikeJazz_mandatory\"><option value=\"\"></option><option>+1</option><option>+2</option></select>\n"
+        . "<label>Photo</label><script src=\"upload\"></script>\n<input type=\"submit\" value=\"send\" />\n[:h]\n[:fo]"],
+    'more kinds of form fields'                => [":::fields\nMessage: textarea\nMeal*: radio meat | fish\nI agree*: checkbox\nHow much is hundred minus one?: captcha\n:::",
+        "[h:]\n<label for=\"u5f-message\">Message</label><textarea id=\"u5f-message\" name=\"message\" rows=\"5\"></textarea>\n"
+        . "<fieldset class=\"u5choices\"><legend>Meal*</legend><label><input type=\"radio\" name=\"meal_mandatory\" value=\"meat\" /> meat</label> <label><input type=\"radio\" name=\"meal_mandatory\" value=\"fish\" /> fish</label></fieldset>\n"
+        . "<label><input type=\"checkbox\" name=\"iagree_mandatory\" value=\"yes\" /> I agree*</label>\n"
+        . "<label for=\"u5f-cliving_mandatory\">How much is hundred minus one?</label><input type=\"text\" id=\"u5f-cliving_mandatory\" name=\"cliving_mandatory\" />\n[:h]"],
+    'a line that is not a field leaves the block as text' => [":::fields\nName*: text\njust some words\n:::", ":::fields\nName*: text\njust some words\n:::"],
     'an unknown part of a record command'      => ['{{dat form="orders" colour="red"}}', '{{dat form="orders" colour="red"}}'],
     'brackets that would be a token are text'  => ['A [b] in the text', 'A (¨b¨) in the text'],
     'a name in brackets is not a reference'    => ['Call [contact] now', 'Call (¨contact¨) now'],

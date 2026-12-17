@@ -12,26 +12,37 @@ Visitors fill in a form; another page shows what they sent, as a list or as a ta
 
 ## 1. Build the form
 
-Create a page, for example `survey`, and write the form. The fields are HTML; a name that ends in `_mandatory` must be filled in. `<script src="upload"></script>` is a field for a file.
+Create a page, for example `survey`, and write the form: one line per field.
 
 ```
 # Jazz survey
 :::form
 :::fieldset Your answer
-:::html
-<input type="hidden" name="thanks" value="thanks" />
-<label>Name* <input type="text" name="name_mandatory" /></label>
-<label>E-mail* <input type="text" name="youremail_mandatory" /></label>
-<label>Do you like jazz?*
-<select name="LikeJazz_mandatory"><option value="">please select</option><option>+1</option><option>+2</option><option>+3</option><option>+4</option><option>+5</option></select></label>
-<label>Your photo <script src="upload"></script></label>
-<input type="submit" value="send" />
+:::fields
+thanks = thanks
+Name*: text
+E-mail*: email as youremail
+Do you like jazz?*: select +1 | +2 | +3 | +4 | +5 as LikeJazz
+Your photo: upload
+send: submit
 :::
 :::
 :::
 ```
 
-The preview shows the form; it cannot be sent from there. `thanks` names the page a visitor sees after sending.
+![The form in the editor, its fields written one per line, and the form in the live preview.](../images/ng/form-fields.png)
+
+| Line | Meaning |
+|---|---|
+| `Label: type` | A field with this label. The types are `text`, `email`, `number`, `date`, `textarea`, `select a \| b`, `radio a \| b`, `checkbox`, `upload`, `captcha` and `submit`. |
+| `*` after the label | The field must be filled in. |
+| `as name` at the end | The name under which the answer is stored. Without it the name is the label in small letters without spaces and signs: `Name` is stored as `name`. |
+| `name = value` | A value sent with the form without being shown. `thanks` names the page a visitor sees after sending. |
+| `captcha` | A question only a person answers; the form accepts the answer 99, so ask for that number in the label. |
+
+The field for the visitor's address should be stored as `youremail`: the confirmation goes to it. The preview shows the form; it cannot be sent from there.
+
+A form can also be written in HTML, in a `:::html` block inside `:::form`, and both can be mixed. In HTML a name that ends in `_mandatory` must be filled in, and `<script src="upload"></script>` is a field for a file. In a record command, write `name*` for a mandatory field either way.
 
 ## 2. Collect answers
 
@@ -78,5 +89,5 @@ Create a second page and write a record command. `fields` and `form` are always 
 
 | Subject | Value |
 |---|---|
-| Verified by | `python3 tests/ng-tutorial-render-form-data.py NG_URL`: the steps of this page in a browser, 20 checks, on the standard site in the NG notation |
-| Not verified | Sending of the e-mail to the visitor (the test installation has no mail transport) |
+| Verified by | `python3 tests/ng-tutorial-render-form-data.py NG_URL`: the steps of this page in a browser, with the form written as field lines and written in HTML, 24 checks, on the standard site in the NG notation |
+| Not verified | Sending of the e-mail to the visitor (the test installation has no mail transport); the field types `number`, `date`, `radio`, `checkbox` and `captcha` in a browser (their HTML is checked by `tests/ng-syntax-roundtrip.php`) |

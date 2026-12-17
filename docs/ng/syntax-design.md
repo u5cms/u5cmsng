@@ -98,6 +98,16 @@ A record command shows records of a form on a page. The classic notation gives i
 | `table` | NG only | Column titles separated by commas. The records are shown as a table; stands for the HTML of the table and for `before`, `after` and `between`, and cannot be combined with them. |
 | `actions` | NG only | `edit`, `delete` or both, separated by a comma, each optionally with the word to show (`edit=change`). Adds a last column to the table with the links that open a record in its form and delete it. Needs `table`. |
 
+### Forms the NG notation has of its own
+
+Because the NG text is the source and the stored form is compiled from it, the NG notation can have forms that say more with less. They compile to the classic notation and HTML; a text that uses them comes back as typed, and a text changed outside NG comes back in the longer form they stand for.
+
+| Form | Stands for |
+|---|---|
+| `table="Name,Town"` in a record command | The HTML of a table around the command and its three separators. |
+| `actions="edit,delete"` with `table` | A last column with the links that open a record in its form and delete it. |
+| `:::fields` with lines such as `Name*: text`, `Town: select Bern \| Biel`, `thanks = thanks` | The HTML of the fields: a label tied to each field, the field names, `_mandatory`, hidden values, the upload script. |
+
 ## What the update does
 
 The update step `syntax` runs with every update.

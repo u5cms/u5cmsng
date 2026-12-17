@@ -466,6 +466,16 @@ final class Converter
                     $i = $k; continue;
                 }
             }
+            // :::fields - form fields written one per line, compiled to their HTML (NG only)
+            if ($lines[$i] === ':::fields') {
+                for ($k = $i + 1; $k < $count && rtrim($lines[$k], " \t") !== ':::'; $k++);
+                $compiled = $k < $count ? $this->fields(array_slice($lines, $i + 1, $k - $i - 1)) : null;
+                if ($compiled !== null) {
+                    $kept[] = "[h:]\n" . $compiled . "\n[:h]";
+                    $outLines[] = "\u{E000}" . (count($kept) - 1) . "\u{E001}" . substr($lines[$k], 3);
+                    $i = $k; continue;
+                }
+            }
             if (preg_match('/^(:{3,})(html[ \t]*|classic)$/', $lines[$i], $m)) {
                 $html = $m[2] !== 'classic';
                 for ($k = $i + 1; $k < $count && !($lines[$k] === $m[1] || ($html && str_starts_with($lines[$k], $m[1]) && trim(substr($lines[$k], strlen($m[1])), " \t") === '')); $k++);
@@ -640,6 +650,57 @@ final class Converter
         $t = $top();
         if ($t && $t[0] === 'heading') $out = $closeHeading($out, $t);
         return $out;
+    }
+
+    /**
+     * Form fields, one per line:
+     *   Label*: type options as name     a field; * makes it mandatory; "as name" sets the field name (default: the label in small letters)
+     *   name = value                     a hidden field
+     * Types: text, email, number, date, textarea, select a | b, radio a | b, checkbox, upload, captcha, submit.
+     * Returns the HTML, or null if a line is not a field (the block then stays text, so the mistake shows).
+     */
+    private function fields(array $lines): ?string
+    {
+        $h = static fn(string $x) => htmlspecialchars($x, ENT_COMPAT, 'UTF-8');
+        $out = []; $used = [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '') { $out[] = ''; continue; }
+            if (strpbrk($line, '[]') !== false) return null;
+            if (preg_match('/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*(.*)$/', $line, $m)) { $out[] = '<input type="hidden" name="' . $m[1] . '" value="' . $h($m[2]) . '" />'; continue; }
+            $as = '';
+            if (preg_match('/\s+as\s+([A-Za-z][A-Za-z0-9_]*)$/', $line, $am)) { $as = $am[1]; $line = substr($line, 0, -strlen($am[0])); }
+            if (!preg_match('/^(.*?)(\*?)\s*:\s*(text|email|number|date|textarea|select|radio|checkbox|upload|captcha|submit)\b\s*(.*)$/', $line, $m)) return null;
+            [, $label, $star, $type, $options] = $m; $label = trim($label); $options = trim($options);
+            if ($label === '') return null;
+            if ($type === 'submit') { $out[] = '<input type="submit" value="' . $h($label) . '" />'; continue; }
+            if ($type === 'upload') { $out[] = '<label>' . $h($label) . ($star ? '*' : '') . '</label><script src="upload' . ($star ? '_mandatory' : '') . '"></script>'; continue; }
+            $name = $as;
+            if ($name === '') $name = $type === 'captcha' ? 'cliving' : preg_replace('/[^a-z0-9]+/', '', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) ?: $label));
+            if ($name === '' || !preg_match('/^[A-Za-z]/', $name)) $name = 'field' . (count($used) + 1);
+            if ($star || $type === 'captcha') $name .= '_mandatory';
+            if (isset($used[$name])) return null;
+            $used[$name] = true;
+            $id = 'u5f-' . $name;
+            $lab = '<label for="' . $id . '">' . $h($label) . ($star ? '*' : '') . '</label>';
+            $choices = array_values(array_filter(array_map('trim', explode('|', $options)), static fn($x) => $x !== ''));
+            switch ($type) {
+                case 'textarea': $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="5"></textarea>'; break;
+                case 'select':
+                    if (!$choices) return null;
+                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"><option value=""></option>' . implode('', array_map(static fn($c) => '<option>' . $h($c) . '</option>', $choices)) . '</select>';
+                    break;
+                case 'radio':
+                    if (!$choices) return null;
+                    $out[] = '<fieldset class="u5choices"><legend>' . $h($label) . ($star ? '*' : '') . '</legend>'
+                        . implode(' ', array_map(static fn($c) => '<label><input type="radio" name="' . $name . '" value="' . $h($c) . '" /> ' . $h($c) . '</label>', $choices)) . '</fieldset>';
+                    break;
+                case 'checkbox': $out[] = '<label><input type="checkbox" name="' . $name . '" value="' . $h($options !== '' ? $options : 'yes') . '" /> ' . $h($label) . ($star ? '*' : '') . '</label>'; break;
+                case 'captcha': $out[] = $lab . '<input type="text" id="' . $id . '" name="' . $name . '" />'; break;
+                default: $out[] = $lab . '<input type="' . $type . '" id="' . $id . '" name="' . $name . '" />';
+            }
+        }
+        return implode("\n", $out);
     }
 
     private function reference(bool $bang, string $target, string $rest): string

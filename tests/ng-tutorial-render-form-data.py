@@ -10,7 +10,8 @@ Steps: 1 build a form with a name, an address, a choice and an upload;
 2 three visitors send it, one with a picture; 3 the records appear in the
 backend, one is released; 4 a second page shows them: one field, by status,
 with a separator, with the picture, several fields, as a table written by
-hand; 5 the same table with one line of the NG notation.
+hand; 5 the same table with one line of the NG notation; 6 the form once more with
+its fields written one per line.
 The pages and records it creates stay on the installation under names that
 start with "zzt".
 """
@@ -152,7 +153,42 @@ with sync_playwright() as p:
     helpers = page.evaluate("[...document.querySelectorAll('.toolbar .tool')].map(b => b.textContent)")
     ok('the syntax helpers offer the record command', 'records' in helpers, helpers)
 
-    for n in (FORM, LIST): page.evaluate(post, ['delete', {'name': n}])
+    # ---- 6. the form again, its fields written one per line
+    FORM2 = 'zztsurveyb' + tag
+    page.evaluate(post, ['create', {'name': FORM2, 'typ': 'p'}])
+    write(FORM2, '''# Jazz survey
+:::form
+:::fieldset Your answer
+:::fields
+thanks = thanks
+Name*: text
+E-mail*: email as youremail
+Do you like jazz?*: select +1 | +2 | +3 | +4 | +5 as LikeJazz
+Your photo: upload
+send: submit
+:::
+:::
+:::''')
+    page.wait_for_timeout(1500)
+    pv = page.frame(name='u5preview')
+    ok('step 6: fields written one per line give the same form', pv.locator('fieldset legend', has_text='Your answer').count() == 1 and pv.locator('input[name=name_mandatory]').count() == 1
+       and pv.locator('input[type=email][name=youremail_mandatory]').count() == 1 and pv.locator('select[name=LikeJazz_mandatory] option').count() == 6, pv.locator('#content').inner_html()[:500])
+    shot(page, 't6-fields')
+    vctx = browser.new_context(viewport={'width': 1280, 'height': 800}); vp = vctx.new_page(); vp.on('dialog', lambda d: d.accept())
+    vp.goto(BASE + '/index.php?c=' + FORM2 + '&l=de'); vp.wait_for_selector('form[name=u5form]', timeout=15000)
+    vp.locator('label', has_text='Name').click()
+    ok('step 6: a label leads to its field', vp.evaluate("document.activeElement.name") == 'name_mandatory', vp.evaluate("document.activeElement.name"))
+    vp.fill('input[name=name_mandatory]', 'Dora Line'); vp.fill('input[name=youremail_mandatory]', 'dora@example.org'); vp.select_option('select[name=LikeJazz_mandatory]', '+3')
+    up = [f for f in vp.frames if 'upload.php' in f.url][0]; up.set_input_files('input[type=file]', pic)
+    vp.wait_for_function("document.forms.u5form.userupload1.value.indexOf('photo.png') > 0", timeout=15000)
+    vp.click('form[name=u5form] input[type=submit]'); vp.wait_for_url('**c=thanks**', timeout=15000); vctx.close()
+    write(LIST, f'# People\n{{{{dat fields="name*,youremail*,LikeJazz*,userupload1" form="{FORM2}" table="Name,E-mail,Jazz,Photo" images="0x60"}}}}')
+    c = content(live(LIST))
+    ok('step 6: its records are stored under the same field names', 'Dora Line' in c and 'dora@example.org' in c and '+3' in c and 'formdataimg' in c, c[:600])
+    page.goto(BASE + '/u5/?edit=' + FORM2); page.wait_for_selector('#code')
+    ok('step 6: the field lines are still there as typed', 'E-mail*: email as youremail' in page.input_value('#code'))
+
+    for n in (FORM, LIST, FORM2): page.evaluate(post, ['delete', {'name': n}])
     if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
     ok('no JavaScript errors in the backend', not errors, errors[:3])
     browser.close()

@@ -26,17 +26,18 @@ def shot(page, name):
 
 tag = str(int(time.time()))[-5:]
 PROFILE, JFORM, JLIST = '!zztprofile' + tag, '!zztjform' + tag, '!zztjlist' + tag
-mail_off = '<input type="hidden" name="in2my" value="off" /><input type="hidden" name="em2cu" value="off" /><input type="hidden" name="em2me" value="off" />'
-profile_src = f"""# Your profile
+profile_src = """# Your profile
 :::form
 :::fieldset Your data
 :auth[You are signed in as]
-:::html
-<input type="hidden" name="thanks" value="thanks" />
-{mail_off}
-<label>Town*</label><input type="text" name="town_mandatory" />
-<label>Instrument</label><select name="instrument"><option value="">please select</option><option>piano</option><option>bass</option><option>drums</option></select>
-<input type="submit" value="save" />
+:::fields
+thanks = thanks
+in2my = off
+em2cu = off
+em2me = off
+Town*: text
+Instrument: select piano | bass | drums
+save: submit
 :::
 :::
 :editable[]
@@ -45,13 +46,18 @@ jform_src = f"""# A joke
 :::form
 :::fieldset Your joke
 :auth[You are signed in as]
+:::fields
+thanks = {JLIST}
+in2my = off
+em2cu = off
+em2me = off
+firstsaverwins =
+Name*: text
+Joke*: textarea
+save: submit
+:::
 :::html
-<input type="hidden" name="thanks" value="{JLIST}" />
-{mail_off}
-<input type="hidden" name="firstsaverwins" />
-<label>Name*</label><input type="text" name="name_mandatory" />
-<label>Joke*</label><textarea name="joke_mandatory"></textarea>
-<input type="submit" value="save" /> <a href="index.php?c={JLIST}">cancel</a>
+<a href="index.php?c={JLIST}">cancel</a>
 <!-- TOEDITITEMS_LOGINS_SAME_AS_[{JFORM}] -->
 <!-- TODELETEITEMS_LOGINS_SAME_AS_[{JFORM}] -->
 :::
