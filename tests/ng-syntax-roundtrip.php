@@ -68,7 +68,12 @@ $cases = [
     'separator'                          => ["above\n[_]\nbelow", "above\n---\nbelow"],
     'HTML section on its lines'          => ["[h:]\n<div class=\"x\">\n<?php echo 1; ?>\n</div>\n[:h]", ":::html\n<div class=\"x\">\n<?php echo 1; ?>\n</div>\n:::"],
     'HTML inside a line'                 => ['Total: [h:]<b>12</b>[:h] items', 'Total: `<b>12</b>`{=html} items'],
-    'HTML with a backtick'               => ['[h:]<code>a`b</code>[:h]', '``<code>a`b</code>``{=html}'],
+    'a line of HTML'                     => ["Before\n[h:]<table class=\"x\"><tr><th>Name</th></tr>[:h]\n[h:]</table>[:h]\nAfter", "Before\n<table class=\"x\"><tr><th>Name</th></tr>\n</table>\nAfter"],
+    'a line of PHP'                      => ['[h:]<?php echo date("Y"); ?>[:h]', '<?php echo date("Y"); ?>'],
+    'single tags inside a line'          => ['A [h:]<span class="x">[:h]marked[h:]</span>[:h] word[h:]<br>[:h]', 'A <span class="x">marked</span> word<br>'],
+    'a tag that starts a line'           => ['[h:]<b>[:h]Hello[h:]</b>[:h] world', '`<b>`{=html}Hello</b> world'],
+    'text that looks like HTML'          => ["<b> is a tag\nUse <br> here, and 3 < 4 > 2", "\\<b> is a tag\nUse \\<br> here, and 3 < 4 > 2"],
+    'HTML with a backtick'               => ['x [h:]<code>a`b</code> y[:h]', 'x ``<code>a`b</code> y``{=html}'],
     'references in HTML stay as typed'   => ["[h:]\n<p>[sneaker] [b]x[/]</p>\n[:h]", ":::html\n<p>[sneaker] [b]x[/]</p>\n:::"],
     'characters that are notation'       => ['2 * 3 = 6, a_b, ~5, x^2, C:\\dir, `tick`', '2 \\* 3 = 6, a_b, \\~5, x\\^2, C:\\\\dir, \\`tick\\`'],
     'a line that looks like a title'     => ['# not a title', '\\# not a title'],
@@ -99,6 +104,9 @@ foreach ($cases as $what => [$classic, $ng]) {
 }
 // What an author types in the NG notation reads as intended.
 $typed = [
+    'typed HTML: a table around a command'     => ["<table id=\"t\">\n{{dat fields=\"name\" form=\"orders\" before=\"<tr><td>\" after=\"</td></tr>\"}}\n</table>", "[h:]<table id=\"t\">[:h]\n[name|orders||||<tr><td>|</td></tr>:dat]\n[h:]</table>[:h]"],
+    'typed HTML: tags in a sentence'           => ['Press <kbd>Ctrl</kbd> and **S** <br> now', 'Press [h:]<kbd>[:h]Ctrl[h:]</kbd>[:h] and [b]S[/] [h:]<br>[:h] now'],
+    'typed HTML: a script tag is text in a line' => ['see <script> here', 'see <script> here'],
     'code in backticks is literal'             => ['Type `[b]` for bold', 'Type [m](¨b¨)[/] for bold'],
     'a block of code is literal'               => ["```\nif (a[0]) *p = 1;\n```", "[pr:]if (a(¨0¨)) *p = 1;[:pr]"],
     'record command, parts in any order'       => ['{{dat form="orders" fields="name"}}', '[name|orders:dat]'],
@@ -155,7 +163,7 @@ mt_srand(20261217);
 $atoms = ['[b]', '[i]', '[u]', '[x]', '[h]', '[m]', '[up]', '[dn]', '[hot]', '[/]', '[/]', '[/]', '[c]', '[n]', '[-]', '[-]', '[[[[', ']]]]', '[[[', ']]]', '[[', ']]', '[_]',
     '[h:]', '[:h]', '[u:]', '[:u]', '---', '[o:]', '[:o]', '[t:]', '[:t]', '||', '|', '||;', '*|', '|*', '[bq:]', '[:bq]', '[?:]', '???', '[:?]', '[ab]', 'a=b', '[/ab]', '[fo:]', '[fi:]', '[le:]', '[:le]', '[:fi]', '[:fo]', '[au:]', '[:au]', '[mf]', '- ', '1. ', '> ', '>', ';', '#', '[contact]', '[text:contact]', '[sneaker]', '[::sneaker]', '[$$$:footer]', '[:go:start]', '[nothing]', '[a:b]', '[_pagename_]', '[cmd x:dat]', '[a|b||:dat]', '[x|y|?|(authuser)|1|"q"|\\:dat]', '{{dat', ' form="x"', '"', '[pr:]', '[:pr]', '```',
     "\n", "\n", "\n", "\n\n", ' ', ' ', 'word', 'Zürich', '*', '**', '_', '__', '~', '~~', '=', '==', '^', '`', '``', '\\', '[', ']', '(¨', '¨)', '{{', '}}', '!', ':', ':bold', ':::', ':::html', ':::classic',
-    '# ', '## ', '---', '|', '<b>', '&amp;', '{=html}', '€', '日本'];
+    '# ', '## ', '---', '|', '<b>', '</b>', '<br>', '<table>', '<x', '<', '>', '<?php', '?>', '&amp;', '{=html}', '€', '日本'];
 $bad = []; $rounds = 20000; $fenced = 0;
 for ($k = 0; $k < $rounds; $k++) {
     $len = mt_rand(1, 14); $s = '';

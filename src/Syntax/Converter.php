@@ -37,6 +37,10 @@ final class Converter
     private const LAYOUTS = [1 => 'left large', 2 => 'left scroll', 3 => 'right small', 4 => 'centre small', 5 => 'centre scroll', 6 => 'right large', 7 => 'centre large'];
     private const PLACEHOLDERS = ['[_pagename_]' => '{{pagename}}', '[_language_]' => '{{language}}', '[_mymail_]' => '{{mymail}}', '[_myurl_]' => '{{myurl}}', '[_pagename!_]' => '{{pagename!}}'];
     private const EMBEDS = ['i', 'a', 'v', 'y', 'f'];
+    /** A line that is HTML (or PHP) from its first to its last character. */
+    private const HTML_LINE = '/\A<(?:[A-Za-z][A-Za-z0-9-]*(?=[\s>\/])|\/[A-Za-z]|!--|\?)[^\n]*>\z/';
+    /** One HTML tag of those that may stand in running text. */
+    private const HTML_TAG = '<\/?(?:a|abbr|b|big|br|center|code|div|em|font|h[1-6]|hr|i|img|kbd|li|mark|ol|p|s|small|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(?:\s[^<>\n]*)?\/?>';
     private const PUNCT = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
 
     /** @var array<string,string> classic opening token => name */
@@ -226,6 +230,9 @@ final class Converter
             if ($type === 'text') { $out .= $this->escape($s, $lineStart(), $i + 1 < $n ? $seg[$i + 1] : null); continue; }
             if ($type === 'raw') {
                 $body = substr($s, 4, -4);
+                // HTML written as it is: a whole line of it, or a single tag inside a line
+                if ($lineStart() && $lineEnd($i) && preg_match(self::HTML_LINE, $body)) { $out .= $body; continue; }
+                if (!$lineStart() && preg_match('/\A' . self::HTML_TAG . '\z/', $body)) { $out .= $body; continue; }
                 if ($lineStart() && $lineEndWs($i) && $onlyFences() && preg_match('/\A([ \t]*)\n(.*)\n\z/s', $body, $bm)) {
                     $out .= $this->fence('html', $bm[2], $bm[1]);
                 } else {
@@ -434,7 +441,9 @@ final class Converter
         $s = str_replace(['(¨', '¨)'], ["\u{E000}", "\u{E001}"], $s);
         $s = preg_replace('/[\\\\*`^~]|_(?=_)|(?<=_)_|=(?==)|(?<==)=|\{(?=\{)|:(?=[a-z][a-z0-9-]*\[)/', '\\\\$0', $s);
         $s = preg_replace('/(?<=\n)(?=#{1,3} |:::|---(?:\n|$))/', '\\\\', $s);
-        if ($lineStart && preg_match('/^(#{1,3} |:::|- |>( |$)|\|)/', $s)) $s = '\\' . $s;
+        $s = preg_replace('/(?=' . self::HTML_TAG . ')/', '\\\\', $s);
+        if ($lineStart && preg_match('/^<(?=[A-Za-z\/!?])/', $s)) $s = '\\' . $s;
+        elseif ($lineStart && preg_match('/^(#{1,3} |:::|- |>( |$)|\|)/', $s)) $s = '\\' . $s;
         elseif ($lineStart && preg_match('/^\d+(?=\. )/', $s, $dm)) $s = $dm[0] . '\\' . substr($s, strlen($dm[0]));
         if ($lineStart && preg_match('/^---(\n|$)/', $s) && ($next === null || $next[0] === 'nl' || strlen($s) > 3)) $s = '\\' . $s;
         return str_replace(["\u{E000}", "\u{E001}"], ['\\[', '\\]'], $s);
@@ -553,6 +562,10 @@ final class Converter
                     $out .= $this->pairOf['quote'][0] . $this->toClassic($body) . $this->pairOf['quote'][1]; $i += strlen(rtrim($m[0], "\n")); continue;
                 }
             }
+            if ($ch === '<') {
+                if ($start && preg_match('/\G<[^\n]*>(?=\n|$)/', $s, $m, 0, $i) && preg_match(self::HTML_LINE, $m[0])) { $out .= '[h:]' . $m[0] . '[:h]'; $i += strlen($m[0]); continue; }
+                if (preg_match('/\G' . self::HTML_TAG . '/', $s, $m, 0, $i)) { $out .= '[h:]' . $m[0] . '[:h]'; $i += strlen($m[0]); continue; }
+            }
             if ($ch === "\n") {
                 $t = $top();
                 if ($t && $t[0] === 'heading') { $out = $closeHeading($out, $t); array_pop($stack); $t = $top(); }
@@ -611,6 +624,7 @@ final class Converter
                     }
                     $out .= $cmd; $i += strlen($m[0]); continue;
                 }
+                $out .= $m[0]; $i += strlen($m[0]); continue;      // a command with a part it does not know stays text, all of it
             }
             if ($ch === '{' && preg_match('/\G\{\{[a-z!]+\}\}/', $s, $m, 0, $i) && ($ph = array_search($m[0], self::PLACEHOLDERS, true)) !== false) { $out .= $ph; $i += strlen($m[0]); continue; }
             if ($ch === ':' && preg_match('/\G:(abbr|acronym)\[((?:\\\\.|[^\[\]\\\\\n])+)\]\{([^={}\\\\\n]+)\}/', $s, $m, 0, $i) && isset($this->pairOf[$m[1]])) {

@@ -65,9 +65,9 @@ save: submit
 :::"""
 jlist_by_hand = f"""# Jokes
 [[{JFORM}|add|button]]
-`<table id="jokes">`{{=html}}
+<table id="jokes">
 {{{{dat fields="name*,joke*" form="{JFORM}" id="ALL" status="1" before="<tr><td>" after="</td><td><a href=\\"e?n={JFORM}&id=$id\\">edit</a> <a href=\\"d?n={JFORM}&id=$id\\">delete</a></td></tr>" between="</td><td>" sort="id desc"}}}}
-`</table>`{{=html}}"""
+</table>"""
 jlist_one_line = f"""# Jokes
 [[{JFORM}|add|button]]
 {{{{dat fields="name*,joke*" form="{JFORM}" id="ALL" status="1" sort="id desc" table="Name,Joke" actions="edit=change,delete=remove"}}}}"""

@@ -29,10 +29,11 @@ After the update, the texts of a site are written in the NG notation: Markdown f
 | A centred, right-aligned, justified, noted or marked block | `:::center`, `:::right`, `:::justify`, `:::note` or `:::mark`, the text, then `:::` |
 | A block that opens on a click | `:::details Title`, the text, then `:::` |
 | A form, a group of fields, the fields | `:::form` … `:::`, inside it `:::fieldset Legend` … `:::`, inside that `:::fields` with one line per field, such as `Name*: text` ([step by step](form-records.md)) |
-| HTML or PHP | `:::html`, the code, then `:::`; inside a line `` `<b>code</b>`{=html} `` |
+| HTML | A line that is HTML from its first to its last character is taken as it is: `<table class="x">`. Inside a line, a tag such as `<b>`, `<span class="x">`, `<br>` or `<a href="…">` is HTML and the text around it is text. |
+| Several lines of HTML or PHP, scripts | `:::html`, the code, then `:::`; a piece inside a line that is not a single tag: `` `<script>go()</script>`{=html} `` |
 | Records of a form, as a list or as a table | `{{dat fields="name*,town" form="orders"}}`, `{{dat fields="name*,town" form="orders" table="Name,Town"}}` ([step by step](form-records.md)); with links to change and delete, add `actions="edit,delete"` ([step by step](edit-own-data.md)) |
 | Page name, language, site address, site mail | `{{pagename}}`, `{{language}}`, `{{myurl}}`, `{{mymail}}` |
-| A character that would otherwise be notation | a backslash before it: `\*`, `\#` |
+| A character that would otherwise be notation | a backslash before it: `\*`, `\#`, `\<b>` |
 
 The layouts are `left large`, `left scroll`, `right small`, `centre small`, `centre scroll`, `right large` and `centre large`. **Syntax** above the source inserts every form; **Insert object…** writes the reference for you.
 
@@ -59,6 +60,8 @@ A `:::classic` block works as before. To get rid of one, rewrite its content in 
 |---|---|---|
 | Asterisks or other marks show on the page | The mark has no partner in the same paragraph, so it is text. | Close it, or leave it: a single `*` is an asterisk. |
 | `[name]` shows in brackets | Single brackets are text. | Write `[[name]]`. |
+| Text inside a line of HTML shows its marks, for example `<td>**x**</td>` | A line that is HTML from start to end is taken as it is. | Put the text on its own line between the tags, or use the tag: `<td><b>x</b></td>`. |
+| A tag shows as text | It is not one of the tags read inside a line (scripts, forms and their fields are not). | Put it on a line of its own, or in a `:::html` block. |
 | A text looks different in the editor after it was saved in the classic backend | It was converted again from what the classic backend stored. | Nothing; the page is the same. |
 | The visual editor warns before opening | The text contains forms the visual editor cannot show. | Stay in the source, or accept that those parts are shown as marks. |
 

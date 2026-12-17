@@ -135,10 +135,11 @@ with sync_playwright() as p:
     write(LIST, f'# People\n{{{{dat fields="name*,youremail*,LikeJazz*" form="{FORM}" status="1" before="<br>"}}}}')
     c = content(live(LIST))
     ok('step 4: several fields', 'ada@example.org' in c and '+4' in c and 'ben@example.org' in c, c[:400])
-    by_hand = f'# People\n`<table class="JazzTable"><tr><th>Name</th><th>E-mail</th><th>Jazz</th></tr>`{{=html}}\n{{{{dat fields="name*,youremail*,LikeJazz*" form="{FORM}" status="1" before="<tr><td>" after="</td></tr>" between="</td><td>"}}}}\n`</table>`{{=html}}'
+    by_hand = f'# People\n<table class="JazzTable"><tr><th>Name</th><th>E-mail</th><th>Jazz</th></tr>\n{{{{dat fields="name*,youremail*,LikeJazz*" form="{FORM}" status="1" before="<tr><td>" after="</td></tr>" between="</td><td>"}}}}\n</table>\nA line with a <b>bold</b> word and a break<br>in it.'
     write(LIST, by_hand)
     c = content(live(LIST))
-    ok('step 4: a table written by hand: HTML around the command, cells from its separators', 'class="JazzTable"' in c and c.count('<tr><td>') == 2 and '<td>ada@example.org</td>' in c.replace(' ', ''), c[:600])
+    ok('step 4: a table written by hand: lines of HTML around the command, cells from its separators', 'class="JazzTable"' in c and c.count('<tr><td>') == 2 and '<td>ada@example.org</td>' in c.replace(' ', ''), c[:600])
+    ok('step 4: tags typed in a sentence are HTML', '<b>bold</b>' in c and 'break<br>in it' in c, c[-300:])
 
     # ---- 5. the same in one line
     write(LIST, f'# People\n{{{{dat fields="name*,youremail*,LikeJazz*" form="{FORM}" status="1" table="Name,E-mail,Jazz"}}}}')

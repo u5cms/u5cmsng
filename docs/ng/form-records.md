@@ -70,9 +70,9 @@ Create a second page and write a record command. `fields` and `form` are always 
 `table` writes the HTML of a table around the records for you. To shape the output yourself, leave it out and give the HTML with `before`, `after` and `between`:
 
 ```
-`<table class="JazzTable"><tr><th>Name</th><th>E-mail</th><th>Jazz</th></tr>`{=html}
+<table class="JazzTable"><tr><th>Name</th><th>E-mail</th><th>Jazz</th></tr>
 {{dat fields="name*,youremail*,LikeJazz*" form="survey" status="1" before="<tr><td>" after="</td></tr>" between="</td><td>"}}
-`</table>`{=html}
+</table>
 ```
 
 [All parts of a record command](syntax-design.md#the-parts-of-a-record-command)
@@ -89,5 +89,5 @@ Create a second page and write a record command. `fields` and `form` are always 
 
 | Subject | Value |
 |---|---|
-| Verified by | `python3 tests/ng-tutorial-render-form-data.py NG_URL`: the steps of this page in a browser, with the form written as field lines and written in HTML, 24 checks, on the standard site in the NG notation |
+| Verified by | `python3 tests/ng-tutorial-render-form-data.py NG_URL`: the steps of this page in a browser, with the form written as field lines and written in HTML, 25 checks, on the standard site in the NG notation |
 | Not verified | Sending of the e-mail to the visitor (the test installation has no mail transport); the field types `number`, `date`, `radio`, `checkbox` and `captcha` in a browser (their HTML is checked by `tests/ng-syntax-roundtrip.php`) |
