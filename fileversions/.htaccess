@@ -1,1 +1,4 @@
-Deny from all
+AuthName "LOGIN"
+AuthType Basic
+AuthUserFile "/var/www/html/u5cms/fileversions/.htpasswd"
+Require valid-user
