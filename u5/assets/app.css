@@ -285,3 +285,5 @@ textarea.code { padding: 10px 12px; font-size: 13px; line-height: 1.5; }
 .records .clamp:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .records td.nowrap { white-space: nowrap; }
 .records textarea.notes { min-width: 150px; }
+
+textarea.code.over { outline: 2px dashed var(--accent); outline-offset: -6px; }

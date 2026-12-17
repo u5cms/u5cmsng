@@ -30,6 +30,7 @@ Besides these, NG must be able to do everything classic u5CMS is documented to d
 | Rename, copy, mailings and settings in the NG backend | Open the classic dialogs | 1.6 |
 | A handbook written and checked for NG | Started: installation, update, backend, small screens. The reference pages for forms, mail, accounts and maintenance are being replaced. [Handbook](../README.md) | Every version |
 | A backend that uses the screen economically | Editor, form data and system reviewed: one line per object, syntax helpers that fold away, 24 px controls. [Backend](backend.md#work-on-a-small-screen) | Every version |
+| Preview and source point at each other; a picture dropped on or pasted into the source becomes an image object | Done. [Backend](backend.md#find-the-place-and-add-a-picture-without-leaving-the-text) | 1.0 |
 | A check of the whole site: lost references, missing files, pictures without alternative text, missing languages, unreachable pages | Done. [Backend](backend.md#check-the-whole-site) | 1.0 |
 
 ## What NG is measured by

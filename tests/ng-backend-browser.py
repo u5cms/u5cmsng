@@ -422,6 +422,41 @@ with sync_playwright() as p:
     first = vs[-1]
     v = page.evaluate("([n,l,o])=>fetch('api.php?a=version&name='+n+'&lastmut='+l+'&operator='+encodeURIComponent(o),{credentials:'same-origin'}).then(r=>r.json())", [nn, first['lastmut'], first['operator']])
     ok('a text version reads in the NG notation', v.get('ok') and (v['fields']['content_1'] in ('', ng_src) or v['fields']['content_1'].startswith('# Notation')), v)
+    # preview and source point at each other
+    page.goto(BASE + '/u5/?edit=start'); page.wait_for_selector('#code', timeout=15000); page.wait_for_timeout(2500)
+    pv = page.frame(name='u5preview'); pv.wait_for_selector('#content h2', timeout=15000)
+    h2 = pv.locator('#content h2').first; word = h2.inner_text().split()[0]
+    box = h2.bounding_box(); h2.click(position={'x': 12, 'y': box['height'] / 2})
+    sel = page.evaluate("(() => { const t = document.getElementById('code'); return t.value.slice(t.selectionStart, t.selectionEnd); })()")
+    line = page.evaluate("(() => { const t = document.getElementById('code'), a = t.value.lastIndexOf('\\n', t.selectionStart - 1) + 1, b = t.value.indexOf('\\n', t.selectionStart); return t.value.slice(a, b < 0 ? t.value.length : b); })()")
+    ok('a click on a word in the preview selects it in the source', sel == word and line.startswith('## '), [sel, word, line[:60]])
+    if pv.locator('#content img[src*="r/"]').count():
+        pv.locator('#content img[src*="r/"]').first.click(force=True)
+        sel = page.evaluate("(() => { const t = document.getElementById('code'); return t.value.slice(t.selectionStart, t.selectionEnd); })()")
+        ok('a click on a picture in the preview selects its reference', sel.startswith('![[') and sel.endswith(']]'), sel)
+    page.wait_for_timeout(800)
+    far = page.evaluate("(() => { const t = document.getElementById('code'); const at = t.value.lastIndexOf('## '); t.focus(); t.setSelectionRange(at + 4, at + 4); t.dispatchEvent(new MouseEvent('click', {bubbles: true})); return t.value.slice(at + 3, t.value.indexOf('\\n', at) < 0 ? t.value.length : t.value.indexOf('\\n', at)); })()")
+    page.wait_for_timeout(700)
+    mark = pv.evaluate("(() => { const m = document.getElementById('u5ng-here'); if (!m) return null; const r = m.getBoundingClientRect(); return [Math.round(r.top), innerHeight, Math.round(scrollY)]; })()")
+    near = pv.evaluate("t => { const hs = [...document.querySelectorAll('#content h2')].filter(h => h.textContent.trim() === t.trim()); if (!hs.length) return null; const r = hs[hs.length - 1].getBoundingClientRect(); return Math.round(r.top); }", far)
+    ok('the place of the cursor in the source is marked in the preview and scrolled into view', mark is not None and near is not None and 0 <= mark[0] <= mark[1] and abs(mark[0] - near) < 40, [mark, near, far])
+    # a picture dropped on the source becomes an image object and a reference
+    before_objs = page.evaluate("fetch('api.php?a=list',{credentials:'same-origin'}).then(r=>r.json()).then(j=>j.objects.map(o=>o.name))")
+    page.evaluate("""(async () => { const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAZElEQVR4nO3PUQkAIBTAwJfEnEY0liH8OITBAtxm7fN1wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY8dgFRfWjxpbubcwAAAABJRU5ErkJggg==';
+        const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const file = new File([bytes], 'Team Photo 2027.png', {type: 'image/png'});
+        const dt = new DataTransfer(); dt.items.add(file); const t = document.getElementById('code'); t.focus(); t.setSelectionRange(0, 0);
+        t.dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dt})); })()""")
+    try:
+        page.wait_for_function("document.getElementById('code').value.indexOf('![[teamphoto2027]]') === 0", timeout=20000); dropped = True
+    except Exception: dropped = False
+    made = page.evaluate("n=>fetch('api.php?a=object&name='+n,{credentials:'same-origin'}).then(r=>r.json())", 'teamphoto2027')
+    ok('a picture dropped on the source is stored as an image object with its file and referred to in the text', dropped and made.get('ok') and made['object']['typ'] == 'i' and len(made['object']['files']) >= 1,
+       [dropped, made.get('object', {}).get('files'), page.input_value('#code')[:40]])
+    page.wait_for_timeout(1500)
+    ok('and shows in the preview at once', page.frame(name='u5preview').locator('#content img[src*=teamphoto2027]').count() >= 1)
+    shot(page, '10-picture-dropped')
+    page.evaluate("window.onbeforeunload = null"); page.evaluate(post, ['delete', {'name': 'teamphoto2027'}])
+    page.evaluate("(() => { const t = document.getElementById('code'); t.value = t.value.replace('![[teamphoto2027]]', ''); t.dispatchEvent(new Event('input', {bubbles: true})); })()")
     # back to the classic notation
     page.evaluate("S => 0", 0)
     page.goto(BASE + '/u5/?view=system'); page.wait_for_selector('#notationswitch', timeout=15000); page.click('#notationswitch')

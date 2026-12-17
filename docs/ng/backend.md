@@ -26,6 +26,17 @@ The toolbar above the source inserts the syntax definitions of your installation
 
 **Preview › Mobile** loads the page in a window 390 pixels wide, so it shows what a phone shows; **Tablet** uses 820 pixels, **Desktop** 1280. **All widths** shows the three side by side. At phone and tablet width the editor tells you beside the buttons whether the page fits, or which element is wider than the screen.
 
+## Find the place, and add a picture, without leaving the text
+
+| You do | It does |
+|---|---|
+| Choose a word in the preview | The same word is selected in the source, in the line it comes from. |
+| Choose a picture or a link in the preview | Its reference is selected in the source. |
+| Put the cursor somewhere in the source, with the mouse or the arrow keys | The preview scrolls to that place and marks it for a moment with a green bar at the left. |
+| Drop a picture file on the source, or paste a picture from the clipboard | An image object is created and named after the file (`Team Photo 2027.png` becomes `teamphoto2027`), the file is uploaded, and the reference is written at the cursor. The preview shows the picture at once; the page is saved when you save it. |
+
+The search goes by the words, so a word that occurs several times is taken where it is nearest to the place chosen. Words that page PHP prints are not in the source and select nothing.
+
 ## Use the visual editor
 
 Choose **Visual** above the editor. Headings, bold, italic, lists and line breaks appear formatted. Everything else stays what it is: an image reference, a `:dat` command, a form or an `[h:]` section with HTML or PHP appears as a labelled block that you can move or delete, and double-click to edit its source.

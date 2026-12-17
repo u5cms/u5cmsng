@@ -14,7 +14,7 @@
       save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
       more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
       unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
-      insertObject: 'Insert object…', notation: 'Notation of the texts', notClassic: 'classic', notNgText: 'Texts are written in the NG notation: Markdown, [[name]] for objects, named blocks. They are stored compiled, so pages and the classic backend read them as before.',
+      insertObject: 'Insert object…', picUploading: 'Creating the image object {name}…', picDone: 'Picture stored as {name} and put into the text', notation: 'Notation of the texts', notClassic: 'classic', notNgText: 'Texts are written in the NG notation: Markdown, [[name]] for objects, named blocks. They are stored compiled, so pages and the classic backend read them as before.',
       notClassicText: 'Texts are edited in the classic notation.', notUseClassic: 'Edit in the classic notation', notUseNg: 'Edit in the NG notation', notHelp: 'The notation', notRest: '{n} texts keep a part in a :::classic block: {list}', check: 'Site check', ckAgain: 'Check again', ckRunning: 'Reading every object…', ckScope: '{n} objects · {l} · {ms} ms', ckAll: 'All', ckClean: 'Nothing to report: no lost references, no missing files, every page can be reached.',
       ckError: 'error', ckWarning: 'warning', ckInfo: 'note', ckWhere: 'Object', ckWhat: 'Finding', ckLang: 'Lang.',
       ck_nohome: 'No homepage', ck_gone: 'Lost references', ck_navgone: 'Navigation without page', ck_nofile: 'No file', ck_offline: 'Links to offline pages', ck_navoffline: 'Navigation to offline pages', ck_noalt: 'No alternative text', ck_fallback: 'Language missing', ck_notitle: 'No title', ck_orphan: 'Not reachable', ck_unused: 'Not used', ck_classicpart: 'Classic notation',
@@ -48,7 +48,7 @@
       save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
       more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
       unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
-      insertObject: 'Objekt einfügen…', notation: 'Schreibweise der Texte', notClassic: 'klassisch', notNgText: 'Texte werden in der NG-Schreibweise geschrieben: Markdown, [[name]] für Objekte, benannte Blöcke. Gespeichert werden sie übersetzt, Seiten und das klassische Backend lesen sie wie bisher.',
+      insertObject: 'Objekt einfügen…', picUploading: 'Bildobjekt {name} wird angelegt…', picDone: 'Bild als {name} gespeichert und in den Text gesetzt', notation: 'Schreibweise der Texte', notClassic: 'klassisch', notNgText: 'Texte werden in der NG-Schreibweise geschrieben: Markdown, [[name]] für Objekte, benannte Blöcke. Gespeichert werden sie übersetzt, Seiten und das klassische Backend lesen sie wie bisher.',
       notClassicText: 'Texte werden in der klassischen Schreibweise bearbeitet.', notUseClassic: 'In klassischer Schreibweise bearbeiten', notUseNg: 'In NG-Schreibweise bearbeiten', notHelp: 'Die Schreibweise', notRest: '{n} Texte behalten einen Teil in einem :::classic-Block: {list}', check: 'Prüfung', ckAgain: 'Erneut prüfen', ckRunning: 'Alle Objekte werden gelesen…', ckScope: '{n} Objekte · {l} · {ms} ms', ckAll: 'Alle', ckClean: 'Nichts zu melden: keine verlorenen Verweise, keine fehlenden Dateien, jede Seite ist erreichbar.',
       ckError: 'Fehler', ckWarning: 'Warnung', ckInfo: 'Hinweis', ckWhere: 'Objekt', ckWhat: 'Befund', ckLang: 'Spr.',
       ck_nohome: 'Keine Startseite', ck_gone: 'Verlorene Verweise', ck_navgone: 'Navigation ohne Seite', ck_nofile: 'Keine Datei', ck_offline: 'Links auf Offline-Seiten', ck_navoffline: 'Navigation auf Offline-Seiten', ck_noalt: 'Kein Alternativtext', ck_fallback: 'Sprache fehlt', ck_notitle: 'Kein Titel', ck_orphan: 'Nicht erreichbar', ck_unused: 'Nicht verwendet', ck_classicpart: 'Klassische Schreibweise',
@@ -329,6 +329,14 @@
     var ta = h('textarea', { class: 'code', id: 'code', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', wrap: S.cur.typ === 'c' ? 'off' : 'soft', 'aria-label': labelFor(f) });
     ta.value = (S.cur.fields[fieldKey(f)] || '').replace(/\r\n?/g, '\n');
     ta.addEventListener('input', function () { onFieldInput(fieldKey(f), ta.value); });
+    if (f === 'content' && S.cur.typ === 'p') {
+      ta.addEventListener('keyup', function (e) { if (/^(Arrow|Page|Home|End)/.test(e.key)) showCaretInPreview(); });
+      ta.addEventListener('click', showCaretInPreview);
+      ta.addEventListener('paste', function (e) { var fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length && pictureIntoText(fs[0])) e.preventDefault(); });
+      ta.addEventListener('dragover', function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); ta.classList.add('over'); } });
+      ta.addEventListener('dragleave', function () { ta.classList.remove('over'); });
+      ta.addEventListener('drop', function (e) { ta.classList.remove('over'); var fs = e.dataTransfer && e.dataTransfer.files; if (fs && fs.length && pictureIntoText(fs[0])) e.preventDefault(); });
+    }
     ta.addEventListener('keydown', function (e) {
       if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && S.cur.typ === 'c') { e.preventDefault(); insertText('\t'); }
     });
@@ -641,8 +649,116 @@
     var frame = document.getElementById('u5preview'); if (!frame || !S.cur) return;
     syncVisual();
     var y = 0; try { y = frame.contentWindow.scrollY || 0; } catch (e) {}
-    frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} setTimeout(fitHint, 150); };
+    frame.onload = function () { try { frame.contentWindow.scrollTo(0, y); } catch (e) {} bindPreview(frame); setTimeout(fitHint, 150); };
     postPreview('u5preview');
+  }
+
+  // ---- preview and source point at each other
+  function plainText(s) { return String(s).replace(/\u00ad/g, '').replace(/\s+/g, ' '); }
+  /* A click in the preview selects the same words in the source. */
+  function bindPreview(frame) {
+    var doc; try { doc = frame.contentWindow.document; } catch (e) { return; }
+    if (!doc || !doc.body || doc.u5bound) return; doc.u5bound = true;
+    doc.addEventListener('click', function (e) {
+      var ta = document.getElementById('code'); if (!ta || S.mode !== 'code') return;
+      var src = ta.value, found = null, el = e.target;
+      // a picture or another object: its name is in an address
+      var holder = el.closest ? el.closest('img, a[href], iframe, video, audio') : null;
+      var node = null, offset = 0;
+      if (doc.caretRangeFromPoint) { var r = doc.caretRangeFromPoint(e.clientX, e.clientY); if (r) { node = r.startContainer; offset = r.startOffset; } }
+      else if (doc.caretPositionFromPoint) { var cp = doc.caretPositionFromPoint(e.clientX, e.clientY); if (cp) { node = cp.offsetNode; offset = cp.offset; } }
+      if (node && node.nodeType === 3 && plainText(node.nodeValue).trim().length >= 2 && !(holder && holder.tagName === 'IMG')) {
+        var text = node.nodeValue.replace(/\u00ad/g, ''), from = offset, to = offset;
+        while (from > 0 && /[^\s]/.test(text[from - 1])) from--;
+        while (to < text.length && /[^\s]/.test(text[to])) to++;
+        var word = text.slice(from, to), tries = [], a = from, b = to, k;
+        for (k = 0; k < 4; k++) {       // the word with more and more of its neighbours, longest first
+          while (a > 0 && /\s/.test(text[a - 1])) a--; while (a > 0 && /[^\s]/.test(text[a - 1])) a--;
+          while (b < text.length && /\s/.test(text[b])) b++; while (b < text.length && /[^\s]/.test(text[b])) b++;
+          tries.unshift([text.slice(a, b), from - a]);
+        }
+        tries.push([word, 0]);
+        var where = el.getBoundingClientRect ? (el.getBoundingClientRect().top + frame.contentWindow.scrollY) / Math.max(1, doc.documentElement.scrollHeight) : 0;
+        for (k = 0; k < tries.length && !found; k++) {
+          var needle = tries[k][0]; if (needle.trim().length < 2) continue;
+          var hits = [], at = src.indexOf(needle);
+          while (at >= 0 && hits.length < 200) { hits.push(at); at = src.indexOf(needle, at + 1); }
+          if (!hits.length) continue;
+          hits.sort(function (x, y) { return Math.abs(x / src.length - where) - Math.abs(y / src.length - where); });
+          found = [hits[0] + tries[k][1], hits[0] + tries[k][1] + word.length];
+        }
+      }
+      if (!found && holder) {
+        var address = holder.getAttribute('src') || holder.getAttribute('href') || '', names = S.objects.map(function (o) { return o.name; }).sort(function (x, y) { return y.length - x.length; });
+        for (var i = 0; i < names.length && !found; i++) {
+          if (address.indexOf('/' + names[i] + '/') < 0 && address.indexOf('c=' + names[i] + '&') < 0 && address.indexOf('c=' + encodeURIComponent(names[i]) + '&') < 0) continue;
+          var m = new RegExp('!?\\[\\[?[^\\[\\]\\n]*' + names[i].replace(/[!]/g, '\\$&') + '[^\\[\\]\\n]*\\]\\]?').exec(src);
+          if (m) found = [m.index, m.index + m[0].length];
+        }
+      }
+      if (!found) return;
+      ta.focus(); ta.setSelectionRange(found[0], found[0]); ta.blur(); ta.focus(); ta.setSelectionRange(found[0], found[1]);
+      ta.dataset.jump = String(Date.now());
+    }, false);
+  }
+  /* The place of the cursor in the source is shown in the preview. */
+  var caretTimer;
+  function showCaretInPreview() {
+    clearTimeout(caretTimer);
+    caretTimer = setTimeout(function () {
+      var ta = document.getElementById('code'), frame = document.getElementById('u5preview'); if (!ta || !frame || S.mode !== 'code') return;
+      if (ta.dataset.jump && Date.now() - parseInt(ta.dataset.jump, 10) < 600) return;       // the cursor was just put there by a click in the preview
+      var doc; try { doc = frame.contentWindow.document; } catch (e) { return; }
+      if (!doc || !doc.body) return;
+      var v = ta.value, pos = ta.selectionStart, ls = v.lastIndexOf('\n', pos - 1) + 1, le = v.indexOf('\n', pos); if (le < 0) le = v.length;
+      var line = v.slice(ls, le), col = pos - ls, parts = [], re = /[^*\[\]()|`_=~^#:{}<>\\"!]+/g, m;
+      while ((m = re.exec(line))) parts.push([m.index, plainText(m[0]).trim()]);
+      parts = parts.filter(function (x) { return x[1].length >= 3; });
+      if (!parts.length) return;
+      parts.sort(function (x, y) { return Math.abs(x[0] - col) - Math.abs(y[0] - col); });
+      var needle = parts[0][1], root = doc.getElementById('content') || doc.body, walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, hits = [];
+      while ((n = walker.nextNode()) && hits.length < 200) { var i = plainText(n.nodeValue).indexOf(needle.slice(0, 40)); if (i >= 0 && n.parentNode && n.parentNode.offsetParent !== null) hits.push(n); }
+      if (!hits.length) return;
+      var where = pos / Math.max(1, v.length), H = Math.max(1, doc.documentElement.scrollHeight), win = frame.contentWindow;
+      var top = function (node) { var r = doc.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect().top + win.scrollY; };
+      hits.sort(function (x, y) { return Math.abs(top(x) / H - where) - Math.abs(top(y) / H - where); });
+      var range = doc.createRange(); range.selectNodeContents(hits[0]);
+      var box = range.getBoundingClientRect(), y = box.top + win.scrollY;
+      if (box.top < 0 || box.bottom > win.innerHeight) win.scrollTo({ top: Math.max(0, y - win.innerHeight / 3), behavior: 'auto' });
+      var old = doc.getElementById('u5ng-here'); if (old) old.remove();
+      var mark = doc.createElement('div'); mark.id = 'u5ng-here';
+      mark.style.cssText = 'position:absolute;z-index:2147483000;pointer-events:none;left:' + Math.max(0, box.left + win.scrollX - 8) + 'px;top:' + y + 'px;width:4px;height:' + Math.max(12, box.height) + 'px;background:#0b6e4f;border-radius:2px;opacity:.85;transition:opacity .6s';
+      doc.body.appendChild(mark);
+      setTimeout(function () { mark.style.opacity = '0'; }, 900); setTimeout(function () { if (mark.parentNode) mark.remove(); }, 1600);
+    }, 220);
+  }
+
+  // ---- a picture dropped on the source or pasted into it becomes an image object
+  function uploadFile(name, typ, langCode, file) {
+    var cp = function (r) { return r.arrayBuffer().then(function (b) { return new TextDecoder('windows-1252').decode(b); }); };
+    return fetch('../u5admin/sendfile.php?name=' + encodeURIComponent(name) + '&l=_' + encodeURIComponent(langCode) + '&typ=' + typ, { credentials: 'same-origin' }).then(cp).then(function (html) {
+      var f = new DOMParser().parseFromString(html, 'text/html').querySelector('form[name=form1]'); if (!f) throw new Error(t('uploadNoForm'));
+      var data = new FormData(); [].forEach.call(f.querySelectorAll('input[type=hidden]'), function (i) { data.append(i.name, i.value); });
+      data.append('userfile', file, file.name);
+      return fetch('../u5admin/' + f.getAttribute('action'), { method: 'POST', body: data, credentials: 'same-origin' }).then(cp);
+    }).then(function (html) { return html.indexOf('<b>ok</b>') >= 0 || html.indexOf('done.php?n=uploaded') >= 0; });
+  }
+  function pictureIntoText(file) {
+    if (!file || !/^image\/(jpeg|png|gif|webp|bmp|avif)$/.test(file.type)) return false;
+    var base = (file.name || '').replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 14);
+    if (base.length < 4 || /^image\d*$/.test(base)) base = 'bild';
+    var taken = {}; S.objects.forEach(function (o) { taken[o.name] = 1; });
+    var name = base, n = 2; while (taken[name] || name.length < 4) name = base + (n++);
+    toast(t('picUploading', { name: name }));
+    api('create', null, { name: name, typ: 'i' }).then(function (r) {
+      if (!r.ok) { toast(r.error || t('uploadFailed'), true); return; }
+      return uploadFile(name, 'i', langs()[0].code, file).then(function (ok) {
+        if (!ok) { toast(t('uploadFailed'), true); api('delete', null, { name: name }).then(loadList); return; }      // no empty object is left behind
+        insertText(ngSite() ? '![[' + name + ']]' : '[' + name + ']');
+        toast(t('picDone', { name: name })); loadList(); schedulePreview(300);
+      });
+    }).catch(function (e) { toast(String(e.message || e), true); });
+    return true;
   }
   /* The page as it stands in the editor in three windows side by side: phone, tablet, desktop. */
   function allWidths() {
