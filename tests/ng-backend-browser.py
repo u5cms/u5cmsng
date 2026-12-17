@@ -45,6 +45,11 @@ with sync_playwright() as p:
     ok('wrong password rejected', page.locator('.login-error').count() == 1)
     page.fill('input[name=u]', USER); page.fill('input[name=p]', PW); page.click('button[type=submit]')
     page.wait_for_selector('.objects li.on', timeout=15000)
+    # The checks up to the section on the NG notation type the classic notation; that section switches by itself. The setting is put back at the end.
+    notation0 = page.evaluate("fetch('api.php?a=boot',{credentials:'same-origin'}).then(r=>r.json()).then(j=>j.notation)")
+    if notation0 == 'ng':
+        page.evaluate("fetch('api.php?a=notation',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify({to:'classic'})}).then(r=>r.json())")
+        page.reload(); page.wait_for_selector('.objects li.on', timeout=15000)
     ok('signed in, homepage opened', page.locator('#code').count() == 1)
     page.wait_for_timeout(1500)
     frame = page.frame(name='u5preview')
@@ -369,6 +374,63 @@ with sync_playwright() as p:
     page.keyboard.press('Escape')
     ok('Escape closes the three-window view', page.locator('#allwidths').count() == 0)
     page.click('.pv-modes button:nth-child(1)'); page.evaluate(post, ['delete', {'name': wn}])
+
+    # --- the NG notation: texts are written in it and stored compiled
+    getp = "n=>fetch('api.php?a=object&name='+encodeURIComponent(n),{credentials:'same-origin'}).then(r=>r.json())"
+    rawp = "n=>fetch('api.php?a=object&raw=1&name='+encodeURIComponent(n),{credentials:'same-origin'}).then(r=>r.json())"
+    nn = 'zzng' + str(int(time.time()))[-5:]
+    page.evaluate(post, ['create', {'name': nn, 'typ': 'p'}])
+    classic_src = "[[[[Notation]]]]\nA [b]bold[/] word, [Home:start] and Zürich.\n[u:]\n---one---\n---two---\n[:u]\n[h:]\n<p id=\"ngraw\">raw</p>\n[:h]"
+    o = page.evaluate(getp, nn); page.evaluate(post, ['save', {'name': nn, 'lastmut': o['object']['lastmut'], 'fields': {'content_1': classic_src}}])
+    stored_before = page.evaluate(rawp, nn)['object']['fields']['content_1']
+    html_before = ctx.request.get(BASE + '/index.php?c=' + nn + '&l=de').text()
+    home_before = ctx.request.get(BASE + '/index.php?c=start&l=de').text()
+    page.goto(BASE + '/u5/?view=system'); page.wait_for_selector('#notationswitch', timeout=15000)
+    ok('system view tells the notation and offers the switch', page.locator('#notationstate .badge.home').count() == 0)
+    page.click('#notationswitch'); page.wait_for_selector('#notationstate .badge.home', timeout=20000)
+    shot(page, '09-notation')
+    ng_src = '# Notation\nA **bold** word, [[start|Home]] and Zürich.\n- one\n- two\n:::html\n<p id="ngraw">raw</p>\n:::'
+    page.goto(BASE + '/u5/?edit=' + nn); page.wait_for_selector('#code', timeout=15000)
+    ok('the editor shows the text in the NG notation', page.input_value('#code') == ng_src, page.input_value('#code'))
+    ok('the stored text is untouched by the switch', page.evaluate(rawp, nn)['object']['fields']['content_1'] == stored_before)
+    ok('visitor pages are identical after the switch', ctx.request.get(BASE + '/index.php?c=' + nn + '&l=de').text() == html_before and ctx.request.get(BASE + '/index.php?c=start&l=de').text() == home_before)
+    helpers = page.evaluate("[...document.querySelectorAll('.toolbar .tool')].map(b => b.title)")
+    ok('the syntax helpers insert the NG forms', any(h.startswith('**') for h in helpers) and not any(h.startswith('[b]') for h in helpers), helpers[:12])
+    typed = ng_src + '\nType `[b]` for ==marked== text and [[' + nn + ']].'
+    page.fill('#code', typed); page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    stored = page.evaluate(rawp, nn)['object']['fields']['content_1'].replace('\r\n', '\n')
+    ok('saving compiles to the classic form', stored == classic_src + '\nType [m](¨b¨)[/] for [h]marked[/] text and [' + nn + '].', stored)
+    ok('and the text comes back as it was typed', page.evaluate(getp, nn)['object']['fields']['content_1'] == typed, page.evaluate(getp, nn)['object']['fields']['content_1'])
+    live = ctx.request.get(BASE + '/index.php?c=' + nn + '&l=de').text()
+    ok('the page shows the new text rendered', 'class="stabiloboss">marked<' in live and '&#91;b&#93;' in live and 'id="ngraw"' in live, live[live.find('ngraw'):][:300])
+    fr = page.frame(name='u5preview'); page.fill('#code', typed + '\n**previewonly**'); page.wait_for_timeout(1800)
+    ok('the preview renders the NG notation', page.frame(name='u5preview').locator('.bold', has_text='previewonly').count() == 1)
+    page.fill('#code', typed); page.wait_for_timeout(300)
+    # visual editor: works on the classic form, the text returns to the NG notation
+    page.click('.seg button:nth-child(2)')
+    try:
+        page.wait_for_selector('#visual, .modal', timeout=10000)
+        if page.locator('.modal').count(): page.locator('.modal button.primary').click(); page.wait_for_selector('#visual', timeout=10000)
+        ok('the visual editor opens on a text in the NG notation', page.locator('#visual h1').count() == 1 and 'Notation' in page.locator('#visual h1').inner_text())
+        page.click('.seg button:nth-child(1)'); page.wait_for_selector('#code', timeout=10000)
+        back = page.input_value('#code')
+        ok('and back in the source the text is in the NG notation again', back.startswith('# Notation\nA **bold** word') and '[b]' not in back.replace('`[b]`', '').replace(':mono[\\[b\\]]', ''), back)
+    except Exception as e:
+        ok('the visual editor opens on a text in the NG notation', False, str(e)[:200])
+    # versions are read in the notation of the editor
+    vs = page.evaluate("n=>fetch('api.php?a=versions&name='+n,{credentials:'same-origin'}).then(r=>r.json())", nn)['versions']
+    first = vs[-1]
+    v = page.evaluate("([n,l,o])=>fetch('api.php?a=version&name='+n+'&lastmut='+l+'&operator='+encodeURIComponent(o),{credentials:'same-origin'}).then(r=>r.json())", [nn, first['lastmut'], first['operator']])
+    ok('a text version reads in the NG notation', v.get('ok') and (v['fields']['content_1'] in ('', ng_src) or v['fields']['content_1'].startswith('# Notation')), v)
+    # back to the classic notation
+    page.evaluate("S => 0", 0)
+    page.goto(BASE + '/u5/?view=system'); page.wait_for_selector('#notationswitch', timeout=15000); page.click('#notationswitch')
+    page.wait_for_function("document.querySelector('#notationstate .badge') && !document.querySelector('#notationstate .badge.home')", timeout=20000)
+    page.goto(BASE + '/u5/?edit=' + nn); page.wait_for_selector('#code', timeout=15000)
+    ok('set back, the editor shows the classic notation', page.input_value('#code').startswith('[[[[Notation]]]]\nA [b]bold[/] word'), page.input_value('#code')[:80])
+    ok('and the page is the same', ctx.request.get(BASE + '/index.php?c=' + nn + '&l=de').text() == live)
+    page.goto(BASE + '/u5/'); page.wait_for_selector('.objects li.on', timeout=15000); page.evaluate(post, ['delete', {'name': nn}])
+    if notation0 == 'ng': page.evaluate(post, ['notation', {'to': 'ng'}]); page.reload(); page.wait_for_selector('.objects li.on', timeout=15000)
 
     # --- narrow screen
     page.set_viewport_size({'width': 420, 'height': 800}); page.click('.views button:nth-child(1)'); page.wait_for_timeout(1200)

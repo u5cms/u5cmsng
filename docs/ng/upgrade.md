@@ -38,6 +38,7 @@ Copy the NG package over the installation, keep your `config.php` and your `r/` 
 | `database-utf8mb4-innodb` | Writes `fileversions/u5ng-backup-<date>.sql.gz`, then converts the classic tables to InnoDB and `utf8mb4_general_ci`. Stored bytes do not change. A table with another collation is left alone and named in the report. | Tables already converted are skipped; no second backup. |
 | `code-exports` | Writes exported stylesheets and scripts that contain non-ASCII characters as UTF-8 with a byte order mark. | No change when current. |
 | `responsive-layout` | Reads the style settings of the mobile script `jsmobilespecific` and writes them as CSS into the new code object `cssresponsive`. NG pages then lay out small screens by stylesheet. A script that does more than set styles is reported with status `warning`, and the classic script stays in charge. [Small screens](responsive.md) | An existing `cssresponsive` is never changed. |
+| `syntax` | Converts every text to the NG notation, checks each conversion by converting it back and stores the NG texts in `u5ng_source`. The stored texts of the site are not changed. [Write in the NG notation](syntax.md) | Brought up to date; a site set to the classic notation stays there. |
 | `inventory` | Counts objects and features in use (pages with PHP, `:dat`, forms, uploads, logins). | Refreshed. |
 | `version` | Records the NG version and adds a transaction-log entry. | Updated. |
 

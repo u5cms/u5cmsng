@@ -60,6 +60,7 @@ final class Migrator
             $m->step('database-utf8mb4-innodb', fn() => $m->convertDatabase());
             $m->step('code-exports', fn() => $m->repairExports());
             $m->step('responsive-layout', fn() => $m->responsiveLayout());
+            $m->step('syntax', fn() => $m->syntax());
             $m->step('inventory', fn() => $m->inventory());
             foreach ($state['errors'] ?? [] as $e) $m->steps[] = ['id' => 'pre', 'status' => 'error', 'detail' => $e];
             $report = ['version' => U5NG_VERSION, 'time' => time(), 'steps' => $m->steps];
@@ -137,6 +138,26 @@ final class Migrator
     public function setMeta(string $k, string $v): void
     {
         $this->db->exec('REPLACE INTO u5ng_meta (k, v) VALUES (?,?)', [$k, $v]);
+    }
+
+    /**
+     * The texts of the site in the NG notation. Each text is converted and checked by converting it back; the
+     * columns of "resources" keep the classic form the renderer and the classic components read, unchanged.
+     * A site an administrator has set back to the classic notation stays there.
+     */
+    private function syntax(): array
+    {
+        \U5\Syntax\Source::createTable($this->app);
+        \U5\Syntax\Source::forget();
+        $r = \U5\Syntax\Source::sync($this->app);
+        $notation = $this->meta('notation');
+        if ($notation === null) { $this->setMeta('notation', 'ng'); $notation = 'ng'; }
+        \U5\Syntax\Source::forget();
+        $n = count($r['remainder']);
+        $detail = $r['texts'] . ' texts are in the NG notation (' . $r['derived'] . ' converted now, ' . $r['kept'] . ' as written before); each converts back to its stored form exactly. '
+            . ($n === 0 ? 'No text keeps a part in the classic notation.' : $n . ' keep a part in a :::classic block: ' . implode(', ', array_slice($r['remainder'], 0, 40)) . ($n > 40 ? ' ...' : '') . '.')
+            . ($notation === 'ng' ? '' : ' The backend is set to edit in the classic notation.');
+        return ['status' => 'ok', 'detail' => $detail, 'data' => ['texts' => $r['texts'], 'remainder' => $r['remainder'], 'notation' => $notation]];
     }
 
     /** Re-add syntax rows the site defined itself (opening token unknown to the canonical set). */

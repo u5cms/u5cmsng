@@ -29,7 +29,13 @@ if (!$u5ngRow) { http_response_code(404); exit('Unknown object.'); }
 foreach (['content', 'title', 'desc', 'key'] as $u5ngField) {
     foreach ([1, 2, 3, 4, 5] as $u5ngSlot) {
         $u5ngKey = $u5ngField . '_' . $u5ngSlot;
-        if (isset($_POST[$u5ngKey]) && is_string($_POST[$u5ngKey])) $u5ngRow[$u5ngKey] = U5\Text::legacySafe($_POST[$u5ngKey]);
+        if (!isset($_POST[$u5ngKey]) || !is_string($_POST[$u5ngKey])) continue;
+        $u5ngText = $_POST[$u5ngKey];
+        // The editor sends texts in the NG notation, except the fields it names in "classic".
+        if ($u5ngField === 'content' && $u5ngRow['typ'] !== 'c' && U5\Syntax\Source::on($u5ngApp) && !in_array($u5ngKey, explode(',', (string)($_POST['classic'] ?? '')), true)) {
+            $u5ngText = U5\Syntax\Source::converter($u5ngApp)->toClassic($u5ngText);
+        }
+        $u5ngRow[$u5ngKey] = U5\Text::legacySafe($u5ngText);
     }
 }
 $u5ngRow['hidden'] = 0;           // an offline page can still be previewed
@@ -40,5 +46,5 @@ $u5ngFront->headInsert = '<base href="' . U5\Text::h($u5ngApp->baseUrl()) . '" t
 header('X-Frame-Options: SAMEORIGIN');
 header('Cache-Control: no-store');
 $u5ngPreamble = '';
-unset($u5ngRow, $u5ngField, $u5ngSlot, $u5ngKey, $u5ngSite, $u5ngApp);
+unset($u5ngRow, $u5ngField, $u5ngSlot, $u5ngKey, $u5ngSite, $u5ngApp, $u5ngText);
 require $u5ngRoot . '/src/run-pieces.php';

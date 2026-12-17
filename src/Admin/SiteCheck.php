@@ -22,7 +22,7 @@ final class SiteCheck
     public const KINDS = [
         'nohome' => 'error', 'gone' => 'error', 'navgone' => 'error', 'nofile' => 'error',
         'offline' => 'warning', 'navoffline' => 'warning', 'noalt' => 'warning',
-        'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'info', 'unused' => 'info',
+        'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'info', 'unused' => 'info', 'classicpart' => 'info',
     ];
 
     public static function run(App $app): array
@@ -150,6 +150,13 @@ final class SiteCheck
             }
         }
         if (!$home) $add('nohome', '');
+
+        // ---- texts that keep a part in the classic notation
+        if (\U5\Syntax\Source::on($app)) {
+            foreach ($db->all('SELECT name, slot FROM ' . \U5\Syntax\Source::TABLE . " WHERE source REGEXP '(^|\n):{3,}classic(\n|$)' ORDER BY name, slot") as $r) {
+                if (isset($by[$r['name']]) && $live($by[$r['name']])) $add('classicpart', (string)$r['name'], $codes[(int)$r['slot']] ?? '', ':::classic');
+            }
+        }
 
         $order = array_flip(array_keys(self::KINDS));
         $list = array_values($find);

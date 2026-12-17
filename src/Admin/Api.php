@@ -3,6 +3,7 @@ namespace U5\Admin;
 
 use U5\App;
 use U5\Render\Dat;
+use U5\Syntax\Source;
 use U5\Text;
 
 /**
@@ -59,7 +60,7 @@ final class Api
         $map = [
             'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'],
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
-            'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'],
+            'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
             'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -85,6 +86,23 @@ final class Api
             $inserts[] = ['cat' => Text::decode($r['cat']), 'label' => trim(Text::decode(strip_tags((string)$r['human']))), 'open' => Text::decode($r['source1']),
                 'close' => Text::decode($r['source2']), 'sample' => (string)$r['insstring'], 'block' => (int)$r['isblockelement']];
         }
+        $ng = Source::on($app);
+        if ($ng) {
+            // What the syntax helpers insert, in the NG notation: the classic helper converted, split at the place of the text.
+            $conv = Source::converter($app);
+            foreach ($inserts as $k => $ins) {
+                $mark = 'u5ngMARKu5ng';
+                $whole = $conv->toNg(html_entity_decode($ins['open'], ENT_QUOTES | ENT_HTML5, 'UTF-8') . $mark . html_entity_decode($ins['close'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $parts = explode($mark, $whole);
+                if (count($parts) === 2 && !preg_match('/^:{3,}classic$/m', $whole)) { $inserts[$k]['open'] = $parts[0]; $inserts[$k]['close'] = $parts[1]; }
+                else { unset($inserts[$k]); continue; }
+                if ($ins['sample'] !== '') {
+                    $sample = $conv->toNg(str_replace("\r\n", "\n", html_entity_decode(Text::decode($ins['sample']), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                    $inserts[$k]['sample'] = preg_match('/^:{3,}classic$/m', $sample) ? '' : $sample;
+                }
+            }
+            $inserts = array_values($inserts);
+        }
         $langs = [];
         foreach ($site->codes() as $slot => $code) {
             $langs[] = ['slot' => $slot, 'code' => $code, 'name' => $site->names()[$slot], 'active' => in_array($slot, $site->activeSlots(), true)];
@@ -94,7 +112,7 @@ final class Api
         try { $version = $db->value("SELECT v FROM u5ng_meta WHERE k='version'"); } catch (\Throwable $e) {}
         self::json(['ok' => true, 'version' => U5NG_VERSION, 'installed' => $version, 'updatePending' => $pending,
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
-            'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
+            'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
             'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata')]]);
     }
@@ -129,6 +147,8 @@ final class Api
         $show = empty($in['raw']) ? [Text::class, 'fromLegacySafe'] : static fn($v) => $v;
         $fields = [];
         foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = $show((string)($row[$f . '_' . $i] ?? ''));
+        $ng = empty($in['raw']) && empty($in['classic']) && $row['typ'] !== 'c' && Source::on($app);
+        if ($ng) foreach ([1, 2, 3, 4, 5] as $i) $fields['content_' . $i] = Source::read($app, (string)$row['name'], $i, (string)($row['content_' . $i] ?? ''));
         $files = [];
         $dir = $app->path('r/' . $row['name']);
         if ($row['typ'] !== 'p' && $row['typ'] !== 'c' && is_dir($dir)) {
@@ -139,7 +159,7 @@ final class Api
         }
         self::json(['ok' => true, 'object' => ['name' => $row['name'], 'typ' => $row['typ'], 'archived' => (int)$row['deleted'] === 2,
             'hidden' => (int)$row['hidden'], 'logins' => $show((string)$row['logins']), 'lastmut' => (int)$row['lastmut'],
-            'operator' => (string)$row['operator'], 'home' => (int)$row['ishomepage'] === 1, 'fields' => $fields, 'files' => $files]]);
+            'operator' => (string)$row['operator'], 'home' => (int)$row['ishomepage'] === 1, 'fields' => $fields, 'files' => $files, 'notation' => $ng ? 'ng' : 'classic']]);
     }
 
     private static function versions(array $in): void
@@ -156,6 +176,10 @@ final class Api
         if (!$row) self::fail('This text version no longer exists.', 404);
         $fields = [];
         foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = Text::fromLegacySafe((string)($row[$f . '_' . $i] ?? ''));
+        // Text versions are kept in the compiled form; the editor reads them in the notation it edits in.
+        if ($row['typ'] !== 'c' && empty($in['classic']) && Source::on(App::get())) {
+            foreach ([1, 2, 3, 4, 5] as $i) if ($fields['content_' . $i] !== '') $fields['content_' . $i] = Source::converter(App::get())->toNg(str_replace("\r\n", "\n", $fields['content_' . $i]));
+        }
         self::json(['ok' => true, 'fields' => $fields, 'logins' => Text::fromLegacySafe((string)$row['logins']), 'hidden' => (int)$row['hidden']]);
     }
 
@@ -208,7 +232,38 @@ final class Api
     /** The site check: what visitors or editors would stumble over (see SiteCheck). */
     private static function check(array $in): void
     {
-        self::json(SiteCheck::run(App::get()));
+        $r = SiteCheck::run(App::get());
+        if (Source::on(App::get())) {
+            $conv = Source::converter(App::get());
+            foreach ($r['findings'] as $k => $f) if ($f['ref'] !== '' && $f['kind'] !== 'classicpart') $r['findings'][$k]['ref'] = $conv->toNg($f['ref']);
+        }
+        self::json($r);
+    }
+
+    /** One text from one notation into the other (the visual editor works on the classic form). */
+    private static function convert(array $in): void
+    {
+        $conv = Source::converter(App::get());
+        $out = [];
+        foreach ((array)($in['texts'] ?? []) as $k => $text) {
+            if (!is_string($text)) continue;
+            $text = str_replace("\r\n", "\n", $text);
+            $out[$k] = ($in['to'] ?? '') === 'classic' ? $conv->toClassic($text) : $conv->toNg($text);
+        }
+        self::json(['ok' => true, 'texts' => $out]);
+    }
+
+    /** Edit in the NG notation or in the classic one. Texts are stored the same either way. */
+    private static function notation(array $in): void
+    {
+        $app = App::get();
+        if (!$app->auth()->isSuperAdmin()) self::fail('Only an administrator can change the notation.', 403);
+        $to = ($in['to'] ?? '') === 'classic' ? 'classic' : 'ng';
+        if ($to === 'ng') { Source::createTable($app); Source::forget(); Source::sync($app); }
+        $app->db()->exec('REPLACE INTO u5ng_meta (k, v) VALUES (?,?)', ['notation', $to]);
+        Source::forget();
+        $app->trxlog('notation ' . $to, (string)$app->auth()->backendUser());
+        self::json(['ok' => true, 'notation' => $to]);
     }
 
     private static function report(array $in): void
@@ -286,8 +341,16 @@ final class Api
         self::requireRights($snap);
 
         $changes = ['typ' => $snap['typ'], 'operator' => self::operator(), 'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? '')];
+        // Texts arrive in the NG notation and are stored compiled; "classic" names the fields the editor sends in the classic notation.
+        $ngOn = $snap['typ'] !== 'c' && Source::on(App::get());
+        $asClassic = array_flip(array_filter((array)($in['classic'] ?? []), 'is_string'));
+        $sources = [];
         foreach ($in['fields'] as $field => $value) {
             if (!preg_match('/^(content|title|desc|key)_[1-5]$/D', (string)$field) || !is_string($value)) self::fail('Invalid field: ' . $field);
+            if ($ngOn && str_starts_with((string)$field, 'content_') && !isset($asClassic[$field])) {
+                $sources[(int)substr((string)$field, 8)] = $value;
+                $value = Source::converter(App::get())->toClassic($value);
+            }
             // Browsers post textareas with CRLF line ends; keep the stored form identical.
             $changes[$field] = Text::toCp1252(preg_replace('/\r\n|\r|\n/', "\r\n", $value));
         }
@@ -335,6 +398,12 @@ final class Api
             try { require App::get()->path('u5admin/putcss.inc.php'); } finally { ob_end_clean(); }
         }
         \trxlog(($snap['typ'] === 'c' ? 'code ' : 'saved ') . $cpName);
+        if ($ngOn && !$conflict) {
+            try {
+                $now = App::get()->db()->one('SELECT content_1, content_2, content_3, content_4, content_5 FROM resources WHERE name=? AND deleted!=1', [$name]);
+                foreach ($sources as $slot => $ngText) if ($now) Source::write(App::get(), $name, $slot, $ngText, (string)$now['content_' . $slot]);
+            } catch (\Throwable $e) { error_log('u5CMS NG source store: ' . $e->getMessage()); }   // the text itself is saved; its NG form is derived again when read
+        }
         self::json(['ok' => true, 'lastmut' => (int)$revision, 'index' => $snap['typ'] !== 'c']);
     }
 

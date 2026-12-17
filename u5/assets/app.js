@@ -14,12 +14,13 @@
       save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
       more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
       unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
-      insertObject: 'Insert object…', check: 'Site check', ckAgain: 'Check again', ckRunning: 'Reading every object…', ckScope: '{n} objects · {l} · {ms} ms', ckAll: 'All', ckClean: 'Nothing to report: no lost references, no missing files, every page can be reached.',
+      insertObject: 'Insert object…', notation: 'Notation of the texts', notClassic: 'classic', notNgText: 'Texts are written in the NG notation: Markdown, [[name]] for objects, named blocks. They are stored compiled, so pages and the classic backend read them as before.',
+      notClassicText: 'Texts are edited in the classic notation.', notUseClassic: 'Edit in the classic notation', notUseNg: 'Edit in the NG notation', notHelp: 'The notation', notRest: '{n} texts keep a part in a :::classic block: {list}', check: 'Site check', ckAgain: 'Check again', ckRunning: 'Reading every object…', ckScope: '{n} objects · {l} · {ms} ms', ckAll: 'All', ckClean: 'Nothing to report: no lost references, no missing files, every page can be reached.',
       ckError: 'error', ckWarning: 'warning', ckInfo: 'note', ckWhere: 'Object', ckWhat: 'Finding', ckLang: 'Lang.',
-      ck_nohome: 'No homepage', ck_gone: 'Lost references', ck_navgone: 'Navigation without page', ck_nofile: 'No file', ck_offline: 'Links to offline pages', ck_navoffline: 'Navigation to offline pages', ck_noalt: 'No alternative text', ck_fallback: 'Language missing', ck_notitle: 'No title', ck_orphan: 'Not reachable', ck_unused: 'Not used',
+      ck_nohome: 'No homepage', ck_gone: 'Lost references', ck_navgone: 'Navigation without page', ck_nofile: 'No file', ck_offline: 'Links to offline pages', ck_navoffline: 'Navigation to offline pages', ck_noalt: 'No alternative text', ck_fallback: 'Language missing', ck_notitle: 'No title', ck_orphan: 'Not reachable', ck_unused: 'Not used', ck_classicpart: 'Classic notation',
       ckt_nohome: 'No object is marked as the homepage.', ckt_gone: '{ref} refers to «{target}», which has been deleted. Visitors see the brackets as text.', ckt_navgone: '{ref} leads to «{target}», which does not exist.', ckt_nofile: 'No file has been uploaded for this object.',
       ckt_offline: '{ref} links to «{target}», which is offline.', ckt_navoffline: '{ref} leads to «{target}», which is offline.', ckt_noalt: 'Used on «{target}» without a title: screen readers and search engines get no alternative text.',
-      ckt_fallback: 'No text in {lang}; visitors there read the {target} text.', ckt_notitle: 'In the navigation, but without a title for the browser tab and search results.', ckt_orphan: 'Public, but neither in the navigation nor mentioned by any other object.', ckt_unused: 'Not mentioned by any page or code object.', palette: 'Syntax', status: 'Publicity status', st0: 'public, indexing ok', stm1: 'public, no indexing', st1: 'offline', st2: 'htaccess forcer only',
+      ckt_fallback: 'No text in {lang}; visitors there read the {target} text.', ckt_notitle: 'In the navigation, but without a title for the browser tab and search results.', ckt_orphan: 'Public, but neither in the navigation nor mentioned by any other object.', ckt_unused: 'Not mentioned by any page or code object.', ckt_classicpart: 'A part of this text could not be written in the NG notation and stands in a :::classic block.', palette: 'Syntax', status: 'Publicity status', st0: 'public, indexing ok', stm1: 'public, no indexing', st1: 'offline', st2: 'htaccess forcer only',
       logins: 'Logins (one per line: ?user:password;)', loginsHelp: 'Empty = public. Intranet objects (!name) get their member logins automatically.',
       home: 'Homepage', protected: 'Protected', offline: 'offline', noindex: 'no index', isArchived: 'archived',
       emptyPick: 'Choose an object on the left, or press Ctrl+K.', confirmLeave: 'Discard unsaved changes?',
@@ -47,12 +48,13 @@
       save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
       more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
       unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
-      insertObject: 'Objekt einfügen…', check: 'Prüfung', ckAgain: 'Erneut prüfen', ckRunning: 'Alle Objekte werden gelesen…', ckScope: '{n} Objekte · {l} · {ms} ms', ckAll: 'Alle', ckClean: 'Nichts zu melden: keine verlorenen Verweise, keine fehlenden Dateien, jede Seite ist erreichbar.',
+      insertObject: 'Objekt einfügen…', notation: 'Schreibweise der Texte', notClassic: 'klassisch', notNgText: 'Texte werden in der NG-Schreibweise geschrieben: Markdown, [[name]] für Objekte, benannte Blöcke. Gespeichert werden sie übersetzt, Seiten und das klassische Backend lesen sie wie bisher.',
+      notClassicText: 'Texte werden in der klassischen Schreibweise bearbeitet.', notUseClassic: 'In klassischer Schreibweise bearbeiten', notUseNg: 'In NG-Schreibweise bearbeiten', notHelp: 'Die Schreibweise', notRest: '{n} Texte behalten einen Teil in einem :::classic-Block: {list}', check: 'Prüfung', ckAgain: 'Erneut prüfen', ckRunning: 'Alle Objekte werden gelesen…', ckScope: '{n} Objekte · {l} · {ms} ms', ckAll: 'Alle', ckClean: 'Nichts zu melden: keine verlorenen Verweise, keine fehlenden Dateien, jede Seite ist erreichbar.',
       ckError: 'Fehler', ckWarning: 'Warnung', ckInfo: 'Hinweis', ckWhere: 'Objekt', ckWhat: 'Befund', ckLang: 'Spr.',
-      ck_nohome: 'Keine Startseite', ck_gone: 'Verlorene Verweise', ck_navgone: 'Navigation ohne Seite', ck_nofile: 'Keine Datei', ck_offline: 'Links auf Offline-Seiten', ck_navoffline: 'Navigation auf Offline-Seiten', ck_noalt: 'Kein Alternativtext', ck_fallback: 'Sprache fehlt', ck_notitle: 'Kein Titel', ck_orphan: 'Nicht erreichbar', ck_unused: 'Nicht verwendet',
+      ck_nohome: 'Keine Startseite', ck_gone: 'Verlorene Verweise', ck_navgone: 'Navigation ohne Seite', ck_nofile: 'Keine Datei', ck_offline: 'Links auf Offline-Seiten', ck_navoffline: 'Navigation auf Offline-Seiten', ck_noalt: 'Kein Alternativtext', ck_fallback: 'Sprache fehlt', ck_notitle: 'Kein Titel', ck_orphan: 'Nicht erreichbar', ck_unused: 'Nicht verwendet', ck_classicpart: 'Klassische Schreibweise',
       ckt_nohome: 'Kein Objekt ist als Startseite markiert.', ckt_gone: '{ref} verweist auf «{target}», das gelöscht wurde. Besucher sehen die Klammern als Text.', ckt_navgone: '{ref} führt zu «{target}», das es nicht gibt.', ckt_nofile: 'Zu diesem Objekt wurde keine Datei hochgeladen.',
       ckt_offline: '{ref} verlinkt «{target}», das offline ist.', ckt_navoffline: '{ref} führt zu «{target}», das offline ist.', ckt_noalt: 'Auf «{target}» ohne Titel verwendet: Screenreader und Suchmaschinen erhalten keinen Alternativtext.',
-      ckt_fallback: 'Kein Text in {lang}; Besucher lesen dort den Text in {target}.', ckt_notitle: 'In der Navigation, aber ohne Titel für Browser-Tab und Suchresultate.', ckt_orphan: 'Öffentlich, aber weder in der Navigation noch von einem anderen Objekt erwähnt.', ckt_unused: 'Von keiner Seite und keinem Code-Objekt erwähnt.', palette: 'Syntax', status: 'Publikationsstatus', st0: 'öffentlich, indexierbar', stm1: 'öffentlich, nicht indexieren', st1: 'offline', st2: 'nur htaccess-Forcer',
+      ckt_fallback: 'Kein Text in {lang}; Besucher lesen dort den Text in {target}.', ckt_notitle: 'In der Navigation, aber ohne Titel für Browser-Tab und Suchresultate.', ckt_orphan: 'Öffentlich, aber weder in der Navigation noch von einem anderen Objekt erwähnt.', ckt_unused: 'Von keiner Seite und keinem Code-Objekt erwähnt.', ckt_classicpart: 'Ein Teil dieses Textes liess sich nicht in der NG-Schreibweise schreiben und steht in einem :::classic-Block.', palette: 'Syntax', status: 'Publikationsstatus', st0: 'öffentlich, indexierbar', stm1: 'öffentlich, nicht indexieren', st1: 'offline', st2: 'nur htaccess-Forcer',
       logins: 'Logins (eines pro Zeile: ?benutzer:passwort;)', loginsHelp: 'Leer = öffentlich. Intranet-Objekte (!name) erhalten ihre Mitglieder-Logins automatisch.',
       home: 'Startseite', protected: 'Geschützt', offline: 'offline', noindex: 'kein Index', isArchived: 'archiviert',
       emptyPick: 'Links ein Objekt wählen oder Ctrl+K drücken.', confirmLeave: 'Ungespeicherte Änderungen verwerfen?',
@@ -133,7 +135,7 @@
 
   // ------------------------------------------------------------------ state
   var S = { boot: null, objects: [], type: store('u5ng.type') || 'p', text: '', showArchived: false, view: 'editor',
-            pv: store('u5ng.pv') || 'desktop', cur: null, orig: null, slot: 1, tab: 'content', mode: 'code', dirty: false, preview: store('u5ng.preview') !== '0', savedAt: 0 };
+            pv: store('u5ng.pv') || 'desktop', classic: {}, cur: null, orig: null, slot: 1, tab: 'content', mode: 'code', dirty: false, preview: store('u5ng.preview') !== '0', savedAt: 0 };
   var TYPES = [['p', 'pages'], ['i', 'images'], ['f', 'free'], ['a', 'albums'], ['d', 'docs'], ['v', 'media'], ['y', 'youtube'], ['e', 'links'], ['c', 'code'], ['', 'all']];
   var FIELDS = {   // which fields a type uses and what they mean (from the renderer)
     p: { content: 'Source', title: 'Browser title', desc: 'Description (search engines)', key: 'Keywords' },
@@ -160,6 +162,18 @@
   function langs() { return S.boot.languages.filter(function (l) { return l.active; }); }
   function langOf(slot) { return S.boot.languages.filter(function (l) { return l.slot === slot; })[0]; }
   function fieldKey(f) { return f + '_' + S.slot; }
+  /* In the NG notation the visual editor still works on the classic form: S.classic names the fields that hold it right now. */
+  function ngSite() { return S.boot && S.boot.notation === 'ng' && S.cur && S.cur.typ !== 'c'; }
+  function inNotation(key, want, then) {
+    var is = S.classic[key] ? 'classic' : 'ng';
+    if (!ngSite() || is === want) { then(); return; }
+    api('convert', null, { to: want, texts: { cur: S.cur.fields[key] || '', orig: S.orig.fields[key] || '' } }).then(function (r) {
+      if (!r.ok) { toast(r.error || t('loadErr'), true); return; }
+      S.cur.fields[key] = r.texts.cur; S.orig.fields[key] = r.texts.orig;
+      if (want === 'classic') S.classic[key] = true; else delete S.classic[key];
+      then();
+    });
+  }
   function setDirty(d) { S.dirty = d; var b = document.getElementById('savebtn'); if (b) { b.disabled = !d; } var st = document.getElementById('savestate'); if (st) st.textContent = d ? t('unsaved') : (S.savedAt ? t('saved') + ' ' + time(S.savedAt) : ''); document.title = (d ? '● ' : '') + (S.cur ? S.cur.name + ' · ' : '') + 'u5CMS'; }
   function guardLeave() { return !S.dirty || window.confirm(t('confirmLeave')); }
 
@@ -230,7 +244,7 @@
     if (!guardLeave()) return;
     return api('object', { name: name }).then(function (r) {
       if (!r.ok) { toast(r.error, true); return; }
-      S.cur = r.object; S.orig = JSON.parse(JSON.stringify(r.object)); S.dirty = false; S.savedAt = 0; S.tab = 'content'; S.mode = 'code';
+      S.cur = r.object; S.orig = JSON.parse(JSON.stringify(r.object)); S.dirty = false; S.savedAt = 0; S.tab = 'content'; S.mode = 'code'; S.classic = {};
       if (slot) S.slot = slot;
       if (!langOf(S.slot) || !langOf(S.slot).active) S.slot = langs()[0].slot;
       if (S.cur.typ === 'c') S.slot = 1;
@@ -276,7 +290,13 @@
 
     var split = h('div', { class: 'split' + (S.preview && !isCode ? ' with-preview' : '') });
     var pane = h('div', { class: 'pane' });
-    if (isPage && S.tab === 'content') { pane.appendChild(toolbar()); pane.appendChild(S.mode === 'visual' ? visualArea() : codeArea('content')); pane.appendChild(h('div', { class: 'statusline', id: 'statusline' })); }
+    if (isPage && S.tab === 'content' && ngSite() && (S.mode === 'visual') !== !!S.classic[fieldKey('content')]) {
+      // the field is in the other notation than this mode edits: convert, then draw again
+      var wantKey = fieldKey('content'), wantMode = S.mode;
+      pane.appendChild(h('div', { class: 'empty', text: '…' }));
+      inNotation(wantKey, S.mode === 'visual' ? 'classic' : 'ng', function () { if (S.cur && S.mode === wantMode && fieldKey('content') === wantKey) renderEditor(); });
+    }
+    else if (isPage && S.tab === 'content') { pane.appendChild(toolbar()); pane.appendChild(S.mode === 'visual' ? visualArea() : codeArea('content')); pane.appendChild(h('div', { class: 'statusline', id: 'statusline' })); }
     else if (isPage && S.tab === 'meta') pane.appendChild(metaForm(['title', 'desc', 'key']));
     else if (isPage && S.tab === 'access') pane.appendChild(accessForm());
     else if (isCode) { pane.appendChild(codeArea('content')); pane.appendChild(h('div', { class: 'statusline', id: 'statusline' })); }
@@ -360,10 +380,14 @@
   // ---- visual mode
   function enterVisual() {
     if (S.mode === 'visual') return;
-    var rt = V.roundTrip(S.cur.fields[fieldKey('content')] || '');
-    function go() { S.mode = 'visual'; renderEditor(); }
-    if (rt.same) go();
-    else dialog(t('visualWarnTitle'), t('visualWarn'), [{ label: t('cancel') }, { label: t('visualMode'), primary: true, action: go }]);
+    var key = fieldKey('content');
+    inNotation(key, 'classic', function () {
+      var rt = V.roundTrip(S.cur.fields[key] || '');
+      function go() { S.mode = 'visual'; renderEditor(); }
+      function back() { inNotation(key, 'ng', function () { renderEditor(); }); }
+      if (rt.same) go();
+      else dialog(t('visualWarnTitle'), t('visualWarn'), [{ label: t('cancel'), action: back }, { label: t('visualMode'), primary: true, action: go }]);
+    });
   }
   function visualArea() {
     var ed = h('div', { class: 'visual', id: 'visual', contenteditable: 'true', spellcheck: 'true', role: 'textbox', 'aria-multiline': 'true' });
@@ -400,6 +424,7 @@
   function listVisual(tag) { var s = (selText() || 'item').split('\n').filter(function (x) { return x.trim(); }); document.getElementById('visual').focus(); document.execCommand('insertHTML', false, '<' + tag + '>' + s.map(function (x) { return '<li>' + escHtml(x) + '</li>'; }).join('') + '</' + tag + '><br>'); visualChanged(); }
   function insertSource(src) {
     if (S.mode === 'visual' && document.getElementById('visual')) { document.getElementById('visual').focus(); document.execCommand('insertHTML', false, V.toHtml(src)); visualChanged(); }
+    else if (ngSite()) api('convert', null, { to: 'ng', texts: { x: src } }).then(function (r) { insertText(r.ok ? r.texts.x : src); });   // the picker offers classic forms; the text is in the NG notation
     else insertText(src);
   }
 
@@ -608,7 +633,7 @@
   function postPreview(target) {
     var form = h('form', { method: 'post', action: 'preview.php', target: target, style: 'display:none' });
     function add(k, v) { form.appendChild(h('input', { type: 'hidden', name: k, value: v })); }
-    add('token', BOOT.token); add('name', S.cur.name); add('l', langOf(S.slot).code);
+    add('token', BOOT.token); add('name', S.cur.name); add('l', langOf(S.slot).code); add('classic', Object.keys(S.classic).join(','));
     ['content', 'title', 'desc', 'key'].forEach(function (f) { for (var i = 1; i <= 5; i++) add(f + '_' + i, S.cur.fields[f + '_' + i] || ''); });
     document.body.appendChild(form); form.submit(); form.remove();
   }
@@ -651,7 +676,7 @@
   function save(force) {
     if (!S.cur || (!S.dirty && force !== true)) return;
     syncVisual();
-    var body = { name: S.cur.name, lastmut: S.cur.lastmut, fields: changed() };
+    var body = { name: S.cur.name, lastmut: S.cur.lastmut, fields: changed(), classic: Object.keys(S.classic) };
     if (S.cur.hidden !== S.orig.hidden) body.hidden = S.cur.hidden;
     if ((S.cur.logins || '').replace(/\r\n?/g, '\n') !== (S.orig.logins || '').replace(/\r\n?/g, '\n')) body.logins = S.cur.logins;
     if (force === true) body.force = true;
@@ -705,7 +730,7 @@
         var theirs = (r.fields[key] || '').replace(/\r\n?/g, '\n'), mine = (S.cur.fields[key] || '').replace(/\r\n?/g, '\n');
         view.innerHTML = '';
         view.appendChild(h('div', { class: 'vhead' }, h('span', { text: time(v.lastmut) + ' → ' + t('current') + ' (' + (S.cur.typ === 'c' ? 'code' : langOf(S.slot).code) + ')' }),
-          h('button', { class: 'primary small', text: t('restore'), onclick: function () { for (var k in r.fields) S.cur.fields[k] = r.fields[k]; setDirty(true); d.close(); S.mode = 'code'; renderEditor(); } })));
+          h('button', { class: 'primary small', text: t('restore'), onclick: function () { for (var k in r.fields) S.cur.fields[k] = r.fields[k]; S.classic = {}; setDirty(true); d.close(); S.mode = 'code'; renderEditor(); } })));
         if (theirs === mine) { view.appendChild(h('p', { class: 'muted', text: t('identical') })); return; }
         var pre = h('pre', { class: 'diff' });
         diffLines(theirs, mine).forEach(function (x) { pre.appendChild(h('span', { class: x.t === '+' ? 'add' : x.t === '-' ? 'rem' : '', text: x.t + ' ' + x.s + '\n' })); });
@@ -877,6 +902,15 @@
       chk.appendChild(h('p', { class: 'muted', text: 'MariaDB/MySQL ' + r.server }));
       grid.appendChild(chk);
       var fitBox = h('div', { id: 'fitbox' });
+      // -- notation of the texts
+      var ngOn = S.boot.notation === 'ng', synStep = r.report ? r.report.steps.filter(function (x) { return x.id === 'syntax' && x.data; })[0] : null;
+      var notLine = h('p', { id: 'notationstate' }, h('i', { class: 'badge ' + (ngOn ? 'home' : ''), text: ngOn ? 'NG' : t('notClassic') }), ' ', t(ngOn ? 'notNgText' : 'notClassicText'));
+      var notCard = h('section', { class: 'card', id: 'notation' }, h('h2', { text: t('notation') }), notLine);
+      if (synStep && synStep.data.remainder && synStep.data.remainder.length) notCard.appendChild(h('p', { class: 'muted', id: 'notationrest', text: t('notRest', { n: synStep.data.remainder.length, list: synStep.data.remainder.slice(0, 12).join(', ') }) }));
+      if (S.boot.admin) notCard.appendChild(h('p', {}, h('button', { id: 'notationswitch', text: t(ngOn ? 'notUseClassic' : 'notUseNg'), onclick: function () {
+        api('notation', null, { to: ngOn ? 'classic' : 'ng' }).then(function (x) { if (!x.ok) { toast(x.error, true); return; } location.href = './?view=system'; }); } }),
+        ' ', h('a', { class: 'btn', href: 'https://github.com/u5cms/u5cmsng/blob/main/docs/ng/syntax.md', target: '_blank', rel: 'noopener', text: t('notHelp') })));
+      grid.appendChild(notCard);
       grid.appendChild(h('section', { class: 'card', id: 'smallscreens' }, h('h2', { text: t('smallScreens') }), layLine,
         scriptReport(lay.script),
         h('p', {}, h('button', { id: 'fitcheck', text: t('fitCheck'), onclick: function () { (S.objects ? Promise.resolve() : loadList()).then(function () { checkAllPages(fitBox, 360); }); } }), document.createTextNode(' '),
@@ -910,7 +944,8 @@
     return api('list').then(function (l) {
       S.objects = l.ok ? l.objects : [];
       shell();
-      if (BOOT.edit) openObject(BOOT.edit);
+      if (/[?&]view=system(&|$)/.test(location.search)) { S.view = 'system'; shell(); try { history.replaceState(null, '', './'); } catch (e) {} }
+      else if (BOOT.edit) openObject(BOOT.edit);
       else if (r.homepage) openObject(r.homepage);
     });
   });

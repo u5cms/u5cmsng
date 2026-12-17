@@ -4,9 +4,9 @@
 
 ## Summary
 
-u5CMS NG gets a syntax of its own for page text. Its core is Markdown; objects are referred to in one unmistakable form, `[[name]]`; everything else is a named block or span. The update converts the texts of a site: a text is stored in the new notation only if converting it back gives the original text, character for character. The classic notation remains in two places only: in what page PHP prints while a page is built, and inside clearly marked remainders the update could not convert.
+u5CMS NG gets a syntax of its own for page text. Its core is Markdown; objects are referred to in one unmistakable form, `[[name]]`; everything else is a named block or span. The update converts the texts of a site: a text counts as converted only if converting it back gives the original text, character for character. Authors write and read the new notation; what is stored for the renderer is its compiled form, the classic notation, unchanged by the update.
 
-**State** Design, planned for 1.1. The converter exists for all constructs but one and is tested ([Build order](#build-order)); the renderer, the update and the backend do not use it yet, so no site's texts change.
+**State** Built up to the backend: after the update a site is written in the NG notation ([Write in the NG notation](syntax.md)). The renderer and the classic components read the compiled form.
 
 ## Why
 
@@ -98,26 +98,38 @@ A record command shows records of a form on a page. The classic notation gives i
 
 ## What the update does
 
-The update step `syntax` runs once per installation, after the steps of 1.0.
+The update step `syntax` runs with every update.
 
 | Step | Result |
 |---|---|
 | 1. Read the site's syntax table and its objects | The converter knows the site's own definitions and which names are objects of which type. |
-| 2. Convert each text of each page and language | The new notation, with a `:::classic` block around any part that is not well formed. |
-| 3. Convert the result back and compare | The text is stored only if the comparison is exact. Otherwise it is stored whole in one `:::classic` block. |
-| 4. Record | The original stays in the text versions of the object. The update report names every object with a `:::classic` block; the site check lists them as its own kind. |
+| 2. Convert each text of each object and language | The text in the NG notation, with a `:::classic` block around any part that is not well formed. |
+| 3. Convert the result back and compare | Only a text that compares exactly is kept; anything else stays whole in one `:::classic` block. |
+| 4. Store | The NG text goes to the table `u5ng_source`, with a fingerprint of the stored text it was made from. The update report names every object with a `:::classic` block; the site check lists them as their own kind. |
 
-Text versions written before the update are in the classic notation; restoring one converts it. **Convert back** in the backend writes every text in the classic notation again, which is always possible; it is the way back for an installation that has to run without NG.
+### Written in NG, stored compiled
+
+A text has two forms. The NG text in `u5ng_source` is what authors write and read. The columns `content_1` to `content_5` of the table `resources` hold its compiled form, which is the classic notation: the renderer, the search index, Rename, the classic backend and the PHP of a site read these columns, and they keep reading exactly what they read before. The update does not change one stored character, so every page is the same after it by construction.
+
+| Event | What happens |
+|---|---|
+| A text is saved in the NG backend | The NG text is compiled and stored in `resources`; the NG text and the fingerprint of the compiled form go to `u5ng_source`. A text comes back as it was typed. |
+| A text is changed by something else (classic backend, Rename, a script) | The fingerprint no longer matches; the NG text is derived from the stored form when it is next read. |
+| An old text version is opened | Versions are kept compiled and are shown in the notation of the editor. |
+| An administrator chooses **Edit in the classic notation** | The editor shows and saves the compiled form. Nothing is converted; the choice can be reversed at any time. |
+
+This order of things is deliberate. As long as a component reads the compiled form, that form has to exist; each component that learns to read the NG text directly is one reader less, and when none is left the compiled form can go.
 
 ## Where the classic notation remains
 
 | Place | Why |
 |---|---|
+| The compiled form in `resources` | Read by the renderer, the classic components and the code of a site. Authors do not see it in the NG backend. |
 | Text that page PHP prints while a page is built | The code of a site keeps working without being touched. |
 | Object references inside `:::html` sections | Such sections are HTML written by hand; `[name]` in them keeps its meaning. |
 | `:::classic` blocks | Parts the update could not convert. The aim is none; each version of NG is measured by how many remain on the test sites. |
 
-The backend, the syntax helpers, the visual editor and this handbook use the new notation only.
+The NG backend, its syntax helpers and this handbook use the new notation. The visual editor still works on the compiled form internally and returns the text in the NG notation.
 
 ## Survey of the test sites
 
@@ -137,6 +149,6 @@ Measured with `php tests/ng-syntax-survey.php` on NG 1.0.0-alpha.1, over the pag
 |---|---|
 | 1. Converter both ways for spans, headings, references, placeholders, blocks closed by `[-]` and HTML sections. **Done** (`src/Syntax/Converter.php`) | `php tests/ng-syntax-roundtrip.php`: named cases, cases of text typed in the new notation, all page texts of the three test sites and generated texts come back character for character; 88 of 131 texts without a `:::classic` block at that stage. |
 | 2. Lists, tables, quotations, blocks that open on a click, abbreviations, forms and groups of fields, the named pairs, a site's own pairs and single tokens. Record commands with named parts, preformatted text between backtick lines; each span chooses its form by itself. **Done.** Open: captions of album pictures (`[ca:]`) | `php tests/ng-syntax-roundtrip.php`: 58 named cases, 8 cases of typed text, all 131 page texts and 20 000 generated texts come back character for character. Without a `:::classic` block: 129 of 131 texts (46 of 47, 41 of 42, 42 of 42); the two others are the test page with captions and a layout that does not exist. |
-| 3. The renderer reads the new notation; the update step converts | Copy-over test on the three seeds and on the 12.9.5 tree; pixel comparison unchanged. |
-| 4. Backend: syntax helpers, visual editor, preview, version restore, **Convert back** | Backend browser test. |
+| 3. The store of NG texts, the update step, reading and saving in the NG backend, preview, versions, the switch back. **Done** (`src/Syntax/Source.php`) | `php tests/ng-syntax-store.php` (13 checks) and the section on the notation in the backend browser test (14 checks); copy-over test. |
+| 4. A renderer, a search index and a where-used list that read the NG text directly; the visual editor on the NG text | Copy-over test on the three seeds and on the 12.9.5 tree with identical pages. |
 | 5. Handbook in the new notation | Every example on a handbook page is rendered by a test. |
