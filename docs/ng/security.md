@@ -35,6 +35,10 @@ Most actions of the classic backend carry a token that a foreign page cannot kno
 
 These actions now ask the browser where the request comes from (`Sec-Fetch-Site`, or the referring page where a browser does not say) and refuse anything that does not come from a page of the same site. The actions of the NG backend carry a token of their own.
 
+## A person's data can be removed
+
+Classic u5CMS never removes a form record: deleting sets a status, and a corrected record keeps its earlier versions. In the NG backend an administrator can [erase deleted records for good](backend.md#erase-records-for-good), with their versions and the files uploaded with them.
+
 ## The private folder
 
 `fileversions/` holds what must not be public: the files visitors upload with a form, backups, earlier versions of files, and the working files of the index and of Rename. The CMS hands these out itself, to those who may have them. Whether the folder can also be fetched directly is decided by the web server, not by the CMS.

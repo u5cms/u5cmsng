@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -123,7 +123,7 @@ final class Api
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
             'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
-            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage')]]);
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata')]]);
     }
 
     private static function listObjects(array $in): void
@@ -733,6 +733,68 @@ final class Api
     }
 
     /** Status and staff notes of a form record (classic statussave.php / notesave.php). */
+    /** The words of a search of Form data, and whether a record contains them all. */
+    private static function recordMatches(array $r, array $words): bool
+    {
+        $hay = mb_strtolower($r['id'] . "\n" . Text::decode((string)$r['authuser']) . "\n" . str_replace(',.', ';', Text::decode((string)$r['notes'])) . "\n"
+            . implode("\n", array_map([Text::class, 'decode'], Dat::record($r))), 'UTF-8');
+        foreach ($words as $w) if (mb_strpos($hay, $w, 0, 'UTF-8') === false) return false;
+        return true;
+    }
+
+    /**
+     * Erase records for good. Classic u5CMS never removes a record: "deleted" is a status, and an
+     * edited record keeps every earlier version. A person's request to have their data removed
+     * needs more. This removes the deleted records of a form that the search shows, with all
+     * their earlier versions and with the files they uploaded, from the database and the disk.
+     * Only records with the status "deleted" can be erased, so erasing always takes two steps.
+     */
+    private static function recordsErase(array $in): void
+    {
+        self::requireFormdata();
+        if (!App::get()->auth()->may('eraseformdata')) self::fail('Erasing records requires higher admin rights.', 403);
+        $db = App::get()->db();
+        $form = (string)($in['form'] ?? '');
+        if ($form === '') self::fail('No form selected.');
+        $rows = $db->all('SELECT * FROM formdata WHERE formname=? AND status=5 ORDER BY id', [$form]);
+        $q = trim((string)($in['find'] ?? ''));
+        if ($q !== '') {
+            $words = preg_split('/\s+/u', mb_strtolower($q, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
+            $rows = array_values(array_filter($rows, static fn($r) => self::recordMatches($r, $words)));
+        }
+        if (!$rows) self::fail('No deleted record is chosen.');
+        if ((int)($in['expect'] ?? -1) !== count($rows)) self::fail('The choice of records has changed: ' . count($rows) . ' now. Look at the list again.', 409);
+        // Every earlier version: an edit gives the old row a new number and writes that number, in parentheses, into the new row.
+        $ids = []; $queue = $rows; $versions = 0;
+        while ($queue) {
+            $r = array_shift($queue);
+            if (isset($ids[(int)$r['id']])) continue;
+            $ids[(int)$r['id']] = $r;
+            if (preg_match('/\((\d+)\)/', (string)$r['ip'], $m) && !isset($ids[(int)$m[1]])) {
+                $older = $db->one('SELECT * FROM formdata WHERE id=? AND formname=? AND status=6', [(int)$m[1], $form]);
+                if ($older) { $queue[] = $older; $versions++; }
+            }
+        }
+        $files = [];
+        foreach ($ids as $r) foreach (Dat::record($r) as $v)
+            if (preg_match('~(?:^|/)fileversions/useruploads/([^/?#\s]+)$~', Text::decode((string)$v), $m)) $files[$m[1]] = true;
+        $list = implode(',', array_keys($ids));
+        if (!mysql_query('DELETE FROM formdata WHERE id IN (' . $list . ") AND formname='" . mysql_real_escape_string(Text::toCp1252($form)) . "' AND status IN (5,6)")) self::fail('The records could not be erased.', 500);
+        $removed = 0;
+        if ($files) {
+            // a file that a record which stays still names is kept
+            $named = implode("\n", array_column($db->all("SELECT datacsv FROM formdata WHERE datacsv LIKE '%useruploads/%'"), 'datacsv'));
+            foreach (array_keys($files) as $file) {
+                if (str_contains($named, 'useruploads/' . $file)) continue;
+                $path = App::get()->root . '/fileversions/useruploads/' . basename($file);
+                if (is_file($path) && @unlink($path)) $removed++;
+            }
+        }
+        App::get()->trxlog('erase formdata ' . $form . ': ' . count($rows) . ' records, ' . $versions . ' versions, ' . $removed . ' files');
+        @file_put_contents(App::get()->path('fileversions/lastsave.txt'), (string)time());
+        self::json(['ok' => true, 'erased' => count($rows), 'versions' => $versions, 'files' => $removed]);
+    }
+
     /** A message to the senders of a form: see U5\Admin\Mailing. */
     private static function mail(string $what, array $in): void
     {

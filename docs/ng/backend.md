@@ -111,6 +111,7 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 | See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. For a list or radio buttons the choices are read from the form: all of them are listed, in their order and with their words, and a scale is told from a choice that is not part of it. [A questionnaire and what its answers say](questionnaires.md) The summary describes the records found. |
 | Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) |
 | Write to the senders | **Message** writes one e-mail per record, with its answers in it: [A message to the people who sent a form](message-to-senders.md). |
+| Erase records for good | Set the records to **5) deleted by user**, choose that status beside the search field, and **Erase for good…**: [below](#erase-records-for-good). |
 | Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
 
 ![Form data, summary: a card per field; towns with bars and shares, ages with range, mean, median and deviation.](../images/ng/records-summary.png)
@@ -118,6 +119,22 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 Verified by `python3 tests/ng-records-browser.py NG_URL` (21 checks: search by one and two words, accents, signs, staff notes, with a status; the summary's counts, shares and figures; the CSV file of a search). The share is of the records that answered the field; the deviation is that of a sample.
 
 ![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
+
+### Erase records for good
+
+"Deleted" is a status: a deleted record stays in the database, and a record that was corrected keeps every earlier version. That is what an organiser wants day to day, and not enough when a person asks for their data to be removed.
+
+1. Find the records, with the search field if need be, and set each to **5) deleted by user**.
+2. Choose **5) deleted by user** beside the search field. The list shows the deleted records; the search narrows it.
+3. **Erase for good…** names the number of records and asks. It removes the records shown, every earlier version of them, and the files uploaded with them, from the database and from the disk. A file that another record names is kept.
+
+| | |
+|---|---|
+| Who may | An account with higher admin rights. `$eraseformdataRqHIADRI = 'no';` in `config.php` lets every account that may open Form data erase. |
+| What is kept | A line in the log: the form and the numbers of records, versions and files, not their content. A backup made earlier still holds the records; so do e-mails the form sent. |
+| What cannot be erased | A record with another status: erasing always takes the two steps. |
+
+Verified by `python3 tests/ng-records-erase.py NG_URL [DOCROOT]` (13 checks: a corrected record with its earlier version, a second deleted record kept by the search, the record in use kept, the file of the erased record removed and a shared file kept, the question, the log, what the server refuses). Not verified: an account without higher admin rights; a record with more than one earlier version.
 
 ## Check the whole site
 
