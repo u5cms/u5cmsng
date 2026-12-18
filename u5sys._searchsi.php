@@ -71,7 +71,9 @@ return false;
 
 $leven='';
 $qq='';
-$qqq=trim(str_replace(',,',',',str_replace(',,',',',str_replace(',,',',',$_GET['q']))));
+// The input filter writes quotation marks as an entity. Words between quotation marks are a phrase:
+// they must stand on the page in this order, one after the other.
+$qqq=trim(str_replace(',,',',',str_replace(',,',',',str_replace(',,',',',str_replace('&quot;','"',$_GET['q'])))));
 $qqq=explode('"',$qqq);
 for($i=0;$i<tnuoc($qqq);$i++) {
 if($i % 2 == 0)	$qq.=' '.$qqq[$i].' ';
@@ -107,7 +109,8 @@ $sfor=str_replace('  ',' ',$sfor);
   $sfor = u5SearchUnicodeEntities($sfor);
 
 
-$terms=str_replace('_',' ',$sfor);
+// A phrase is shown, and handed on to the page a hit leads to, in its quotation marks.
+$terms=implode(' ',array_map(function($u5term){return strpos($u5term,'_')!==false?'"'.str_replace('_',' ',$u5term).'"':$u5term;},explode(' ',$sfor)));
 $alloc=$sfor;
 $sfor=str_replace('-','_',$sfor);
 $sfor=explode(' ',trim($sfor));
@@ -130,7 +133,7 @@ $fields = 'name,typ,logins,title_1,title_2,title_3,title_4,title_5,'.def('search
 
 //search abfragen mit and antwortstring abfüllen
 if ($doesfindpasswordprotectedcontent == 'yes') $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND (".def('search_1','search_2','search_3','search_4','search_5')." NOT LIKE '' $where) ORDER BY CASE WHEN (1=1".$case.") THEN 1 ELSE 2 END, lastmut DESC";
-else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND logins NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." NOT LIKE '' $where) ORDER BY CASE WHEN (1=1".$case.") THEN 1 ELSE 2 END, lastmut DESC";
+else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND IFNULL(logins,'') NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." NOT LIKE '' $where) ORDER BY CASE WHEN (1=1".$case.") THEN 1 ELSE 2 END, lastmut DESC";
 
 $sql_a=str_replace('&quot;','',$sql_a);
 $sql_a=str_replace('&#339;','œ',$sql_a);
@@ -208,7 +211,7 @@ if ($num_a<$eins) {
 
 	
 if ($doesfindpasswordprotectedcontent == 'yes') $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND (".def('search_1','search_2','search_3','search_4','search_5')." LIKE '<>' ".str_replace(' AND ',' OR ',$where).") ORDER BY CASE WHEN (1=1".str_replace(' AND ',' OR ',$case).") THEN 1 ELSE 2 END, lastmut DESC";
-else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND logins NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." LIKE '<>' ".str_replace(' AND ',' OR ',$where).") ORDER BY CASE WHEN (1=1".str_replace(' AND ',' OR ',$case).") THEN 1 ELSE 2 END, lastmut DESC";
+else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND IFNULL(logins,'') NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." LIKE '<>' ".str_replace(' AND ',' OR ',$where).") ORDER BY CASE WHEN (1=1".str_replace(' AND ',' OR ',$case).") THEN 1 ELSE 2 END, lastmut DESC";
 
 $sql_a=str_replace('1=1 OR','1=1 AND',$sql_a);
 
@@ -245,7 +248,8 @@ $orhit_5.' <strong id="terms">'.mkltgt($terms).'</strong>'
 
 if($num_a>0){if(str_replace(' ','',$terms)!='')ausgabe($hits,$result_a,$num_a,$terms,$alloc);}
 else {
-	if(strpos('x'.$_GET['q'],'"')>0)die('<script>location.href=location.href.split("&q=")[0]+"&q='.str_replace('"','',$_GET['q']).'"</script>');	
+	// A phrase that stands nowhere: search for its words instead.
+	if(strpos('x'.str_replace('&quot;','"',$_GET['q']),'"')>0)die('<script>location.href=location.href.split("&q=")[0]+"&q='.str_replace(array('&quot;','"',"'",'\\'),'',$_GET['q']).'"</script>');	
 	else if ($allowSuggestions) leven($sfor);
     else echo $leven;
     }
@@ -259,7 +263,7 @@ function leven($sfor) {
     $leven = def($nohit_1,$nohit_2,$nohit_3,$nohit_4,$nohit_5).'<br />';
     $field = def('search_1','search_2','search_3','search_4','search_5');
     $sql = "SELECT ".$field." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes;
-    if ($doesfindpasswordprotectedcontent != 'yes') $sql .= " AND logins NOT LIKE '%:%'";
+    if ($doesfindpasswordprotectedcontent != 'yes') $sql .= " AND IFNULL(logins,'') NOT LIKE '%:%'";
     $candidate = u5LegacySearchClosest($sfor, $sql, $field);
     if (!is_string($candidate) || trim($candidate) === '') {
         echo $leven;

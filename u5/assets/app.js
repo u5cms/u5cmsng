@@ -142,10 +142,10 @@
     i: { title: 'Alt text', desc: 'Short caption', content: 'Long caption (enlarged view)' },
     f: { title: 'Alt text', desc: 'Caption', content: 'Link target (page name or URL)' },
     a: { title: 'Alt text', desc: 'Caption', content: 'Captions per image ([ca:] … [:ca])' },
-    d: { title: 'Link text', desc: 'Tooltip' },
+    d: { title: 'Link text', desc: 'Tooltip', content: 'Description (what the search finds)' },
     v: { title: 'Link text', desc: 'Tooltip', content: 'Caption' },
     y: { title: 'Title', desc: 'YouTube video ID', content: 'Caption' },
-    e: { title: 'Link text', desc: 'Address (https://…, mailto:…)' },
+    e: { title: 'Link text', desc: 'Address (https://…, mailto:…)', content: 'Description (what the search finds)' },
     c: { content: 'Code' }, s: {}
   };
   var VARIANTS = {

@@ -126,7 +126,7 @@ $fields = 'name,typ,logins,title_1,title_2,title_3,title_4,title_5,'.def('search
 
 //search abfragen mit and antwortstring abfüllen
 if ($doesfindpasswordprotectedcontent == 'yes') $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND (".def('search_1','search_2','search_3','search_4','search_5')." NOT LIKE '' $where) ORDER BY CASE WHEN (1=1".$case.") THEN 1 ELSE 2 END, lastmut DESC";
-else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND logins NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." NOT LIKE '' $where) ORDER BY CASE WHEN (1=1".$case.") THEN 1 ELSE 2 END, lastmut DESC";
+else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND IFNULL(logins,'') NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." NOT LIKE '' $where) ORDER BY CASE WHEN (1=1".$case.") THEN 1 ELSE 2 END, lastmut DESC";
 
 $sql_a=str_replace('&quot;','',$sql_a);
 $sql_a=str_replace('&#339;','œ',$sql_a);
@@ -204,7 +204,7 @@ if ($num_a<$eins) {
 
 	
 if ($doesfindpasswordprotectedcontent == 'yes') $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND (".def('search_1','search_2','search_3','search_4','search_5')." LIKE '<>' ".str_replace(' AND ',' OR ',$where).") ORDER BY CASE WHEN (1=1".str_replace(' AND ',' OR ',$case).") THEN 1 ELSE 2 END, lastmut DESC";
-else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND logins NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." LIKE '<>' ".str_replace(' AND ',' OR ',$where).") ORDER BY CASE WHEN (1=1".str_replace(' AND ',' OR ',$case).") THEN 1 ELSE 2 END, lastmut DESC";
+else $sql_a="SELECT ".$fields." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes." AND IFNULL(logins,'') NOT LIKE '%:%' AND (".def('search_1','search_2','search_3','search_4','search_5')." LIKE '<>' ".str_replace(' AND ',' OR ',$where).") ORDER BY CASE WHEN (1=1".str_replace(' AND ',' OR ',$case).") THEN 1 ELSE 2 END, lastmut DESC";
 
 $sql_a=str_replace('1=1 OR','1=1 AND',$sql_a);
 
@@ -255,8 +255,13 @@ function leven($sfor) {
     global $nohit_1, $nohit_2, $nohit_3, $nohit_4, $nohit_5;
     $leven = def($nohit_1,$nohit_2,$nohit_3,$nohit_4,$nohit_5).'<br />';
     $field = def('search_1','search_2','search_3','search_4','search_5');
-    $sql = "SELECT ".$field." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes;
-    if ($doesfindpasswordprotectedcontent != 'yes') $sql .= " AND logins NOT LIKE '%:%'";
+    global $doesshowpreviewofsuchcontent;
+    $from = " FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes;
+    if ($doesfindpasswordprotectedcontent != 'yes') $sql = "SELECT ".$field.$from." AND IFNULL(logins,'') NOT LIKE '%:%'";
+    // A page that asks for a login and whose excerpt is veiled lends the proposals the words of its
+    // title only, which the results show anyway: the text behind the veil is not handed out word by word.
+    else if ($doesshowpreviewofsuchcontent != 'yes') $sql = "SELECT ".$field.$from." AND IFNULL(logins,'') NOT LIKE '%:%' UNION ALL SELECT ".def('title_1','title_2','title_3','title_4','title_5')." AS ".$field.$from." AND logins LIKE '%:%'";
+    else $sql = "SELECT ".$field.$from;
     $candidate = u5LegacySearchClosest($sfor, $sql, $field);
     if (!is_string($candidate) || trim($candidate) === '') {
         echo $leven;

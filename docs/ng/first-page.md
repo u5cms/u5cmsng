@@ -51,7 +51,7 @@ Choose **Metadata**. **Browser title** is what the tab of the browser and search
 3. Type the **Alt text**: what the picture says, for people who cannot see it. A **Short caption** is shown below the picture. Save.
 4. In the text of the page, on a line of its own, write `![[workshopmap|centre large]]` and save.
 
-A document works the same way: **New**, the kind **Documents**, upload the file, type the **Link text**, save. In the page write `[[workshopguide|Download the workshop guide (PDF)]]`.
+A document works the same way: **New**, the kind **Documents**, upload the file, type the **Link text** and, so that the [search](search.md#what-is-searched) finds the document, a **Description**, save. In the page write `[[workshopguide|Download the workshop guide (PDF)]]`.
 
 Without leaving the text: drop or paste a picture into the text, and the editor creates the image object and writes the line for you. [The backend: add a picture without leaving the text](backend.md#find-the-place-and-add-a-picture-without-leaving-the-text) · [Replace a file](backend.md#upload-a-file)
 
