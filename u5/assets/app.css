@@ -110,6 +110,10 @@ textarea.code.small { min-height: 200px; border: 1px solid var(--line); border-r
 .form label { display: grid; gap: 4px; }
 .form label > span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .form label.narrow { max-width: 320px; }
+.form label.check { display: flex; align-items: center; gap: 8px; }
+.form label.check > span { font-weight: 400; color: inherit; font-size: inherit; }
+.form p.bad { color: var(--bad); margin: 0; }
+.form p.muted { margin: 0; }
 .form small { color: var(--muted); }
 .mono { font-family: var(--mono); font-size: 13px; }
 .files { padding: 0 14px 20px; max-width: 860px; }

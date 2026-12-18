@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
         if (!isset($map[$action])) self::fail('Unknown action.', 404);
         if ($map[$action][0] !== $post) self::fail('Wrong request method.', 405);
@@ -518,6 +518,27 @@ final class Api
         register_shutdown_function(static function () use ($dirty, $writeRelease, $release) {
             try { $dirty(); } finally { $writeRelease(); $release(); }
         });
+    }
+
+    /**
+     * After Rename or Copy, which the classic transactions carry out: the NG texts of the object go
+     * with it. A text is only used while its fingerprint matches what is stored, so a text that the
+     * rename itself changed (the object names itself) is derived again from the stored form.
+     */
+    private static function carrySource(array $in): void
+    {
+        $from = (string)($in['from'] ?? ''); $to = (string)($in['to'] ?? '');
+        if (!Text::isValidName($from) || !Text::isValidName($to) || $from === $to) self::fail('Invalid names.');
+        $app = App::get(); $db = $app->db(); $carried = 0;
+        if (Source::on($app) && (int)$db->value('SELECT COUNT(*) FROM resources WHERE name=? AND deleted<>1', [$to]) > 0) {
+            $carried = (int)$db->value('SELECT COUNT(*) FROM ' . Source::TABLE . ' WHERE name=?', [$from]);
+            if ($carried > 0) {
+                $db->exec('DELETE FROM ' . Source::TABLE . ' WHERE name=?', [$to]);
+                if (!empty($in['copy'])) $db->exec('INSERT INTO ' . Source::TABLE . ' (name, slot, source, compiled) SELECT ?, slot, source, compiled FROM ' . Source::TABLE . ' WHERE name=?', [$to, $from]);
+                else $db->exec('UPDATE ' . Source::TABLE . ' SET name=? WHERE name=?', [$to, $from]);
+            }
+        }
+        self::json(['ok' => true, 'carried' => $carried]);
     }
 
     private static function operator(): string

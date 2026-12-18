@@ -12,7 +12,7 @@
       links: 'Links', code: 'Code', special: 'Special', all: 'All', filter: 'Filter by name or title…', archived: 'Archive', newObj: 'New',
       forms: 'Form data', system: 'System', classic: 'Classic backend', logout: 'Sign out', site: 'Website', quick: 'Open… (Ctrl+K)',
       save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
-      more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
+      more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', renameOf: 'Rename {n}', copyOf: 'Copy {n}', newName: 'New name', renameLinks: 'Also change the name wherever the object is used', renameDo: 'Rename', copyDo: 'Copy', renameHelp: 'Files, versions and references go with the object.', copyHelp: 'The copy gets the texts, settings and files of the object.', nameOther: 'Choose another name: a–z, 0–9, 4 to 20 characters, ! only in front.', nameTaken: 'The name {n} is in use.', working: 'Working…', noAnswer: 'The server gave no usable answer. Nothing was changed, or the change can be resumed: see More › Rename again.', renamed: '{a} is now {b}', copied: '{a} copied to {b}', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
       makeHome: 'Make this the homepage', makeHomeConfirm: '«{name}» becomes the page at the address of the site; the page that is the homepage now stays a normal page.', saveFirst: 'Save your changes first.', unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
       insertObject: 'Insert object…', picUploading: 'Creating the image object {name}…', picDone: 'Picture stored as {name} and put into the text', notation: 'Notation of the texts', notClassic: 'classic', notNgText: 'Texts are written in the NG notation: Markdown, [[name]] for objects, named blocks. They are stored compiled, so pages and the classic backend read them as before.',
       notClassicText: 'Texts are edited in the classic notation.', notUseClassic: 'Edit in the classic notation', notUseNg: 'Edit in the NG notation', notHelp: 'The notation', notRest: '{n} texts keep a part in a :::classic block: {list}', check: 'Site check', ckAgain: 'Check again', ckRunning: 'Reading every object…', ckScope: '{n} objects · {l} · {ms} ms', ckAll: 'All', ckClean: 'Nothing to report: no lost references, no missing files, every page can be reached.',
@@ -46,7 +46,7 @@
       links: 'Links', code: 'Code', special: 'Spezial', all: 'Alle', filter: 'Nach Name oder Titel filtern…', archived: 'Archiv', newObj: 'Neu',
       forms: 'Formulardaten', system: 'System', classic: 'Klassisches Backend', logout: 'Abmelden', site: 'Website', quick: 'Öffnen… (Ctrl+K)',
       save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
-      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
+      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', renameOf: '{n} umbenennen', copyOf: '{n} kopieren', newName: 'Neuer Name', renameLinks: 'Den Namen auch überall ändern, wo das Objekt verwendet wird', renameDo: 'Umbenennen', copyDo: 'Kopieren', renameHelp: 'Dateien, Versionen und Verweise gehen mit dem Objekt.', copyHelp: 'Die Kopie erhält Texte, Einstellungen und Dateien des Objekts.', nameOther: 'Anderen Namen wählen: a–z, 0–9, 4 bis 20 Zeichen, ! nur vorn.', nameTaken: 'Der Name {n} ist vergeben.', working: 'In Arbeit…', noAnswer: 'Der Server gab keine brauchbare Antwort. Es wurde nichts geändert, oder die Änderung lässt sich fortsetzen: nochmals Mehr › Umbenennen.', renamed: '{a} heisst jetzt {b}', copied: '{a} nach {b} kopiert', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
       makeHome: 'Zur Startseite machen', makeHomeConfirm: '«{name}» wird die Seite unter der Adresse der Site; die bisherige Startseite bleibt eine normale Seite.', saveFirst: 'Zuerst die Änderungen speichern.', unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
       insertObject: 'Objekt einfügen…', picUploading: 'Bildobjekt {name} wird angelegt…', picDone: 'Bild als {name} gespeichert und in den Text gesetzt', notation: 'Schreibweise der Texte', notClassic: 'klassisch', notNgText: 'Texte werden in der NG-Schreibweise geschrieben: Markdown, [[name]] für Objekte, benannte Blöcke. Gespeichert werden sie übersetzt, Seiten und das klassische Backend lesen sie wie bisher.',
       notClassicText: 'Texte werden in der klassischen Schreibweise bearbeitet.', notUseClassic: 'In klassischer Schreibweise bearbeiten', notUseNg: 'In NG-Schreibweise bearbeiten', notHelp: 'Die Schreibweise', notRest: '{n} Texte behalten einen Teil in einem :::classic-Block: {list}', check: 'Prüfung', ckAgain: 'Erneut prüfen', ckRunning: 'Alle Objekte werden gelesen…', ckScope: '{n} Objekte · {l} · {ms} ms', ckAll: 'Alle', ckClean: 'Nichts zu melden: keine verlorenen Verweise, keine fehlenden Dateien, jede Seite ist erreichbar.',
@@ -542,12 +542,55 @@
       loadList().then(function () { if (name && !S.dirty) { var still = S.objects.some(function (x) { return x.name === name; }); if (still) openObject(name); else { S.cur = null; renderEditor(); } } });
     }, 600);
   }
+  // Rename and Copy are the classic transactions (files, references, histories, recovery); the dialog is NG's.
+  function classicTransaction(kind, old, fields) {
+    var base = '../u5admin/' + kind;
+    return fetch(base + '.php?name=' + encodeURIComponent(old), { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (page) {
+      var m = /name="u5scrtytknfrfrms"[^>]*value="([0-9a-f]+)"/.exec(page);
+      if (!m) return { ok: false, error: t('noAnswer') };
+      var body = new URLSearchParams(fields); body.set('u5scrtytknfrfrms', m[1]);
+      return fetch(base + '2.php?name=' + encodeURIComponent(old), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+        .then(function (r) { return r.text().then(function (text) {
+          var done = kind === 'rename' ? /references and history have completed/.test(text) : text.indexOf('<!--ok -->') >= 0 && text.indexOf('ERROR') < 0;
+          if (r.ok && done) return { ok: true };
+          var why = /<h1>[^<]*<\/h1>\s*<p>([^<]+)<\/p>/.exec(text) || /alert\("([^"]+)"\)/.exec(text);
+          return { ok: false, error: why ? why[1].replace(/&[a-z]+;/g, ' ') : t('noAnswer') };
+        }); });
+    }).catch(function () { return { ok: false, error: t('noAnswer') }; });
+  }
+  function renameOrCopy(o, copy) {
+    var name = h('input', { type: 'text', id: 'newname', maxlength: '20', pattern: '[a-z0-9!]{4,20}', autocapitalize: 'off', spellcheck: 'false', value: o.name });
+    name.addEventListener('input', function () { var v = name.value.toLowerCase().replace(/[^a-z0-9!]/g, ''); if (v !== name.value) name.value = v; });
+    var links = h('input', { type: 'checkbox', id: 'renamelinks' }); links.checked = true;
+    var note = h('p', { class: 'muted', id: 'renamenote', text: t(copy ? 'copyHelp' : 'renameHelp') });
+    var form = h('div', { class: 'form' }, h('label', {}, h('span', { text: t('newName') }), name, h('small', { text: t('nameHelp') })));
+    if (!copy) form.appendChild(h('label', { class: 'check' }, links, h('span', { text: ' ' + t('renameLinks') })));
+    form.appendChild(note);
+    var busy = false, dlg = dialog(t(copy ? 'copyOf' : 'renameOf', { n: o.name }), form, [{ label: t('cancel'), action: function () { return !busy; } }, { label: t(copy ? 'copyDo' : 'renameDo'), primary: true, action: function () {
+      var to = name.value;
+      if (busy) return false;
+      if (to.length < 4 || to === o.name || to.indexOf('!', 1) >= 0) { note.textContent = t('nameOther'); note.className = 'bad'; return false; }
+      busy = true; note.className = 'muted'; note.textContent = t('working');
+      api('object', { name: to }).then(function (r) {
+        if (r.ok) return { ok: false, error: t('nameTaken', { n: to }) };
+        return classicTransaction(copy ? 'copy' : 'rename', o.name, copy ? { name: to, go: 'no' } : { name: to, ulinks: links.checked ? 'yes' : 'no' });
+      }).then(function (r) {
+        if (!r.ok) { busy = false; note.textContent = r.error; note.className = 'bad'; return; }
+        return api('carrysource', null, { from: o.name, to: to, copy: copy }).then(function () {
+          busy = false; dlg.close(); toast(t(copy ? 'copied' : 'renamed', { a: o.name, b: to }));
+          loadList().then(function () { openObject(to); });
+        });
+      });
+      return false;
+    } }]);
+    name.select();
+  }
   function moreMenu() {
     var o = S.cur, wrap = h('span', { class: 'menu' }), list = h('div', { class: 'menu-list', hidden: true });
     function item(label, fn, cls) { list.appendChild(h('button', { class: cls || '', text: label, onclick: function () { list.hidden = true; fn(); } })); }
     if (o.typ !== 'p' && o.typ !== 'c' && o.typ !== 'e' && o.typ !== 'y') item(t('upload'), function () { classicDialog('upload.php?name=' + encodeURIComponent(o.name) + '&typ=' + o.typ); });
-    item(t('rename'), function () { if (guardLeave()) { S.dirty = false; classicDialog('rename.php?name=' + encodeURIComponent(o.name)); } });
-    item(t('copy'), function () { classicDialog('copy.php?name=' + encodeURIComponent(o.name)); });
+    item(t('rename'), function () { if (S.dirty) return toast(t('saveFirst'), true); renameOrCopy(o, false); });
+    item(t('copy'), function () { if (S.dirty) return toast(t('saveFirst'), true); renameOrCopy(o, true); });
     item(t('whereused'), function () { whereUsed(o); });
     if (o.typ === 'p' && !o.home && !o.archived && S.boot.may.homepage) item(t('makeHome'), function () {
       if (S.dirty) return toast(t('saveFirst'), true);

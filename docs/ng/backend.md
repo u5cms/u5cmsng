@@ -77,7 +77,22 @@ The file goes to the upload handler of the classic backend, so one set of rules 
 
 **More › Where is it used…** lists the pages and other objects that refer to the object: in their source, in links and in file paths. Select a name to open that object in the editor. The answer comes from the same search the classic backend uses, so both backends agree.
 
-**Rename…** and **Copy…** under **More** open the classic dialogs; the list refreshes when the dialog closes.
+### Rename and copy an object
+
+**More › Rename…** asks for the new name and renames the object with all that belongs to it: its files, its versions, and the references to it. The pages that link to the object, show it or include it name the new one afterwards, in their text as an editor sees it and for visitors, and the search leads to the new name. Save your changes first; with unsaved changes the backend says so.
+
+![The Rename dialog: the new name and the choice to change the name wherever the object is used](../images/ng/rename-dialog.png)
+
+| In the dialog | Meaning |
+|---|---|
+| **New name** | `a–z`, `0–9`, 4 to 20 characters; `!` only in front. A name that is in use is refused. |
+| **Also change the name wherever the object is used** | Ticked as supplied. Without it the references keep the old name and lead nowhere until they are changed by hand. |
+
+**More › Copy…** makes a second object with the same texts, settings and files under a new name and opens it. References stay with the original.
+
+The text of a renamed or copied page is the text that was typed, notes for editors included. The work itself is the classic Rename, with its record of the steps: a rename that was interrupted is resumed by renaming again; [Rename and its recovery](../renaming.md) describes that record.
+
+*Corrected: in earlier builds **Rename…** opened a classic window that stayed empty when it was called from the NG backend.*
 
 **New** creates an object. Names use `a–z`, `0–9` and `!`, with 4 to 20 characters; a leading `!` makes an intranet object.
 
