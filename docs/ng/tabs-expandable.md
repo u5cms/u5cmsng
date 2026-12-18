@@ -6,7 +6,7 @@
 
 Text that not every visitor needs at once can wait behind a title. A **tab** shows one text at a time under a row of titles; an **expandable item** opens under its own title, and one button can open and close all items of a page.
 
-**For** editors. **Version** NG 1.0.0-alpha.2. **You need** a backend account and a site in the NG notation.
+**For** editors. **Version** NG 1.0.0-alpha.3. **You need** a backend account and a site in the NG notation.
 
 ![A page with three tabs in a row, one open, and two expandable items opened by the button above them.](../images/ng/tabs-expandable.png)
 

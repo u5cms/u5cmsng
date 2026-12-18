@@ -6,7 +6,7 @@
 
 u5CMS NG is a new u5CMS that you copy over an existing installation. Signing in to the backend once runs `r/runonce.php`, which brings the database up to date. Stored pages, forms, records, logins and settings keep working. Visitor pages are delivered as UTF-8 by a new renderer and are responsive by stylesheet, without the mobile script of the classic line, and editors get a new backend at `u5/` with live preview, a visual editor and version comparison. The classic backend stays available at `u5admin/`.
 
-**For** site owners, editors and maintainers of an existing u5CMS. **Version** 1.0.0-alpha.2, built on stable 12.10.48. **Scope** one installation: its files, database and configuration.
+**For** site owners, editors and maintainers of an existing u5CMS. **Version** 1.0.0-alpha.3, built on stable 12.10.48. **Scope** one installation: its files, database and configuration.
 
 ![The NG editor with the source of a page on the left and the live preview of the site on the right.](images/ng/editor.png)
 
