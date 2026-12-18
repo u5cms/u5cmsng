@@ -47,4 +47,4 @@ An initial run exposed a real form failure: `Referrer-Policy: no-referrer` cause
 
 ![Trusted-browser management in the disposable exercise](../images/trusted-browser-list.png)
 
-To reproduce the exercise with your own disposable local database, see [the documentation laboratory](../labs/README.md).
+The exercise was carried out on the classic line; it has not been repeated on NG yet.

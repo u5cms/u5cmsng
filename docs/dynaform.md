@@ -284,4 +284,4 @@ Keep upload positions stable. If a second widget is needed, append it after the 
 
 The [reference](dynaform/schema.md) explains the exact field map, the library and the relation to existing `s!edit`/`s!form`, `!rdr`, `!pub`, `!inc` and ordering components. The supplied example is a small independent teaching implementation of that method, rather than an export of a private site's application and access integration.
 
-The [teaching-check record](labs/dynaform-2026-11-28.md) identifies the source version, runtime, observed form/save/edit paths and limits of the local verification.
+This page was checked on the classic line; it has not been played through on NG yet ([what is verified on NG](ng/parity.md)).

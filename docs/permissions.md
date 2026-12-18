@@ -119,4 +119,4 @@ See the 12.10.46 release notes for shared storage requirements.
 
 Test a person's own record, a colleague's record, another organisation, a subdomain, a different form and a disallowed record state. Check both the visible list and the actual edit/delete action. A filtered display alone does not establish authorisation.
 
-The [laboratory](labs/README.md) explains how to repeat the nine-case ownership exercise. [SELF technical details](onlymine.md) cover the DAT filter and optional site writer; [forms](ng/forms.md) covers submission and storage behaviour.
+[SELF technical details](onlymine.md) cover the DAT filter and optional site writer; [forms](ng/forms.md) covers submission and storage behaviour.

@@ -70,4 +70,4 @@ Restore into an isolated copy first. Check a known page and language, a form val
 
 After a matched database/media restore, an administrator can rebuild the media-reference catalogue with the installation's PHP configuration using `php htaccess.php --rebuild` from the site root. Search has its own rebuild and completion watermark. Neither derived catalogue replaces missing source content or files.
 
-A successful local test establishes the fixture and runtime it exercised. Production cutover, external identity providers, provider mail delivery and installation-specific backup retention need their own acceptance. See the [Rename recovery reference](rename.md#retry-and-recovery), stable upgrade notes and [laboratory evidence](labs/README.md).
+A successful local test establishes the fixture and runtime it exercised. Production cutover, external identity providers, provider mail delivery and installation-specific backup retention need their own acceptance. See the [Rename recovery reference](rename.md#retry-and-recovery) and the stable upgrade notes.

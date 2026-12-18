@@ -17,15 +17,4 @@ These PNGs show the actual interface and results of the handbook's practice exer
 | [18 — Date picker](18-calendar-date-picker.png) | Date field and day 18 in February 2027 | [Calendar](../../calendar.md) |
 | [19 — Saved dates](19-calendar-saved-dates.png) | Two dates in their documented entry order | [Calendar](../../calendar.md) |
 
-## Recreate the pictures
-
-First configure the disposable database and browser dependencies described in the [documentation laboratory](../../labs/README.md#repeat-the-independent-exercises). Then run:
-
-```sh
-U5_DOCUMENTATION_ILLUSTRATIONS=/tmp/u5-handbook-pictures \
-  python3 tests/documentation-walkthrough.py
-```
-
-In illustration mode, the two questionnaire objects are created, protected and saved through the real backend rather than inserted by the fixture. The other examples run their normal submission, data-view, chart, export and mail checks. Capture happens at the corresponding workflow state. Default test runs do not write these images.
-
-Review every picture before replacing the checked-in PNGs. Keep the source code as selectable text in the chapter, preserve a readable crop, and update the caption whenever the depicted state changes. The capture helper is [documentation-illustrations.cjs](../../../tests/documentation-illustrations.cjs).
+The pictures were taken on the classic line. Pages written for NG have their pictures in [images/ng](../ng/), taken by the test of the page.
