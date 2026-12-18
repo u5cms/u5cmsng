@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix='u5-mfs-second-') as temporary:
     config = site / 'config.php'
     with config.open('a') as output:
         output.write("\n$usesessioninsteadofbasicauth='no';\n$checksaveversionconflictinfrontendforms='all';\n")
-    form = re.search(r'^### `timepreference`\n\n```text\n(.*?)\n```', (root / 'docs/forms/manage-entries.md').read_text(), re.M | re.S).group(1)
+    form = (root / 'docs/examples/pages/timepreference.txt').read_text().rstrip('\n')
     form = form.replace('[mf]', '[mfs]').replace('timepreference', 'sharedsecond')
     callback_form = form.replace('value="sharedsecond"', 'value="savedInPlace()"')
     callback_form = callback_form.replace('[fo:]', '[fo:][h:]<input type="hidden" name="id_mandatory" value="101">[:h]', 1)
