@@ -31,7 +31,7 @@
       restore: 'Put this version into the editor', current: 'Editor', noVersions: 'No text versions yet.', identical: 'Identical to the editor content in this language.',
       visualWarnTitle: 'Visual editing will normalise this source', visualWarn: 'This source contains constructs whose spacing or closing marks the visual editor writes slightly differently. Protected code blocks stay untouched. Continue?',
       visualNoPage: 'Visual editing is available for page content.', chipEdit: 'Source of this block:',
-      formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', recStatus: 'Status', recOpen: 'Show all of it', sent: 'Sent', user: 'User', csv: 'CSV', csvTitle: 'The records shown, as a table for a spreadsheet (UTF-8, semicolons)', exportCsv: 'More tools (classic)…',
+      formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', recStatus: 'Status', recOpen: 'Show all of it', sent: 'Sent', user: 'User', csv: 'CSV', csvTitle: 'The records shown, as a table for a spreadsheet (UTF-8, semicolons)', recSearch: 'Search the records…', recSummary: 'Summary', recNone: 'No record matches.', recAnswered: '{n} of {m} answered', recDifferent: '{n} different answers', recFigures: '{min} to {max} · mean {mean} · median {median} · deviation {dev}', exportCsv: 'More tools (classic)…',
       s1: 'new', s2: 'pending', s3: 'problem', s4: 'done', s5: 'deleted by user', s6: 'earlier version', allStatus: 'all statuses', loadMore: 'Load more',
       updatePending: 'An update package is waiting (r/runonce.php).', runUpdate: 'Run update now', updateRunning: 'Updating… do not close this page.',
       report: 'Last update', checks: 'Checks', tables: 'Database tables', shortUrls: 'Short addresses (/de/page)', smallScreens: 'Small screens', layResponsive: 'responsive by stylesheet below {bp}px (object cssresponsive)', layClassic: 'classic mobile script (jsmobilespecific)', layTemplate: 'the template brings its own responsive design', layNone: 'classic mobile script; supply r/runonce.php and sign in to prepare the responsive layout', useResponsive: 'Use the responsive layout', useClassic: 'Use the classic mobile script', editRules: 'Edit the rules', enable: 'Enable', disable: 'Disable',
@@ -65,7 +65,7 @@
       restore: 'Diese Version in den Editor übernehmen', current: 'Editor', noVersions: 'Noch keine Textversionen.', identical: 'Identisch mit dem Editorinhalt dieser Sprache.',
       visualWarnTitle: 'Visuelles Bearbeiten normalisiert diesen Quelltext', visualWarn: 'Dieser Quelltext enthält Konstrukte, deren Abstände oder Schlussmarken der visuelle Editor leicht anders schreibt. Geschützte Code-Blöcke bleiben unangetastet. Fortfahren?',
       visualNoPage: 'Visuelles Bearbeiten gibt es für Seiteninhalte.', chipEdit: 'Quelltext dieses Blocks:',
-      formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', recStatus: 'Status', recOpen: 'Ganz anzeigen', sent: 'Gesendet', user: 'Benutzer', csv: 'CSV', csvTitle: 'Die angezeigten Datensätze als Tabelle für eine Tabellenkalkulation (UTF-8, Strichpunkte)', exportCsv: 'Weitere Werkzeuge (klassisch)…',
+      formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', recStatus: 'Status', recOpen: 'Ganz anzeigen', sent: 'Gesendet', user: 'Benutzer', csv: 'CSV', csvTitle: 'Die angezeigten Datensätze als Tabelle für eine Tabellenkalkulation (UTF-8, Strichpunkte)', recSearch: 'Datensätze durchsuchen…', recSummary: 'Auswertung', recNone: 'Kein Datensatz passt.', recAnswered: '{n} von {m} beantwortet', recDifferent: '{n} verschiedene Antworten', recFigures: '{min} bis {max} · Mittel {mean} · Median {median} · Streuung {dev}', exportCsv: 'Weitere Werkzeuge (klassisch)…',
       s1: 'neu', s2: 'pendent', s3: 'Problem', s4: 'erledigt', s5: 'vom Benutzer gelöscht', s6: 'frühere Version', allStatus: 'alle Status', loadMore: 'Mehr laden',
       updatePending: 'Ein Update-Paket wartet (r/runonce.php).', runUpdate: 'Update jetzt ausführen', updateRunning: 'Update läuft… Seite nicht schliessen.',
       report: 'Letztes Update', checks: 'Prüfungen', tables: 'Datenbanktabellen', shortUrls: 'Kurzadressen (/de/seite)', smallScreens: 'Kleine Bildschirme', layResponsive: 'responsiv per Stylesheet unter {bp}px (Objekt cssresponsive)', layClassic: 'klassisches Mobile-Skript (jsmobilespecific)', layTemplate: 'das Template bringt sein eigenes responsives Design mit', layNone: 'klassisches Mobile-Skript; r/runonce.php einspielen und anmelden, um das responsive Layout vorzubereiten', useResponsive: 'Responsives Layout verwenden', useClassic: 'Klassisches Mobile-Skript verwenden', editRules: 'Regeln bearbeiten', enable: 'Einschalten', disable: 'Ausschalten',
@@ -897,7 +897,7 @@
   }
 
   // ------------------------------------------------------------------ form data
-  var F = { forms: [], form: null, status: '', rows: [], cols: [], total: 0 };
+  var F = { forms: [], form: null, status: '', rows: [], cols: [], total: 0, q: '', summary: false, seq: 0, timer: 0 };
   function formsView(body) {
     var side = h('aside', { class: 'side' }, h('ul', { class: 'objects', id: 'formlist' })), main = h('main', { class: 'main', id: 'formmain' });
     body.appendChild(side); body.appendChild(main);
@@ -907,7 +907,7 @@
       F.forms = r.forms;
       if (!r.forms.length) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: t('formsNone') }))); return; }
       r.forms.forEach(function (f) {
-        ul.appendChild(h('li', { id: 'form-' + f.name, onclick: function () { F.form = f.name; F.status = ''; loadRecords(true); } }, h('span', { class: 'o-name', text: f.name }),
+        ul.appendChild(h('li', { id: 'form-' + f.name, onclick: function () { F.form = f.name; F.status = ''; F.q = ''; loadRecords(true); } }, h('span', { class: 'o-name', text: f.name }),
           h('span', { class: 'o-title', text: f.total + ' ' + t('records') + (f.byStatus['1'] ? ' · ' + f.byStatus['1'] + ' ' + t('s1') : '') })));
       });
       if (!F.form || !r.forms.some(function (f) { return f.name === F.form; })) F.form = r.forms[0].name;
@@ -917,18 +917,28 @@
   function loadRecords(reset) {
     if (reset) { F.rows = []; }
     [].forEach.call(document.querySelectorAll('#formlist li'), function (li) { li.className = li.id === 'form-' + F.form ? 'on' : ''; });
-    api('records', { form: F.form, status: F.status, offset: F.rows.length, limit: 100 }).then(function (r) {
-      var main = document.getElementById('formmain'); if (!main) return; main.innerHTML = '';
+    var seq = ++F.seq, typing = document.activeElement && document.activeElement.id === 'recsearch';
+    api('records', F.summary ? { form: F.form, status: F.status, find: F.q, summary: 1 } : { form: F.form, status: F.status, find: F.q, offset: F.rows.length, limit: 100 }).then(function (r) {
+      var main = document.getElementById('formmain'); if (!main || seq !== F.seq) return; main.innerHTML = '';
       if (!r.ok) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: r.error }))); return; }
-      F.rows = F.rows.concat(r.records); F.total = r.total;
-      r.columns.forEach(function (c) { if (F.cols.indexOf(c) < 0) F.cols.push(c); });
-      if (reset) F.cols = r.columns.slice();
+      F.total = r.total;
+      if (!F.summary) {
+        F.rows = F.rows.concat(r.records);
+        r.columns.forEach(function (c) { if (F.cols.indexOf(c) < 0) F.cols.push(c); });
+        if (reset) F.cols = r.columns.slice();
+      }
       var sel = h('select', {}, h('option', { value: '', text: t('allStatus') }), [1, 2, 3, 4, 5, 6].map(function (s) { return h('option', { value: String(s), text: s + ') ' + t('s' + s) }); }));
       sel.value = F.status; sel.addEventListener('change', function () { F.status = sel.value; loadRecords(true); });
-      main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, F.form, h('small', { text: F.total + ' ' + t('records') })), h('span', { class: 'spacer' }), sel,
+      var search = h('input', { type: 'search', id: 'recsearch', placeholder: t('recSearch'), 'aria-label': t('recSearch') }); search.value = F.q;
+      search.addEventListener('input', function () { clearTimeout(F.timer); F.timer = setTimeout(function () { if (search.value.trim() !== F.q) { F.q = search.value.trim(); loadRecords(true); } }, 250); });
+      main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, F.form, h('small', { id: 'reccount', 'data-find': F.q, text: F.total + ' ' + t('records') })), h('span', { class: 'spacer' }), search, sel,
+        h('button', { id: 'recsummary', class: F.summary ? 'on' : '', 'aria-pressed': F.summary ? 'true' : 'false', text: t('recSummary'), onclick: function () { F.summary = !F.summary; loadRecords(true); } }),
         h('a', { class: 'btn', href: '../index.php?c=' + encodeURIComponent(F.form), target: '_blank', rel: 'noopener', text: t('view') }),
-        h('a', { class: 'btn', id: 'csvexport', href: 'api.php?a=records&format=csv&form=' + encodeURIComponent(F.form) + '&status=' + encodeURIComponent(F.status), download: '', title: t('csvTitle'), text: t('csv') }),
+        h('a', { class: 'btn', id: 'csvexport', href: 'api.php?a=records&format=csv&form=' + encodeURIComponent(F.form) + '&status=' + encodeURIComponent(F.status) + '&find=' + encodeURIComponent(F.q), download: '', title: t('csvTitle'), text: t('csv') }),
         h('a', { class: 'btn', href: '../u5admin/formdata.php', target: '_blank', rel: 'noopener', text: t('exportCsv') })));
+      if (typing) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
+      if (!F.total) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: t('recNone') }))); return; }
+      if (F.summary) { main.appendChild(summaryView(r.summary)); return; }
       var table = h('table', { class: 'records' }), head = h('tr', {}, h('th', { text: '#' }), h('th', { text: t('recStatus') }), h('th', { text: t('notes') }), h('th', { text: t('sent') }), h('th', { text: t('user') }), F.cols.map(function (c) { return h('th', { text: c.replace('_mandatory', '*') }); }));
       table.appendChild(h('thead', {}, head));
       var tb = h('tbody');
@@ -954,6 +964,25 @@
       main.appendChild(h('div', { class: 'tablewrap' }, table));
       if (F.rows.length < F.total) main.appendChild(h('p', { class: 'center' }, h('button', { text: t('loadMore') + ' (' + F.rows.length + '/' + F.total + ')', onclick: function () { loadRecords(false); } })));
     });
+  }
+
+  // What the records say, field by field: bars for a field with few different answers, figures for numbers.
+  function summaryView(fields) {
+    var wrap = h('div', { class: 'summary' });
+    fields.forEach(function (f) {
+      var card = h('section', { class: 'sum' }, h('h2', {}, f.field.replace('_mandatory', '*'), h('small', { text: t('recAnswered', { n: f.answered, m: f.records }) })));
+      if (f.numbers) card.appendChild(h('p', { class: 'figures', text: t('recFigures', { min: f.numbers.min, max: f.numbers.max, mean: f.numbers.mean, median: f.numbers.median, dev: f.numbers.deviation }) }));
+      if (f.values) {
+        var list = h('ul', { class: 'bars' });
+        f.values.forEach(function (v) {
+          var pct = Math.round(v.n * 1000 / f.answered) / 10;
+          list.appendChild(h('li', {}, h('span', { class: 'v', text: v.value, title: v.value }), h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), h('span', { class: 'n', text: v.n + ' · ' + pct + ' %' })));
+        });
+        card.appendChild(list);
+      } else if (f.answered) card.appendChild(h('p', { class: 'figures', text: t('recDifferent', { n: f.different }) }));
+      wrap.appendChild(card);
+    });
+    return wrap;
   }
 
   // ------------------------------------------------------------------ system

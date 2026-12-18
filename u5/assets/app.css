@@ -287,3 +287,17 @@ textarea.code { padding: 10px 12px; font-size: 13px; line-height: 1.5; }
 .records textarea.notes { min-width: 150px; }
 
 textarea.code.over { outline: 2px dashed var(--accent); outline-offset: -6px; }
+
+/* form data: search and summary */
+#recsearch { width: 190px; }
+.summary { overflow: auto; flex: 1; padding: 0 12px 12px; columns: 300px; column-gap: 8px; }
+.sum { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; break-inside: avoid; }
+.sum h2 { font-size: 13px; margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+.sum h2 small { font-weight: 400; color: var(--muted); margin-left: 8px; }
+.sum .figures { margin: 0; font-size: 12.5px; color: var(--muted); }
+.sum .bars { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; }
+.sum .bars li { display: grid; grid-template-columns: minmax(60px, 38%) 1fr auto; gap: 8px; align-items: center; padding: 1px 0; }
+.sum .bars .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sum .bars .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.sum .bars .bar i { display: block; height: 100%; background: var(--accent); }
+.sum .bars .n { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }

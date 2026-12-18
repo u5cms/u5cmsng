@@ -50,7 +50,7 @@ Give visitors the address of the page (`index.php?c=survey`). Each answer become
 
 ## 3. Look at the records
 
-Choose **Form data**, then the form. Each record has a **Status**: a new one has 1. Set the status of a record you want to release to 4; the change is saved at once. **CSV** gives the records as a file for a spreadsheet: [take the records to a spreadsheet](#take-the-records-to-a-spreadsheet).
+Choose **Form data**, then the form. Each record has a **Status**: a new one has 1. Set the status of a record you want to release to 4; the change is saved at once. **Search the records** finds the records that contain the words typed, **Summary** shows per field how often each answer was given ([form data in the backend](backend.md#form-data)), and **CSV** gives the records as a file for a spreadsheet: [take the records to a spreadsheet](#take-the-records-to-a-spreadsheet).
 
 ![Form data: the records of the survey with status, time and the submitted fields.](../images/ng/records-backend.png)
 
@@ -152,7 +152,7 @@ Put such a page, and the form, where only signed-in users get: on pages that ask
 
 ## Take the records to a spreadsheet
 
-In **Form data**, choose the form and **CSV**. The file holds the records shown: all of them, or those of the status chosen beside the button.
+In **Form data**, choose the form and **CSV**. The file holds the records shown: all of them, or those of the chosen status and those the search finds.
 
 ![Form data: the records of the course form, and the CSV button beside the choice of status.](../images/ng/records-export.png)
 

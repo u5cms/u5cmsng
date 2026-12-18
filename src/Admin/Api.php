@@ -218,11 +218,32 @@ final class Api
         $where = 'formname=?';
         $args = [$form];
         if (($in['status'] ?? '') !== '') { $where .= ' AND status=?'; $args[] = (int)$in['status']; }
-        if (($in['format'] ?? '') === 'csv') self::recordsCsv($form, $db->all("SELECT * FROM formdata WHERE $where ORDER BY id", $args), (string)($in['status'] ?? ''));
+        // 'find', not 'q': the classic input filter rewrites q for the site search. It also escapes every parameter; undo that.
+        $q = trim(htmlspecialchars_decode((string)($in['find'] ?? ''), ENT_COMPAT));
+        $csv = ($in['format'] ?? '') === 'csv';
+        $summary = !empty($in['summary']);
         $limit = min(500, max(1, (int)($in['limit'] ?? 100)));
         $offset = max(0, (int)($in['offset'] ?? 0));
-        $total = (int)$db->value("SELECT COUNT(*) FROM formdata WHERE $where", $args);
-        $rows = $db->all("SELECT * FROM formdata WHERE $where ORDER BY id DESC LIMIT $limit OFFSET $offset", $args);
+        if ($q === '' && !$csv && !$summary) {
+            $total = (int)$db->value("SELECT COUNT(*) FROM formdata WHERE $where", $args);
+            $rows = $db->all("SELECT * FROM formdata WHERE $where ORDER BY id DESC LIMIT $limit OFFSET $offset", $args);
+        } else {
+            // Answers are stored in a form the database cannot search as text: read, decode, then choose.
+            $rows = $db->all("SELECT * FROM formdata WHERE $where ORDER BY id DESC", $args);
+            if ($q !== '') {
+                $words = preg_split('/\s+/u', mb_strtolower($q, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
+                $rows = array_values(array_filter($rows, static function ($r) use ($words) {
+                    $hay = mb_strtolower($r['id'] . "\n" . Text::decode((string)$r['authuser']) . "\n" . str_replace(',.', ';', Text::decode((string)$r['notes'])) . "\n"
+                        . implode("\n", array_map([Text::class, 'decode'], Dat::record($r))), 'UTF-8');
+                    foreach ($words as $w) if (mb_strpos($hay, $w, 0, 'UTF-8') === false) return false;
+                    return true;
+                }));
+            }
+            if ($csv) self::recordsCsv($form, array_reverse($rows), (string)($in['status'] ?? ''));
+            if ($summary) self::json(['ok' => true, 'total' => count($rows), 'summary' => self::summary($rows)]);
+            $total = count($rows);
+            $rows = array_slice($rows, $offset, $limit);
+        }
         $columns = [];
         $out = [];
         foreach ($rows as $r) {
@@ -234,6 +255,42 @@ final class Api
                 + (!empty($in['raw']) ? ['raw' => bin2hex((string)$r['headcsv'] . "\n" . (string)$r['datacsv'])] : []);
         }
         self::json(['ok' => true, 'total' => $total, 'columns' => self::answersFirst(array_keys($columns)), 'records' => $out]);
+    }
+
+    /**
+     * What the records say, field by field: how many answered; for a field with
+     * few different answers how often each was given; for numbers the range,
+     * mean, median and standard deviation.
+     */
+    private static function summary(array $rows): array
+    {
+        $values = [];
+        foreach ($rows as $r) foreach (array_map([Text::class, 'decode'], Dat::record($r)) as $k => $v) {
+            $values[$k] ??= [];
+            if (trim($v) !== '') $values[$k][] = trim($v);
+        }
+        $out = [];
+        foreach (self::answersFirst(array_keys($values)) as $k) {
+            if (in_array($k, ['in2my', 'em2cu', 'em2me'], true)) continue;
+            $v = $values[$k];
+            $f = ['field' => $k, 'answered' => count($v), 'records' => count($rows)];
+            $counts = array_count_values($v);
+            $f['different'] = count($counts);
+            $numeric = $v && count(array_filter($v, 'is_numeric')) === count($v);
+            if ($v && count($counts) <= 12 && (count($counts) < count($v) || count($v) <= 3)) {
+                // a scale reads in its own order, words by how often they were given
+                if ($numeric) uksort($counts, static fn($a, $b) => (float)$a <=> (float)$b); else arsort($counts);
+                $f['values'] = array_map(static fn($value, $n) => ['value' => (string)$value, 'n' => $n], array_keys($counts), array_values($counts));
+            }
+            if ($numeric) {
+                $n = array_map('floatval', $v); sort($n); $c = count($n); $mean = array_sum($n) / $c;
+                $f['numbers'] = ['min' => $n[0], 'max' => $n[$c - 1], 'mean' => round($mean, 2),
+                    'median' => $c % 2 ? $n[intdiv($c, 2)] : round(($n[$c / 2 - 1] + $n[$c / 2]) / 2, 2),
+                    'deviation' => $c > 1 ? round(sqrt(array_sum(array_map(static fn($x) => ($x - $mean) ** 2, $n)) / ($c - 1)), 2) : 0];
+            }
+            $out[] = $f;
+        }
+        return $out;
     }
 
     /** What visitors answered comes first; the switches a form sends along (who gets which e-mail) come last. */

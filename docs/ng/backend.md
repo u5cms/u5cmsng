@@ -83,7 +83,18 @@ The backend is laid out to show as much of the work as possible. At 1280 × 720 
 
 ## Form data
 
-Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. The answers stand before the switches a form sends along. **CSV** downloads the records shown, all or those of the chosen status, as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). Statistics, mailings to the senders and deleting open the classic form-data view (**More tools**).
+Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**More tools**).
+
+| To | Do |
+|---|---|
+| Find records | Type into **Search the records**. The list shows the records that contain every word typed, in any answer, in the staff notes, the user or the number; capitals and small letters count as the same. |
+| See only one status | Choose it beside the search field. Search and status work together. |
+| See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. The summary describes the records found. |
+| Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
+
+![Form data, summary: a card per field; towns with bars and shares, ages with range, mean, median and deviation.](../images/ng/records-summary.png)
+
+Verified by `python3 tests/ng-records-browser.py NG_URL` (21 checks: search by one and two words, accents, signs, staff notes, with a status; the summary's counts, shares and figures; the CSV file of a search). The share is of the records that answered the field; the deviation is that of a sample.
 
 ![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
 
