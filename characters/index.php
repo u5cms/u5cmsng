@@ -33,7 +33,7 @@ if(!isset($_GET['s'])) {
 	echo 'window.resizeTo(Math.floor(screen.availWidth/4),screen.availHeight);';
     echo 'window.moveTo(screen.availWidth,0);';
 }
-if (!isset($_GET['s']) && $_COOKIE['mochr']>0) echo "location.href='index.php?s=".$_COOKIE['mochr']."';";
+if (!isset($_GET['s']) && intval($_COOKIE['mochr'])>0) echo "location.href='index.php?s=".intval($_COOKIE['mochr'])."';";
 ?>
 
 function senddoins(sendthis) {

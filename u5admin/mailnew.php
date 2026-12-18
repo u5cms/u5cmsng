@@ -1,6 +1,8 @@
 <?php
 
 require('connect.inc.php');
+// The choice of records travels as base64: nothing else may come back into the page.
+if (isset($_GET['t'])) $_GET['t']=preg_replace('/[^A-Za-z0-9+\/=]/','',(string)$_GET['t']);
 
 $convmap = array(0x0100, 0xFFFF, 0, 0xFFFF);
 $encoded_utf8 = mb_encode_numericentity($_GET['y'], $convmap, 'UTF-8');

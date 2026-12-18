@@ -17,6 +17,8 @@ $xt=array
 $noshow1=array('+','%u202F_%u202F',' ','%u202F');
 $noshow2=array('','','','ns');
 
+// The remembered characters are kept as JavaScript's escape() writes them and are written into a script: nothing else may be in them.
+foreach (array('mc1','mc2','mc3','mc4','mc5') as $u5CharCookie) if (isset($_COOKIE[$u5CharCookie])) $_COOKIE[$u5CharCookie]=preg_replace('/[^A-Za-z0-9@*_+.\/%-]/','',(string)$_COOKIE[$u5CharCookie]);
 for ($xi=0;$xi<tnuoc($xc);$xi++) {
 $mu8='';
 if (strpos($xc[$xi],'+')>0) $mu8='&nbsp;<span title="simile" style="font-size:80%;color:white;background:black;cursor:pointer" onclick="document.getElementById(\'mutf8'.$lanhere.'\').src=\'chr.php?l='.$lanhere.'&c='.$xc[$xi].'\';document.getElementById(\'ut8div'.$lanhere.'\').style.display=\'block\';">+</span>';

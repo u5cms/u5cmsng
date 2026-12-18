@@ -9,6 +9,8 @@
 <div id="recipients"></div>
 <?php 
 require('connect.inc.php');
+// The choice of records travels as base64: nothing else may come back into the page.
+if (isset($_GET['t'])) $_GET['t']=preg_replace('/[^A-Za-z0-9+\/=]/','',(string)$_GET['t']);
 
 $_GET['id']=intval($_GET['id']);
 $sql_b="UPDATE mailing SET maildeleted=1 WHERE id=".mysql_real_escape_string($_GET['id']);

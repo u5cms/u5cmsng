@@ -2,6 +2,8 @@
 error_reporting(E_ALL ^ E_NOTICE ^ E_WARNING ^ E_DEPRECATED ^ E_USER_DEPRECATED);
 setcookie('ffrm', $_SERVER['QUERY_STRING'], time()+3600*24*365*10,'/');
 require_once('connect.inc.php'); require_once('../san.inc.php');
+// The status is a number: nothing else may come back into the page.
+if (isset($_GET['s'])) $_GET['s']=preg_replace('/[^0-9]/','',(string)$_GET['s']);
 include('../config.php');
 $_GET['f']=htmlXspecialchars(trim(strip_tags($_GET['f'])));
 $lnnr=1;

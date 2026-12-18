@@ -1,5 +1,7 @@
 <?php
 require_once('connect.inc.php');
+// A switch, written into the script of this page: a number and nothing else.
+if (isset($_GET['a'])) $_GET['a']=preg_replace('/[^0-9]/','',(string)$_GET['a']);
 $_GET['c']=$_GET['n'];
 require_once('chglang.inc.php');
 require_once('aclan.inc.php');

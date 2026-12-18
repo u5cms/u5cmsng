@@ -7,6 +7,9 @@
 <body>
 <?php 
 require_once('connect.inc.php');
+// Both are written into the script of this page: a number, and an address without the signs that end a string.
+if (isset($_GET['a'])) $_GET['a']=preg_replace('/[^0-9]/','',(string)$_GET['a']);
+if (isset($_COOKIE['ffrm'])) $_COOKIE['ffrm']=str_replace(array("'",'"','<','>','\\',"\r","\n"),'',(string)$_COOKIE['ffrm']);
 require_once('render.inc.php');
 require_once('delreadrights.inc.php');
 require_once __DIR__.'/formdata-version.inc.php';

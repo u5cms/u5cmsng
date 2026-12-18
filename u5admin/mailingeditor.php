@@ -1,4 +1,6 @@
-<?php require_once('connect.inc.php'); require_once('../san.inc.php'); ?>
+<?php require_once('connect.inc.php'); require_once('../san.inc.php');
+// The choice of records travels as base64: nothing else may come back into the page.
+if (isset($_GET['t'])) $_GET['t']=preg_replace('/[^A-Za-z0-9+\/=]/','',(string)$_GET['t']); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

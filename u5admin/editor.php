@@ -1,4 +1,6 @@
-<?php require_once('connect.inc.php'); if($_GET['c']=='_')$_GET['c']=''; ?>
+<?php require_once('connect.inc.php'); if($_GET['c']=='_')$_GET['c']='';
+// These cookies name a language or a page and are written into the script of this page: nothing else may be in them.
+foreach (array('i1_l','i2_l','i1_p','i2_p') as $u5EditorCookie) if (isset($_COOKIE[$u5EditorCookie])) $_COOKIE[$u5EditorCookie]=preg_replace('/[^A-Za-z0-9_!]/','',(string)$_COOKIE[$u5EditorCookie]); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

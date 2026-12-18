@@ -35,7 +35,7 @@ if(!isset($_GET['s'])) {
 	echo 'window.resizeTo('.floor(intval($_GET['w'])*0.42).','.intval($_GET['h']).');';
     echo 'window.moveTo(0,0);';
 }
-if (!isset($_GET['s']) && $_COOKIE['mochr']>0) echo "location.href='characters.php?s=".$_COOKIE['mochr']."';";
+if (!isset($_GET['s']) && intval($_COOKIE['mochr'])>0) echo "location.href='characters.php?s=".intval($_COOKIE['mochr'])."';";
 ?>
 
 function senddoins(sendthis) {
