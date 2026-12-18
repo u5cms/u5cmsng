@@ -1,5 +1,5 @@
 <textarea style="display:none" id="xgram">&#19904;</textarea><?php
-require('connect.inc.php');
+require('connect.inc.php'); require_once __DIR__.'/from-backend.inc.php';
 // The choice of records travels as base64: nothing else may come back into the page.
 if (isset($_GET['t'])) $_GET['t']=preg_replace('/[^A-Za-z0-9+\/=]/','',(string)$_GET['t']);
 

@@ -1,4 +1,4 @@
-<?php require_once('connect.inc.php');
+<?php require_once('connect.inc.php'); require_once __DIR__.'/from-backend.inc.php';
 if ($formdataRqHIADRI!='no') require('accadmin.inc.php'); ?>
 <!DOCTYPE html>
 <html lang="en">

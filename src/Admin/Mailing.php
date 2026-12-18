@@ -93,8 +93,10 @@ final class Mailing
             'cc' => $adr($cp($job['cc'] ?? '')),
             'bcc' => $adr($cp($job['bcc'] ?? '')),
             'subject' => $trim($utf(\render($cp($job['subject'] ?? '')))),
-            'body' => $utf(\render($cp($job['message'] ?? ''))),
         ];
+        $GLOBALS['u5MailAnswersStayText'] = true;      // as the dispatch does: an answer stays text in the HTML of the message
+        $out['body'] = $utf(\render($cp($job['message'] ?? '')));
+        $GLOBALS['u5MailAnswersStayText'] = false;
         $problems = [];
         if (!self::valid($out['from'])) $problems[] = 'from';
         if (!self::valid($out['to'])) $problems[] = 'to';

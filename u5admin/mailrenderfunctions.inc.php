@@ -51,6 +51,11 @@ function render($s) {
                 if(trim($cond)!='' && trim($s[$i]!=trim($cond))) {
                     $s[$i]='';
                 }
+                // The text of a message is HTML and its character references are resolved once before it is
+                // sent: an answer is written so that it is still text after that, whatever a sender typed.
+                else if (!empty($GLOBALS['u5MailAnswersStayText'])) {
+                    $s[$i]=preg_replace('/&(?=#?[A-Za-z0-9]+;)/','&amp;',$s[$i]);
+                }
             }
         }
     }

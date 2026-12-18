@@ -172,7 +172,9 @@ $zendto=xm(render($row_b['mailto']));
 $zendcc=xm(render($row_b['mailcc']));
 $zendbcc=xm(render($row_b['mailbcc']));
 $zendsubject=u5toutf8(render($row_b['mailsubject']));
+$u5MailAnswersStayText=true;
 $zendmessage=u5toutf8(render($row_b['mailtext']));
+$u5MailAnswersStayText=false;
 
 
 

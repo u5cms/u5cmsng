@@ -46,6 +46,11 @@ function u5mail_phpmailer($options, $useSmtp, $requiresUtf8 = true) {
 }
 
 /* All address fields entering here are UTF-8 transport addresses, not CMS keys. */
+// The plain-text part of an HTML message: without the tags, and with character references as the characters they stand for.
+function u5mail_plain_text($html) {
+    return html_entity_decode(strip_tags((string)$html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+
 function u5mail_send(array $fields, $html = false, array $attachments = array(), &$message = null) {
     $message = null;
     global $usesmtp, $mysmtpoptions;
@@ -71,7 +76,7 @@ function u5mail_send(array $fields, $html = false, array $attachments = array(),
         foreach ($bcc as $address) $mail->addBCC($address);
         $mail->Subject = $fields['subject'];
         $mail->Body = $fields['body'];
-        if ($html) { $mail->isHTML(true); $mail->AltBody = strip_tags($fields['body']); }
+        if ($html) { $mail->isHTML(true); $mail->AltBody = u5mail_plain_text($fields['body']); }
         foreach ($attachments as $file) $mail->addAttachment($file);
         return $mail->send();
     }
@@ -90,7 +95,7 @@ function u5mail_send(array $fields, $html = false, array $attachments = array(),
     if ($bcc) $mail->addBcc($bcc);
     $mail->setSubject($fields['subject']);
     if ($html) {
-        $text = new Laminas\Mime\Part(strip_tags($fields['body']));
+        $text = new Laminas\Mime\Part(u5mail_plain_text($fields['body']));
         $text->type = Laminas\Mime\Mime::TYPE_TEXT;
         $text->charset = 'utf-8';
         $text->encoding = Laminas\Mime\Mime::ENCODING_QUOTEDPRINTABLE;

@@ -11,6 +11,8 @@ padding:7px;
 </style>
 <body style="font-size:14px" id="srcbody">
 <?php
+// The number of the record in the preview, written into the script of this page: a number and nothing else.
+if (isset($_COOKIE['fd2p'])) $_COOKIE['fd2p']=(string)intval($_COOKIE['fd2p']);
 require('mailrenderfunctions.inc.php');
 
 if($_GET['t']!='') {

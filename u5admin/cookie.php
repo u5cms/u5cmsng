@@ -1,5 +1,5 @@
 <?php 
-require_once('connect.inc.php');
+require_once('connect.inc.php'); require_once __DIR__.'/from-backend.inc.php';
 // A link must not be able to plant a cookie that a page later writes into its script, nor to touch the session.
 $_GET['a']=preg_replace('/[^A-Za-z0-9_]/','',(string)$_GET['a']);
 $_GET['b']=preg_replace('/[^A-Za-z0-9_.,:-]/','',(string)$_GET['b']);
