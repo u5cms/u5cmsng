@@ -44,7 +44,19 @@ A click on a result opens the page with the words marked in yellow, and the page
 | Pages that ask for a login | Not found, as supplied: neither listed, nor shown in an excerpt, nor used for a proposal. The settings `$doesfindpasswordprotectedcontent`, `$doesshowpreviewofsuchcontent` and `$doeshideintranetcontenttopublic` in `config.php` change that. |
 | Other objects | Which kinds of object appear in results is the setting `$excludedobjecttypesinsearchresults`. |
 
+## The index
+
+The search reads an index, not the pages: for each page and language the text a visitor gets, and a title made of its first words. The index learns of a page when it is saved, and it is rebuilt as a whole in the background, in small portions, by the visits of the site. [Search index and its upkeep](../search-indexing.md) describes the waiting times and the settings.
+
+| | |
+|---|---|
+| The text in the index | What NG shows on the page: the worker has the text made by NG's renderer. For pages both renderers understand, that is word for word the text the classic renderer makes; the test compares the two indexes of a whole site. |
+| With NG switched off | The worker uses the classic renderer. A page in a form only NG knows (records sorted or chosen by an answer, for instance) stays out of the index until NG is on again, and holds a rebuild up for a quarter of an hour before the worker goes on. |
+| Letters beyond the Western European ones | Found as they are written (`Łódź`), not without their accents (`Lodz`): the index keeps such letters as character numbers. |
+
 ## Corrected
+
+A page whose record command sorts or chooses by an answer (`sort="~course"`) was not in the index: the worker made its text with the classic renderer, which does not know that form, and gave up on the page. The page was not found by the search and had no title of its own; a complete rebuild stopped at it. The worker now takes the text from NG's renderer.
 
 Words in quotation marks were searched as single words in any order: the input filter of the site wrote the quotation marks as an entity before the search read them. They are a phrase again, shown in their quotation marks in the line above the results and handed on to the page a hit leads to. With that, a word with hyphens is one word again, too.
 
@@ -52,5 +64,6 @@ Words in quotation marks were searched as single words in any order: the input f
 
 | Subject | Value |
 |---|---|
-| Verified by | `python3 tests/ng-search-browser.py NG_URL`: as a visitor through the search field, on pages saved a moment before: capitals, accents typed and not typed, two words, a phrase and the same words in another order, a word with hyphens, a misspelt word and its proposal; the hit marked and in view at the end of a long page, inside an item that opens and behind a tab; the phrase and the hyphenated word marked as a whole; a word found in its language only; a page taken offline; a page that asks for a login, also against proposals. 24 checks, on the standard site |
-| Not verified | The three settings for pages that ask for a login; the search after a complete rebuild of the index (the test site runs no background work; the search reported its index as not up to date and found pages saved a moment before); documents and other kinds of object in the results; NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |
+| Verified by | `python3 tests/ng-search-browser.py NG_URL`: as a visitor through the search field, on pages saved a moment before: capitals, accents typed and not typed, a word in letters beyond the Western European ones, two words, a phrase and the same words in another order, a word with hyphens, a misspelt word and its proposal; the hit marked and in view at the end of a long page, inside an item that opens and behind a tab; the phrase and the hyphenated word marked as a whole; a word found in its language only; a page taken offline; a page that asks for a login, also against proposals; a page whose records are sorted by an answer, indexed when it is saved, found and titled. 28 checks, on the standard site |
+| The index, verified by | `python3 tests/ng-index-rebuild.py NG_URL DOCROOT DATABASE`: the index emptied and rebuilt by the worker as a browser drives it, every page with its text and title again, the page with sorted records in it and found; then the same with NG switched off and the two indexes compared. 7 checks on each of three sites: 61 objects with the same text on the standard site, 63 on the conference site |
+| Not verified | The three settings for pages that ask for a login; the rebuild started by visits and its waiting times (the test drives the worker itself); documents and other kinds of object in the results; NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |

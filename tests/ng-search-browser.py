@@ -22,7 +22,8 @@ def ok(name, cond, detail=''):
 
 tag = str(int(time.time()))[-5:]
 letters = ''.join(chr(97 + int(d)) for d in tag)
-PAGE, PROTECTED = 'zztsearch' + tag, '!zztsecret' + tag
+PAGE, PROTECTED, SORTED = 'zztsearch' + tag, '!zztsecret' + tag, 'zztsorted' + tag
+LISTWORD, FARWORD = 'Mohnschnecke' + letters, 'Łódźka' + letters
 SECRET = 'Geheimrezept' + letters
 WORD, HIDDEN = 'Velounterstand' + letters, 'Murmeltier' + letters
 PLAIN, TABWORD, PASS, ENGLISH = 'Resume' + letters, 'Zinnoberkrug' + letters, 'Sankt-Quarz' + letters + '-Pass', 'Quillfeather' + letters
@@ -47,6 +48,15 @@ with sync_playwright() as p:
     page.evaluate(post, ['create', {'name': PROTECTED, 'typ': 'p'}])
     page.goto(BASE + '/u5/?edit=' + PROTECTED.replace('!', '%21')); page.wait_for_selector('#code', timeout=15000)
     page.fill('#code', f'# Intern\nDas {SECRET} steht nur hier.'); page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+
+    # a page with a record command in a form only NG's renderer knows: sorted by an answer
+    page.evaluate(post, ['create', {'name': SORTED, 'typ': 'p'}])
+    page.goto(BASE + '/u5/?edit=' + SORTED); page.wait_for_selector('#code', timeout=15000)
+    page.fill('#code', f'# Liste\nDas Wort {LISTWORD} steht hier, und {FARWORD}.\n{{{{dat fields="name*" form="{PAGE}" id="ALL" sort="~name* ASC" list=""}}}}')
+    with page.expect_response(lambda r: 'indexer.php?n=' + SORTED in r.url, timeout=20000) as indexed:
+        page.keyboard.press('Control+s')
+    page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    ok('saving a page tells the index, and the index takes the page as NG shows it', indexed.value.status == 200, indexed.value.status)
 
     anon = browser.new_context(viewport={'width': 1200, 'height': 700}, locale='de-CH'); ap = anon.new_page(); errors = []
     ap.on('pageerror', lambda e: errors.append(str(e)))
@@ -95,6 +105,15 @@ with sync_playwright() as p:
     inside = ap.locator('span.hitshilite', has_text=HIDDEN)
     ok('a hit inside an item that opens under its title: the item is open and the word in view', inside.count() >= 1 and inside.first.is_visible(), [inside.count(), ap.url])
 
+    ap.goto(BASE + '/index.php?c=start&l=de'); ap.fill('form[name=fsearch] input[name=q]', LISTWORD); ap.locator('form[name=fsearch] input[name=q]').press('Enter')
+    ap.wait_for_url('**c=_search**', timeout=15000); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(600)
+    ok('a page whose records are sorted by an answer is found like any other', ap.locator('#content a[href*="c=%s"]' % SORTED).count() > 0 and 'Keine Treffer' not in ap.locator('#content').inner_text(), ap.locator('#content').inner_text()[-200:])
+    ap.goto(BASE + '/index.php?c=' + SORTED + '&l=de'); ap.wait_for_selector('#content', timeout=15000)
+    ok('and has its title from its text', ap.title().startswith('Liste Das Wort'), ap.title())
+    ap.goto(BASE + '/index.php?c=start&l=de'); ap.fill('form[name=fsearch] input[name=q]', FARWORD); ap.locator('form[name=fsearch] input[name=q]').press('Enter')
+    ap.wait_for_url('**c=_search**', timeout=15000); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(600)
+    ok('a word in letters beyond the Western European ones is found as it is written', ap.locator('#content a[href*="c=%s"]' % SORTED).count() > 0 and FARWORD in ap.locator('#content').inner_text(), ap.locator('#content').inner_text()[-200:])
+
     # ---- accents typed, hyphens, a tab, another language
     accented = PLAIN.replace('Resume', 'Résumé')
     r = search(accented)
@@ -129,7 +148,7 @@ with sync_playwright() as p:
     ok('nor is one of its words proposed for a misspelt word', SECRET not in ap.locator('#content').inner_text(), ap.locator('#content').inner_text()[-200:])
 
     anon.close()
-    page.evaluate(post, ['delete', {'name': PAGE}]); page.evaluate(post, ['delete', {'name': PROTECTED}])
+    for name in (PAGE, PROTECTED, SORTED): page.evaluate(post, ['delete', {'name': name}])
     if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
     ok('no JavaScript errors on the visitor pages', not errors, errors[:3])
     browser.close()

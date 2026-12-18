@@ -82,11 +82,11 @@ foreach ($u5Keys as $u5Position=>$u5Key) {
 
 $_GET['c']=$row_ii['name'];
 
-$_GET['l']=$lan1na;$content_1=render(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'1'));
-$_GET['l']=$lan2na;$content_2=render(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'2'));
-$_GET['l']=$lan3na;$content_3=render(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'3'));
-$_GET['l']=$lan4na;$content_4=render(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'4'));
-$_GET['l']=$lan5na;$content_5=render(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'5'));
+$_GET['l']=$lan1na;$content_1=u5IndexText(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'1'));
+$_GET['l']=$lan2na;$content_2=u5IndexText(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'2'));
+$_GET['l']=$lan3na;$content_3=u5IndexText(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'3'));
+$_GET['l']=$lan4na;$content_4=u5IndexText(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'4'));
+$_GET['l']=$lan5na;$content_5=u5IndexText(idef($row_ii['content_1'],$row_ii['content_2'],$row_ii['content_3'],$row_ii['content_4'],$row_ii['content_5'],'5'));
 
 $content_1 = sanitize_content($content_1);
 $content_2 = sanitize_content($content_2);
@@ -136,7 +136,7 @@ $title_5=$row_ii['title_5'];
 }
 
 if(!isset($donotautoindexifthisstringisfoundinfinalpagecontent))$donotautoindexifthisstringisfoundinfinalpagecontent='DoNotAutoIndexIfThisStringIsFoundInFinalPageContentLiterally';
-if(strpos('x'.render($row_ii['content_1'].$row_ii['content_2'].$row_ii['content_3'].$row_ii['content_4'].$row_ii['content_5']),$donotautoindexifthisstringisfoundinfinalpagecontent)<1) {
+if(strpos('x'.u5IndexText($row_ii['content_1'].$row_ii['content_2'].$row_ii['content_3'].$row_ii['content_4'].$row_ii['content_5']),$donotautoindexifthisstringisfoundinfinalpagecontent)<1) {
 
 if($row_ii['typ']=='p') {
 $sql_i = "UPDATE resources
@@ -200,6 +200,23 @@ if ($u5Slice) {
     if ($u5NamedRelease) $u5NamedRelease();
     if ($u5Slice) $u5Slice->release();
     u5BackgroundWorkFinish();
+}
+
+// The text of a page as visitors get it. Where NG delivers the pages, the text comes from
+// NG's renderer, so that the search knows what the page shows; otherwise from the classic one.
+function u5IndexText($source) {
+    if (PHP_VERSION_ID >= 80200 && is_file(__DIR__.'/bootstrap.php') && !is_file(__DIR__.'/fileversions/u5ng-off.txt')) {
+        try {
+            require_once __DIR__.'/bootstrap.php';
+            static $u5IndexMarkup = null;
+            if ($u5IndexMarkup === null) $u5IndexMarkup = new \U5\Render\Markup(\U5\App::get());
+            // the classic connection speaks Windows-1252, NG's renderer UTF-8
+            return \U5\Text::toCp1252($u5IndexMarkup->render(\U5\Text::fromCp1252((string)$source)));
+        } catch (\Throwable $u5IndexFault) {
+            error_log('u5CMS indexer, NG renderer: '.$u5IndexFault->getMessage());
+        }
+    }
+    return render($source);
 }
 
 function sanitize_content($content) {
