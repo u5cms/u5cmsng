@@ -45,7 +45,7 @@ One inherited page on forms that the NG pages had made redundant is removed.
 | The search as a visitor; its settings and the search of a member; the index rebuilt from nothing on three sites; the index kept up by visits | 28 of 28; 28 of 28; 7 of 7 on each; 11 of 11 |
 | Fifteen workflows carried out in a browser (records, editable records, the answer shared by all users, tabs, every kind of field, the directory with export, hidden text and notes, stock and remembered answers, the survey over two pages, Ctrl+S, the first page, the questionnaire with known answers, the conference site, the messages of a form and the ordered login with captured e-mail) | 25, 14, 10, 15, 18, 27, 14, 22, 15, 8, 20, 15, 17, 12 and 9 checks, all passed |
 
-The figures are from the tree of this version; the packages were built from the version commit.
+The figures are from the tree of this version. The packages tested were built from the version commit; what follows it adds these figures to this page and changes no other file, which a comparison of the packages file by file confirmed.
 
 ## Limits
 
