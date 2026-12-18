@@ -98,6 +98,8 @@ final class SiteCheck
                     $ng = ($have && $have['compiled'] === sha1($classic)) ? (string)$have['source'] : $conv->toNg($classic);
                     // not inside blocks kept as they are, nor inside literal text
                     $ng = preg_replace('/^(:{3,})(?:html[ \t]*|classic)\n.*?\n\1[ \t]*$/ms', '', $ng);
+                    $ng = preg_replace('/^:::comment\n.*?\n:::$/ms', '', (string)$ng);          // notes for editors are not content
+                    $ng = preg_replace('/:comment\[(?:\\\\.|[^\[\]\\\\\n])*\]/', '', (string)$ng);
                     $ng = preg_replace('/^```\n.*?\n```[ \t]*$/ms', '', (string)$ng);
                     $ng = preg_replace('/(`+)[^\n]*?\1(?:\{=html\})?/', '', (string)$ng);
                     if (!preg_match_all('/(?<!\\\\)!?\[\[([^\[\]\n|]+)(?:\|[^\[\]\n]*)?\]\]/', (string)$ng, $wm)) continue;

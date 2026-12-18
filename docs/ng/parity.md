@@ -47,7 +47,7 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Video: timecode links in captions | `u5eytt` | Open |
 | Video: fallback | `youtubefallbackvideo` | Open |
 | Conference management: a congress site with review process | `u5econgress` | The page describes the installation of the seed; the workflows are in the row of the conference site below |
-| Hide content and comments | `u5ehidecontent` | Open |
+| Hide content and comments | `u5ehidecontent` | Played through in the NG notation: veiled text, HTML comment, extended comment and PHP comment, each looked for on the page, in its source, in the title and in the search. `tests/ng-tutorial-hide-content.py`, 14 checks. Better on NG: a note for editors, `:::comment` or `:comment[…]`, reaches no visitor in any of the four places and does not need PHP switched on. [Hide text and leave notes](hide-content.md) |
 | Resize the backend editor | `u5eresizeeditor` | Open |
 | Keep scroll positions | `u5escroll` | Open |
 | Settings in config.php | `u5econfigphp` | Open |

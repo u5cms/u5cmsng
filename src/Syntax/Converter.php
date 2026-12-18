@@ -247,6 +247,14 @@ final class Converter
             if ($type === 'text') { $out .= $this->escape($s, $lineStart(), $i + 1 < $n ? $seg[$i + 1] : null); continue; }
             if ($type === 'raw') {
                 $body = substr($s, 4, -4);
+                // a note for editors: a block on lines of its own, or a span inside a line
+                if (!$generic && ($note = self::commentOut($body)) !== null) {
+                    if (preg_match('/\A\n(.*)\n\z/s', $note, $nm) && $lineStart() && $onlyFences() && !preg_match('/^:::[ \t]*$/m', $nm[1])) {
+                        if ($lineEnd($i)) { $out .= ":::comment\n" . $nm[1] . "\n:::"; continue; }
+                    } elseif (strpos($note, "\n") === false) {
+                        $guard(); $out .= ':comment[' . preg_replace('/([\\\\\[\]])/', '\\\\$1', $note) . ']'; continue;
+                    }
+                }
                 // HTML written as it is: a whole line of it, or a single tag inside a line
                 if ($lineStart() && $lineEnd($i) && preg_match(self::HTML_LINE, $body)) { $out .= $body; continue; }
                 if (!$lineStart() && preg_match('/\A' . self::HTML_TAG . '\z/', $body)) { $out .= $body; continue; }
@@ -528,6 +536,15 @@ final class Converter
                     $i = $k; continue;
                 }
             }
+            // :::comment - a note for editors that reaches no visitor (NG only). The renderer takes it out with its line.
+            if ($lines[$i] === ':::comment') {
+                for ($k = $i + 1; $k < $count && $lines[$k] !== ':::'; $k++);
+                if ($k < $count) {
+                    $kept[] = self::commentIn("\n" . implode("\n", array_slice($lines, $i + 1, $k - $i - 1)) . "\n");
+                    $outLines[] = "\u{E000}" . (count($kept) - 1) . "\u{E001}";
+                    $i = $k; continue;
+                }
+            }
             if (preg_match('/^(:{3,})(html[ \t]*|classic)$/', $lines[$i], $m)) {
                 $html = $m[2] !== 'classic';
                 for ($k = $i + 1; $k < $count && !($lines[$k] === $m[1] || ($html && str_starts_with($lines[$k], $m[1]) && trim(substr($lines[$k], strlen($m[1])), " \t") === '')); $k++);
@@ -699,6 +716,10 @@ final class Converter
             if ($ch === ':' && preg_match('/\G:(abbr|acronym)\[((?:\\\\.|[^\[\]\\\\\n])+)\]\{([^={}\\\\\n]+)\}/', $s, $m, 0, $i) && isset($this->pairOf[$m[1]])) {
                 $out .= $this->pairOf[$m[1]][0] . $m[3] . '=' . $this->toClassic($m[2]) . $this->pairOf[$m[1]][1]; $i += strlen($m[0]); continue;
             }
+            // :comment[text] - a note for editors inside a line (NG only)
+            if ($ch === ':' && preg_match('/\G:comment\[((?:\\\\.|[^\[\]\\\\\n])*)\]/', $s, $m, 0, $i)) {
+                $out .= self::commentIn(preg_replace('/\\\\(.)/', '$1', $m[1])); $i += strlen($m[0]); continue;
+            }
             // :expandall[] - a button that opens and closes all expandable items of the page (NG only)
             if ($ch === ':' && isset($this->pairOf['details']) && preg_match('/\G:expandall\[([^\[\]\n|<>"]*)(?:\|([^\[\]\n|<>"]*))?\]/', $s, $m, 0, $i)) {
                 $open = trim($m[1]) !== '' ? trim($m[1]) : '▼'; $shut = trim($m[2] ?? '') !== '' ? trim($m[2]) : (trim($m[1]) !== '' ? trim($m[1]) : '△');
@@ -753,6 +774,23 @@ final class Converter
      * select a | b, radio a | b, checkbox, upload, upload public, captcha (answer 99; captcha 98 asks for 98), submit.
      * Returns the HTML, or null if a line is not a field (the block then stays text, so the mistake shows).
      */
+    /**
+     * A note for editors, in its compiled form: an HTML comment with a mark by
+     * which the renderer removes it, so that it reaches no visitor. Brackets,
+     * angle brackets and the backslash are written as codes: nothing in a note
+     * is read as an object, as HTML or as PHP, and nothing in it ends the comment.
+     */
+    public const COMMENT = '<!--u5ng-comment:';
+    private static function commentIn(string $text): string
+    {
+        return '[h:]' . self::COMMENT . strtr($text, ['%' => '%25', '<' => '%3C', '>' => '%3E', '[' => '%5B', ']' => '%5D', '\\' => '%5C']) . '-->[:h]';
+    }
+    private static function commentOut(string $body): ?string
+    {
+        if (!preg_match('/\A' . preg_quote(self::COMMENT, '/') . '([^<>\[\]\\\\]*)-->\z/', $body, $m) || preg_match('/%(?!25|3C|3E|5B|5D|5C)/', $m[1])) return null;
+        return strtr($m[1], ['%25' => '%', '%3C' => '<', '%3E' => '>', '%5B' => '[', '%5D' => ']', '%5C' => '\\']);
+    }
+
     private function fields(array $lines): ?string
     {
         $h = static fn(string $x) => htmlspecialchars($x, ENT_COMPAT, 'UTF-8');

@@ -48,6 +48,11 @@ final class Markup
         $site = $this->app->site();
         $ids = 1;
 
+        // Notes for editors reach no visitor: a block is taken out with its line, a span out of its line.
+        if (str_contains($s, \U5\Syntax\Converter::COMMENT)) {
+            $s = preg_replace('/(^|\n)\[h:\]<!--u5ng-comment:\r?\n[^<>\[\]]*-->\[:h\](?:\r?\n|$)/', '$1', $s) ?? $s;
+            $s = preg_replace('/\[h:\]<!--u5ng-comment:[^<>\[\]]*-->\[:h\]/', '', $s) ?? $s;
+        }
         $s = trim($s);
         $s = str_replace('[h:]', self::M . '<!--[h:]-->', $s);
         $s = str_replace('[:h]', '<!--[:h]-->' . self::M, $s);

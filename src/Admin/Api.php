@@ -108,6 +108,7 @@ final class Api
             $inserts[] = ['cat' => $cat, 'label' => 'fields', 'open' => ":::fields\n", 'close' => "\n:::", 'sample' => ":::form\n:::fields\nthanks = thanks\nName*: text\nE-mail*: email as youremail\nMessage: textarea\nsend: submit\n:::\n:::", 'block' => 1];
             $inserts[] = ['cat' => $cat, 'label' => 'open all', 'open' => ':expandall[', 'close' => ']', 'sample' => ':expandall[]', 'block' => 0];
             $inserts[] = ['cat' => $cat, 'label' => 'link', 'open' => '[[', 'close' => ']]', 'sample' => '[[pagename|text]]', 'block' => 0];
+            $inserts[] = ['cat' => $cat, 'label' => 'comment', 'open' => ":::comment\n", 'close' => "\n:::", 'sample' => ":::comment\nA note for editors; no visitor gets it.\n:::", 'block' => 1];
         }
         $langs = [];
         foreach ($site->codes() as $slot => $code) {
