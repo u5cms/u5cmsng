@@ -35,6 +35,17 @@ Most actions of the classic backend carry a token that a foreign page cannot kno
 
 These actions now ask the browser where the request comes from (`Sec-Fetch-Site`, or the referring page where a browser does not say) and refuse anything that does not come from a page of the same site. The actions of the NG backend carry a token of their own.
 
+## The private folder
+
+`fileversions/` holds what must not be public: the files visitors upload with a form, backups, earlier versions of files, and the working files of the index and of Rename. The CMS hands these out itself, to those who may have them. Whether the folder can also be fetched directly is decided by the web server, not by the CMS.
+
+| Web server | What closes the folder |
+|---|---|
+| Apache | The file `fileversions/.htaccess` that comes with the package (`Deny from all`). It needs `AllowOverride` for the site and, on Apache 2.4, the module `mod_access_compat`. |
+| nginx and others, which do not read `.htaccess` | A rule of their own, for nginx: `location ^~ /fileversions/ { deny all; }`. The same holds for the access rules the CMS writes into the folders of protected objects under `r/`: on such a server they have to be expressed in its configuration. |
+
+**System** in the NG backend checks it each time it is opened: it puts a file with a random name into the folder, asks the web server for it without a session, and says whether it came back. A red line there means that the folder is open.
+
 ## Reference
 
 | Test | What it proves |
@@ -42,6 +53,7 @@ These actions now ask the browser where the request comes from (`Sec-Fetch-Site`
 | `python3 tests/ng-stored-input.py NG_URL MAIL_DIR` | One hostile set of answers (script, event handler, PHP, raw-HTML and record notation, formula, a header line for an e-mail) looked at in every place that shows answers, and in the e-mails. 17 checks, on the conference starting site |
 | `python3 tests/ng-reflection-scan.py NG_URL DOCROOT` | Every page requested with a marker in each parameter and cookie it reads, signed out and signed in: 331 pages, 13 240 requests, no place where the marker comes back as script. On a throwaway copy of a site, because the requests change data |
 | `python3 tests/ng-backend-origin.py NG_URL` | The address of an action typed into the address bar, clicked on a foreign page, and sent by a foreign form: refused, nothing changed; the same actions from the classic view and from the NG backend work. 7 checks |
-| Not verified | Parameters sent by POST into pages that write them back; actions outside `u5admin/` that a signed-in visitor can start; uploads; the sign-in itself (waiting times, password rules); headers such as a content security policy, which the pages of a site with inline scripts do not yet allow |
+| `python3 tests/ng-private-folder.py NG_URL DOCROOT` | The check of the private folder in **System**: it warns on a server that hands out every file, says "closed" on a second server that refuses the folder, and leaves no file behind. 5 checks |
+| Not verified | The rules for `r/` on a server other than Apache; parameters sent by POST into pages that write them back; actions outside `u5admin/` that a signed-in visitor can start; uploads; the sign-in itself (waiting times, password rules); headers such as a content security policy, which the pages of a site with inline scripts do not yet allow |
 
 The same places exist in classic u5CMS up to the release NG is built on.

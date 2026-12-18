@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -469,6 +469,26 @@ final class Api
         self::json(['ok' => true, 'notation' => $to]);
     }
 
+    /**
+     * Whether the private folder can be read from the web is a matter of the web server, and only a
+     * request through the web can tell: a file with a random name and content is put there, the
+     * backend page asks for it as a visitor would, and says what came back. Then the file goes.
+     */
+    private static function privateProbe(bool $make): ?string
+    {
+        $dir = App::get()->root . '/fileversions';
+        foreach (glob($dir . '/u5ng-probe-*.txt') ?: [] as $old) @unlink($old);
+        if (!$make || !is_writable($dir)) return null;
+        $token = bin2hex(random_bytes(12));
+        return @file_put_contents($dir . '/u5ng-probe-' . $token . '.txt', $token) === false ? null : 'u5ng-probe-' . $token . '.txt';
+    }
+
+    private static function probeDone(array $in): void
+    {
+        self::privateProbe(false);
+        self::json(['ok' => true]);
+    }
+
     private static function report(array $in): void
     {
         $db = App::get()->db();
@@ -486,7 +506,7 @@ final class Api
             ['id' => 'c_intl', 'ok' => extension_loaded('intl'), 'optional' => true],
             ['id' => 'c_short', 'ok' => CleanUrls::enabled($root), 'optional' => true, 'toggle' => true],
         ];
-        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
+        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'probe' => self::privateProbe(true), 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
     }
 
     private static function log(array $in): void

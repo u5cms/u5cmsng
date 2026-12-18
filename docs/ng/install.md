@@ -6,7 +6,7 @@
 
 A new u5CMS NG site needs the files of the full package, an empty database with one of the two supplied starting sites, and a `config.php`. The first sign-in completes the installation.
 
-**For** administrators. **Version** NG 1.0.0-alpha.6. **You need** a web server with PHP 8.2 or newer (`mysqli`, `pdo_mysql`, `mbstring`, `iconv`, `gd`), MariaDB or MySQL, and file access. **Result** the example site answers, and you are signed in to the backend.
+**For** administrators. **Version** NG 1.0.0-alpha.6. **You need** a web server that keeps `fileversions/` closed ([Apache with `.htaccess`, or a rule of its own](security.md#the-private-folder)), with PHP 8.2 or newer (`mysqli`, `pdo_mysql`, `mbstring`, `iconv`, `gd`), MariaDB or MySQL, and file access. **Result** the example site answers, and you are signed in to the backend.
 
 ## Steps
 
