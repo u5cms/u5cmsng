@@ -117,7 +117,7 @@ with sync_playwright() as p:
     ok('summary: the switches a form sends along are left out', page.locator('.summary .sum h2', has_text='in2my').count() == 0)
     shot(page, 'r2-summary')
     page.fill('#recsearch', 'bern'); page.wait_for_function("document.querySelector('#reccount').textContent.indexOf('3 ') === 0", timeout=15000)
-    ok('summary: it describes the records found', card('town').locator('.bars li .n').all_inner_texts() == ['3 · 100 %'] and '24 to 45' in card('age').inner_text(), card('town').inner_text())
+    ok('summary: it describes the records found', card('town').locator('.bars li .n').all_inner_texts() == ['3 · 100 %', '0 · 0 %', '0 · 0 %'] and '24 to 45' in card('age').inner_text(), card('town').inner_text())
     page.fill('#recsearch', ''); page.wait_for_function("document.querySelector('#reccount').textContent.indexOf('6 ') === 0", timeout=15000)
     page.click('#recsummary'); shown(6)
     ok('summary: the button leads back to the records', page.locator('.summary').count() == 0 and rows().count() == 6)

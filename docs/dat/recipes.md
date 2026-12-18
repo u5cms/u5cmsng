@@ -6,7 +6,7 @@
 
 Use the questionnaire's four saved evaluations to build a table, limit a result, display line breaks and format different field boundaries. Each example has a visible expected result. None needs page PHP or a full SQL clause.
 
-**For** authors who completed the [questionnaire exercise](../questionnaires.md). **Version** exercised on stable 12.10.20. **You need** its four new responses and a fresh page object named `evaluationdat`, restricted to your practice analysts.
+**For** authors who completed the [questionnaire exercise](../ng/questionnaires.md). **Version** exercised on stable 12.10.20. **You need** its four new responses and a fresh page object named `evaluationdat`, restricted to your practice analysts.
 
 ## 1. Paste the complete recipe page
 

@@ -813,10 +813,10 @@ final class Converter
             // "remember" at the end: the browser keeps the answer and fills it in the next time, in this form and in others with a field of the same name
             $keep = '';
             if (preg_match('/\s+remember$/', $line)) { $keep = ' data-keep="1" onchange="u5fkeep(this)"'; $line = substr($line, 0, -9); $line = rtrim($line); }
-            if (!preg_match('/^(.*?)(\*?)\s*:\s*(text|email|number|date|textarea|select|radio|checkbox|upload|captcha|submit|stock)\b\s*(.*)$/', $line, $m)) return null;
+            if (!preg_match('/^(.*?)(\*?)\s*:\s*(text|email|number|date|textarea|select|scale|radio|checkbox|upload|captcha|submit|stock)\b\s*(.*)$/', $line, $m)) return null;
             [, $label, $star, $type, $options] = $m; $label = trim($label); $options = trim($options);
             if ($label === '') return null;
-            if ($keep !== '' && !in_array($type, ['text', 'email', 'number', 'date', 'select', 'textarea'], true)) return null;
+            if ($keep !== '' && !in_array($type, ['text', 'email', 'number', 'date', 'select', 'scale', 'textarea'], true)) return null;
             // "Apples: stock 82" - a number of pieces of which only 82 can be ordered in all; "each 10": by one user; "all 40": by one user over all such fields
             if ($type === 'stock') {
                 if ($star || !preg_match('/^([1-9]\d*)(?:\s+each\s+([1-9]\d*)(?:\s+all\s+([1-9]\d*))?)?$/', $options, $sm)) return null;
@@ -873,6 +873,22 @@ final class Converter
                         . '<script>window.u5fcount=window.u5fcount||function(t){var n=t.value.replace(/\s+/g," ").replace(/^ | $/g,"").length,a=+t.getAttribute("data-min"),b=+t.getAttribute("data-max"),o=n>=a&&(!b||n<=b);'
                         . 'document.getElementById(t.id+"-count").textContent=n+" / "+a+(b?"\u2013"+b:"+");document.getElementById(t.id+"-ok").value=o?"ok":"";t.setAttribute("aria-invalid",o?"false":"true")};'
                         . 'setTimeout(function(){u5fcount(document.getElementById("' . $id . '"))},1);setTimeout(function(){u5fcount(document.getElementById("' . $id . '"))},1500)</script>';
+                    break;
+                case 'scale':
+                    // the choices in their order get the values +1, +2 …; a choice in parentheses at the end is no answer on the scale and gets 9 (or two more than the last step)
+                    if (count($choices) < 2) return null;
+                    $steps = []; $none = [];
+                    foreach ($choices as $c) {
+                        if (preg_match('/^\((.+)\)$/', $c, $pm)) $none[] = trim($pm[1]);
+                        elseif ($none) return null;
+                        else $steps[] = $c;
+                    }
+                    if (count($steps) < 2) return null;
+                    $html = '';
+                    foreach ($steps as $i => $c) $html .= '<option value="+' . ($i + 1) . '">' . $h($c) . '</option>';
+                    $beyond = max(9, count($steps) + 2);
+                    foreach ($none as $i => $c) $html .= '<option value="+' . ($beyond + $i) . '">' . $h($c) . '</option>';
+                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"' . $keep . '><option value=""></option>' . $html . '</select>';
                     break;
                 case 'select':
                     if (!$choices) return null;

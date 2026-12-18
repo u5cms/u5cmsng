@@ -87,13 +87,13 @@ The backend is laid out to show as much of the work as possible. At 1280 × 720 
 
 ## Form data
 
-Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. An uploaded picture is shown small and opens the file; another uploaded file shows its kind and opens as well (`tests/ng-tutorial-form-fields.py`). The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**More tools**).
+Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. An uploaded picture is shown small and opens the file; another uploaded file shows its kind and opens as well (`tests/ng-tutorial-form-fields.py`). The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**Classic view**).
 
 | To | Do |
 |---|---|
 | Find records | Type into **Search the records**. The list shows the records that contain every word typed, in any answer, in the staff notes, the user or the number; capitals and small letters count as the same. |
 | See only one status | Choose it beside the search field. Search and status work together. |
-| See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. The summary describes the records found. |
+| See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. For a list or radio buttons the choices are read from the form: all of them are listed, in their order and with their words, and a scale is told from a choice that is not part of it. [A questionnaire and what its answers say](questionnaires.md) The summary describes the records found. |
 | Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) |
 | Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
 

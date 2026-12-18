@@ -1,12 +1,12 @@
 # Read a saved form field with PHP (`gfdf`)
 
-[Handbook](../README.md) · [Questionnaire](../questionnaires.md) · [DAT without PHP](../ng/form-records.md)
+[Handbook](../README.md) · [Questionnaire](../ng/questionnaires.md) · [DAT without PHP](../ng/form-records.md)
 
 ## Summary
 
 `gfdf` means “get form data field” in the original example: a small helper you define to read a value from a record's paired `headcsv` and `datacsv` columns. Build a private report from the four workshop evaluations and try an absent field. The helper decodes a field; your SQL selects the records and your page's login rules decide who may read the report.
 
-**For** authors permitted to run PHP on CMS pages. **Version** exercised on stable 12.10.20 with the normal CMS database connection and encoding. **You need** the [four questionnaire responses](../questionnaires.md), an administrator and a practice installation that permits PHP page execution.
+**For** authors permitted to run PHP on CMS pages. **Version** exercised on stable 12.10.20 with the normal CMS database connection and encoding. **You need** the [four questionnaire responses](../ng/questionnaires.md), an administrator and a practice installation that permits PHP page execution.
 
 For an ordinary list or table, use [DAT](../ng/form-records.md). Use this pattern when you need a calculation or another operation that requires PHP. `gfdf` is example code, not a built-in function that appears merely by entering its name.
 

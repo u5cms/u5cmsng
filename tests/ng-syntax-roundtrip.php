@@ -127,6 +127,8 @@ $typed = [
     'a stock cannot be mandatory'               => [":::fields\nPears*: stock 6\n:::", ":::fields\nPears*: stock 6\n:::"],
     'remember goes with fields that are typed'  => [":::fields\nAgree: checkbox remember\n:::", ":::fields\nAgree: checkbox remember\n:::"],
     'a submit line takes one option only'       => [":::fields\nsave: submit quickly\n:::", ":::fields\nsave: submit quickly\n:::"],
+    'a scale with a choice that is no step'     => [":::fields\nUseful*: scale No | Yes | (I do not know)\n:::", "[h:]\n<label for=\"u5f-useful_mandatory\">Useful*</label><select id=\"u5f-useful_mandatory\" name=\"useful_mandatory\"><option value=\"\"></option><option value=\"+1\">No</option><option value=\"+2\">Yes</option><option value=\"+9\">I do not know</option></select>\n[:h]"],
+    'a step after a choice that is none'        => [":::fields\nUseful: scale No | (unsure) | Yes\n:::", ":::fields\nUseful: scale No | (unsure) | Yes\n:::"],
     'who gets a message, in one line'          => [":::form\n:::fields\nmail: visitor, organizer\nName: text\n:::\n:::", "[fo:]\n[h:]\n<input type=\"hidden\" name=\"in2my\" value=\"off\" />\n<label for=\"u5f-name\">Name</label><input type=\"text\" id=\"u5f-name\" name=\"name\" />\n[:h]\n[:fo]"],
     'records as a list'                        => ['{{dat fields="course*,town" form="courses" list=", "}}', '[h:]<ul class="u5records">[:h][course*,town|courses||||<li>|</li>|, :dat][h:]</ul>[:h]'],
     'a list whose entries lead to a page'      => ['{{dat fields="course*,town" form="courses" status="1" list=" / " link="coursedetail"}}', '[h:]<ul class="u5records">[:h][course*,town|courses|||1|<li><a class="u5recordlink" href="index.php?c=coursedetail&id=$id">|</li>|</a> / :dat][h:]</ul>[:h]'],

@@ -113,6 +113,7 @@ Because the NG text is the source and the stored form is compiled from it, the N
 | `:expandall[Open all\|Close all]` | A button with the script that opens and closes all expandable items of the page. |
 | `:::comment` … `:::`, `:comment[…]` | An HTML comment with a mark, in a raw section; brackets, angle brackets, the backslash and the percent sign of the note are written as codes, so nothing in it is read. The renderer removes it before it reads the text. |
 | `Apples: stock 82 each 10` in `:::fields` | A text field named `apples_MAX_1234_82_10`, the empty span after it and the script `MAX`. |
+| `Useful: scale No \| Partly \| Yes \| (I do not know)` in `:::fields` | A list whose choices have the values `+1`, `+2`, `+3` and `+9`. |
 | `save: submit ctrl+s` | The button and a script that sends the form on Ctrl+S or Cmd+S. |
 | `remember` at the end of a field line | An `onchange` that writes the cookie, and one script after the fields that fills empty fields from it. |
 | `mail: visitor, organiser` in `:::fields` | The hidden switches `in2my`, `em2cu`, `em2me` with the value `off` for those not named. |

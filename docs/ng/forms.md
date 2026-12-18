@@ -48,6 +48,7 @@ book: submit
 | `Message: textarea ..200` | Text of 200 characters at most; the field takes no more. | the text |
 | `Message: textarea 40..200` | Counted text: a counter beside the field, and the form is only accepted while the length is in the range. Runs of spaces and line ends count as one character. | the text, and `ok` under the name with `length` added |
 | `Town: select Bern \| Biel` | A list to choose one from. | the chosen word |
+| `Useful: scale No \| Partly \| Yes \| (I do not know)` | A list of steps, from the least to the most; a choice in parentheses at the end is no step. [A questionnaire](questionnaires.md) | `+1`, `+2`, `+3`; `+9` for the choice in parentheses |
 | `Meal: radio meat \| fish` | Choices of which one is taken. | the chosen word |
 | `Newsletter: checkbox` | A box to tick. | `yes`, or nothing |
 | `Portrait: upload` | A file. It cannot be fetched by its address alone; a page shows it through a record command. | the address of the file |

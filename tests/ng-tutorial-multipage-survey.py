@@ -124,7 +124,7 @@ with sync_playwright() as p:
     page.fill('#recsearch', ''); page.wait_for_function("document.getElementById('reccount').dataset.find === '' && document.querySelectorAll('table.records tbody tr').length === 3", timeout=15000)
     page.click('#recsummary'); page.wait_for_selector('.summary .sum', timeout=15000)
     card = page.locator('.summary .sum', has=page.locator('h2', has_text=TWO + ': attendance'))
-    ok('summary: how many of those who started answered the second page, and what', '2 of 3 answered' in card.inner_text() and card.locator('.bars li .n').all_inner_texts() == ['2 · 100 %'], card.inner_text())
+    ok('summary: how many of those who started answered the second page, and what', '2 of 3 answered' in card.inner_text() and card.locator('.bars li .v').all_inner_texts() == ['Online', 'In person'] and card.locator('.bars li .n').all_inner_texts() == ['2 · 100 %', '0 · 0 %'], card.inner_text())
     page.click('#recsummary'); page.wait_for_selector('table.records', timeout=15000)
     page.select_option('#recwith', OTHER); page.wait_for_function("document.getElementById('reccount') && document.getElementById('reccount').dataset.with === '' && document.getElementById('recwith').value === ''", timeout=15000)
     ok('two forms without a common field are not put together, and the view says why', 'no field in common' in page.inner_text('#toast, .toast'), page.inner_text('#toast, .toast'))

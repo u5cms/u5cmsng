@@ -33,8 +33,8 @@ Use these complete page sources with their linked exercises. Each text file is t
 | `workshopchoice` | [Page source](pages/workshopchoice.txt) | [Instructions](../ng/multipage-surveys.md) |
 | `workshopformat` | [Page source](pages/workshopformat.txt) | [Instructions](../ng/multipage-surveys.md) |
 | `workshopthanks` | [Page source](pages/workshopthanks.txt) | [Instructions](../ng/multipage-surveys.md) |
-| `workshopevaluation` | [Page source](pages/workshopevaluation.txt) | [Instructions](../questionnaires.md) |
-| `evaluationthanks` | [Page source](pages/evaluationthanks.txt) | [Instructions](../questionnaires.md) |
+| `workshopevaluation` | [Page source](pages/workshopevaluation.txt) | [Instructions](../ng/questionnaires.md) |
+| `evaluationthanks` | [Page source](pages/evaluationthanks.txt) | [Instructions](../ng/questionnaires.md) |
 | `evaluationreport` | [Page source](pages/evaluationreport.txt) | [Instructions](../forms/gfdf.md) |
 | `evententry` | [Page source](pages/evententry.txt) | [Instructions](../calendar.md) |
 | `eventsaved` | [Page source](pages/eventsaved.txt) | [Instructions](../calendar.md) |

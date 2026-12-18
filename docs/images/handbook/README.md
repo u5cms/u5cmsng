@@ -10,14 +10,6 @@ These PNGs show the actual interface and results of the handbook's practice exer
 
 | Picture | What to find | Lesson |
 | --- | --- | --- |
-| [01 — Pages and new](01-pages-new.png) | The right-hand P control and new button | [Create the objects](../../questionnaires.md#1-create-the-two-objects) |
-| [02 — New questionnaire](02-new-questionnaire.png) | Exact name, availability, automatic selection and insertion | [Create the objects](../../questionnaires.md#1-create-the-two-objects) |
-| [03 — English source editor](03-questionnaire-editor.png) | Correct object, language, source, save and letter P | [Save and open](../../questionnaires.md#save-the-source-and-open-the-actual-form) |
-| [04 — Filled questionnaire](04-questionnaire-filled.png) | Sample A's exact answers before submission | [First practice answer](../../questionnaires.md#2-submit-a-dataset-with-a-known-answer) |
-| [05 — Saved](05-questionnaire-saved.png) | The completion heading and return link | [First practice answer](../../questionnaires.md#2-submit-a-dataset-with-a-known-answer) |
-| [06 — Four stored rows](06-four-evaluation-records.png) | The selected form, status and four references | [Find the records](../../questionnaires.md#find-the-four-saved-rows) |
-| [07 — Complete chart](07-statistics-four-responses.png) | Four responses, scale distribution and numerical summary | [Statistics](../../statistics.md) |
-| [08 — Filtered chart](08-statistics-compass-filter.png) | One compass response, 100% | [Change the selection](../../statistics.md#3-change-the-selection-and-check-again) |
 | [14 — DAT recipes](14-dat-recipes.png) | Table, latest reference, separators and non-answer label | [Recipes](../../dat/recipes.md) |
 | [15 — PHP field report](15-gfdf-report.png) | A missing field versus a present, empty answer | [`gfdf`](../../forms/gfdf.md) |
 | [16 — Staff review](16-review-note-and-status.png) | Status and Notes on the same row | [Review a record](../../dat/recipes.md#3-combine-a-staff-note-with-a-status) |

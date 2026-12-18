@@ -37,7 +37,7 @@ Use a diagram for relationships across pages. Keep file contents and commands as
 
 ## Make a tutorial a lesson someone can follow
 
-Show the finished example near the beginning. Give the reader a small, concrete role and task, then retain the same object names and practice values through creation, submission, inspection and the next edit. The [pictured questionnaire lesson](questionnaires.md) starts with Sample A's filled form and follows it to a saved row and a checked chart.
+Show the finished example near the beginning. Give the reader a small, concrete role and task, then retain the same object names and practice values through creation, submission, inspection and the next edit. The [pictured questionnaire lesson](ng/questionnaires.md) starts with Sample A's filled form and follows it to a saved row and a checked chart.
 
 Use a **Click or enter → Check before continuing** table when several neighbouring controls can be confused. Identify the actual field label and exact value; avoid directions such as “configure the form” or “set the appropriate options” without naming those operations. Separate the first successful submission from later variants.
 

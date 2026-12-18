@@ -244,7 +244,7 @@ final class Api
                 }));
             }
             if ($csv) self::recordsCsv($form, array_reverse($rows), (string)($in['status'] ?? ''));
-            if ($summary) self::json(['ok' => true, 'total' => count($rows), 'summary' => self::summary($rows)]);
+            if ($summary) self::json(['ok' => true, 'total' => count($rows), 'summary' => self::summary($rows, $form)]);
             $total = count($rows);
             $rows = array_slice($rows, $offset, $limit);
         }
@@ -306,7 +306,44 @@ final class Api
      * few different answers how often each was given; for numbers the range,
      * mean, median and standard deviation.
      */
-    private static function summary(array $rows): array
+    /**
+     * The choices a form offers for its fields, read from the text of the form
+     * page: for a list or a group of radio buttons the values in the order in
+     * which they are offered, each with the words the visitor read.
+     */
+    private static function choicesOf(string $form): array
+    {
+        static $cache = [];
+        if (isset($cache[$form])) return $cache[$form];
+        $row = App::get()->db()->one('SELECT content_1, content_2, content_3, content_4, content_5 FROM resources WHERE name=? AND deleted!=1 ORDER BY deleted LIMIT 1', [$form]);
+        $html = '';
+        foreach ($row ?: [] as $text) if (trim((string)$text) !== '') { $html = Text::decode((string)$text); break; }
+        $out = [];
+        if (preg_match_all('~<select\b[^>]*\bname="([^"]+)"[^>]*>(.*?)</select>~si', $html, $sel, PREG_SET_ORDER)) {
+            foreach ($sel as $m) {
+                preg_match_all('~<option\b([^>]*)>([^<]*)~i', $m[2], $opt, PREG_SET_ORDER);
+                foreach ($opt as $o) {
+                    $label = trim($o[2]);
+                    $value = preg_match('~\bvalue="([^"]*)"~i', $o[1], $v) ? trim($v[1]) : $label;
+                    if ($value !== '') $out[$m[1]][$value] = $label;
+                }
+            }
+        }
+        if (preg_match_all('~<input\b(?=[^>]*\btype="radio")(?=[^>]*\bname="([^"]+)")(?=[^>]*\bvalue="([^"]*)")[^>]*>\s*([^<]*)~i', $html, $rad, PREG_SET_ORDER)) {
+            foreach ($rad as $m) if (trim($m[2]) !== '') $out[$m[1]][trim($m[2])] = trim($m[3]) !== '' ? trim($m[3]) : trim($m[2]);
+        }
+        return $cache[$form] = $out;
+    }
+
+    /**
+     * What the records say, field by field: how many answered; for a field with
+     * few different answers, or with choices the form offers, how often each
+     * was given; for numbers the range, mean, median and standard deviation.
+     * Choices whose values are whole numbers in equal steps are a scale; a
+     * choice after the end of those steps ("I do not know" as 9 after 1 to 5)
+     * counts among the answers and stays out of the figures.
+     */
+    private static function summary(array $rows, string $form = ''): array
     {
         $values = [];
         foreach ($rows as $r) foreach (array_map([Text::class, 'decode'], Dat::record($r)) as $k => $v) {
@@ -320,15 +357,31 @@ final class Api
             $f = ['field' => $k, 'answered' => count($v), 'records' => count($rows)];
             $counts = array_count_values($v);
             $f['different'] = count($counts);
+            // the choices of the form, also for a field added from a second form ("form: field")
+            [$from, $name] = strpos($k, ': ') !== false ? explode(': ', $k, 2) : [$form, $k];
+            $choices = $from !== '' ? (self::choicesOf($from)[$name] ?? []) : [];
             $numeric = $v && count(array_filter($v, 'is_numeric')) === count($v);
-            if ($v && count($counts) <= 12 && (count($counts) < count($v) || count($v) <= 3)) {
+            $scale = null;
+            if (count($choices) >= 2) {
+                $offered = array_map('strval', array_keys($choices));
+                if (count(array_filter($offered, static fn($x) => preg_match('/^[+-]?\d+$/', $x))) === count($offered)) {
+                    $step = (int)$offered[1] - (int)$offered[0]; $scale = [$offered[0], $offered[1]];
+                    for ($i = 2; $i < count($offered) && $step !== 0 && (int)$offered[$i] - (int)$offered[$i - 1] === $step; $i++) $scale[] = $offered[$i];
+                    if ($step === 0) $scale = null;
+                }
+                $items = [];
+                foreach ($choices as $value => $label) $items[] = ['value' => (string)$value, 'label' => $label, 'n' => $counts[$value] ?? 0] + ($scale && !in_array((string)$value, $scale, true) ? ['outside' => true] : []);
+                foreach ($counts as $value => $n) if (!isset($choices[$value])) $items[] = ['value' => (string)$value, 'n' => $n] + ($scale ? ['outside' => true] : []);
+                $f['values'] = $items;
+            } elseif ($v && count($counts) <= 12 && (count($counts) < count($v) || count($v) <= 3)) {
                 // a scale reads in its own order, words by how often they were given
                 if ($numeric) uksort($counts, static fn($a, $b) => (float)$a <=> (float)$b); else arsort($counts);
                 $f['values'] = array_map(static fn($value, $n) => ['value' => (string)$value, 'n' => $n], array_keys($counts), array_values($counts));
             }
-            if ($numeric) {
-                $n = array_map('floatval', $v); sort($n); $c = count($n); $mean = array_sum($n) / $c;
-                $f['numbers'] = ['min' => $n[0], 'max' => $n[$c - 1], 'mean' => round($mean, 2),
+            $n = $scale ? array_values(array_filter($v, static fn($x) => in_array((string)$x, $scale, true))) : ($numeric && !$choices ? $v : []);
+            if ($n) {
+                $n = array_map('floatval', $n); sort($n); $c = count($n); $mean = array_sum($n) / $c;
+                $f['numbers'] = ['n' => $c, 'min' => $n[0], 'max' => $n[$c - 1], 'mean' => round($mean, 2),
                     'median' => $c % 2 ? $n[intdiv($c, 2)] : round(($n[$c / 2 - 1] + $n[$c / 2]) / 2, 2),
                     'deviation' => $c > 1 ? round(sqrt(array_sum(array_map(static fn($x) => ($x - $mean) ** 2, $n)) / ($c - 1)), 2) : 0];
             }
