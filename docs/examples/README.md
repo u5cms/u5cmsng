@@ -45,8 +45,8 @@ Use these complete page sources with their linked exercises. Each text file is t
 
 | Example | Source and instructions |
 | --- | --- |
-| Personalised mail from final-step survey records | [Field values and message](../serial-mail.md#2-compose-the-job) |
-| Personalised mail from imported spreadsheet rows | [Tab-separated data and matching template](../serial-mail.md#copy-a-concrete-spreadsheet-example) |
+| Personalised mail from final-step survey records | [Write the text](../ng/message-to-senders.md#write-the-text) |
+| Personalised mail from imported spreadsheet rows | [Import records from a spreadsheet](../ng/backend.md#import-records-from-a-spreadsheet) |
 | DynaForm room handover | [All eight builder components](../dynaform/example/README.md) |
 | Two form attachments | [Complete entry/list/detail sources](../ng/forms.md#the-kinds-of-field) |
 

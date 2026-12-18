@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -740,6 +740,86 @@ final class Api
             . implode("\n", array_map([Text::class, 'decode'], Dat::record($r))), 'UTF-8');
         foreach ($words as $w) if (mb_strpos($hay, $w, 0, 'UTF-8') === false) return false;
         return true;
+    }
+
+    /** The name under which a column of a table is stored as a field: letters, digits and _, a star as _mandatory. */
+    public static function fieldName(string $column): string
+    {
+        $name = trim($column);
+        $mandatory = str_ends_with($name, '*');
+        $name = strtr($name, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'Ä' => 'Ae', 'Ö' => 'Oe', 'Ü' => 'Ue', 'ß' => 'ss', '@' => 'AT', '&' => 'u']);
+        if (function_exists('transliterator_transliterate')) $name = (string)transliterator_transliterate('Any-Latin; Latin-ASCII', $name);
+        $name = preg_replace('/_mandatory$/', '', preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '', $name)));
+        if ($name !== '' && ctype_digit($name[0])) $name = 'i' . $name;
+        return $name === '' ? '' : $name . ($mandatory ? '_mandatory' : '');
+    }
+
+    /**
+     * Records from a table: the rows of a spreadsheet or of a CSV file become records of a form,
+     * stored like the records visitors send. The page reads the table; here the cells arrive as
+     * text. Imported records get the status 7 unless another is asked for, so that they can be
+     * looked at, written to and, if the import was a mistake, set aside together.
+     */
+    private static function recordsImport(array $in): void
+    {
+        self::requireFormdata();
+        $form = (string)($in['form'] ?? '');
+        if (!Text::isValidName($form) || strlen($form) < 4) self::fail('Give the records a form name: a–z, 0–9, 4 to 20 characters.');
+        $columns = array_map(static fn($c) => self::fieldName((string)$c), (array)($in['columns'] ?? []));
+        if (!$columns || in_array('', $columns, true)) self::fail('Every column needs a name of letters or digits.');
+        if (count(array_unique($columns)) !== count($columns)) self::fail('Two columns have the same name: ' . implode(', ', array_keys(array_filter(array_count_values($columns), static fn($n) => $n > 1))) . '.');
+        if (array_intersect($columns, ['in2my', 'em2cu', 'em2me', 'thanks'])) self::fail('A column cannot be named like a switch of a form (in2my, em2cu, em2me, thanks).');
+        $rows = (array)($in['rows'] ?? []);
+        if (!$rows) self::fail('The table has no rows.');
+        if (count($rows) > 2000) self::fail('At most 2000 rows in one step.');
+        $status = (int)($in['status'] ?? 7);
+        if (!in_array($status, [1, 2, 3, 4, 7], true)) self::fail('Invalid status.');
+        // A character Windows-1252 lacks is stored as a reference, which ends in a semicolon: the semicolons are written as ",." after that, as the forms do it.
+        $cell = static fn($v) => "\xB7" . str_replace(';', ',.', Text::toCp1252(str_replace(["\r\n", "\r"], "\n", (string)$v)));
+        $head = mysql_real_escape_string(implode('', array_map(static fn($c) => "\xB7" . $c . ';', $columns)));
+        $name = mysql_real_escape_string(Text::toCp1252($form));
+        $who = (string)($_SERVER['PHP_AUTH_USER'] ?? '');
+        $notes = mysql_real_escape_string(Text::toCp1252(str_replace(';', ',.', trim((string)($in['notes'] ?? '')))));
+        $now = time(); $human = date('Y.m.d H:i:s', $now);
+        $ip = mysql_real_escape_string(($_SERVER['REMOTE_ADDR'] ?? '') . ' ' . $who . ' imprtd');
+        $n = 0;
+        foreach ($rows as $row) {
+            if (!is_array($row)) self::fail('A row is not a list of cells.');
+            $row = array_slice(array_pad(array_values($row), count($columns), ''), 0, count($columns));
+            if (implode('', array_map('strval', $row)) === '') continue;             // an empty line of the table
+            $data = mysql_real_escape_string(str_replace("\n", "\r\n", implode('', array_map(static fn($v) => $cell($v) . ';', $row))));
+            if (!mysql_query("INSERT INTO formdata (formname,headcsv,datacsv,time,ip,status,notes,lastmut,authuser,humantime) VALUES ('$name','$head','$data','$now','$ip','$status','$notes','0','" . mysql_real_escape_string($who) . "','$human')"))
+                self::fail('Row ' . ($n + 1) . ' could not be stored; ' . $n . ' rows before it are stored.', 500);
+            $n++;
+        }
+        \trxlog('impcsv ' . $form . ': ' . $n);
+        @file_put_contents(App::get()->path('fileversions/lastsave.txt'), (string)time());
+        self::json(['ok' => true, 'imported' => $n, 'columns' => $columns]);
+    }
+
+    /** One status for all the records the list shows: the status chosen and the search say which. */
+    private static function recordsStatus(array $in): void
+    {
+        self::requireFormdata();
+        $db = App::get()->db();
+        $form = (string)($in['form'] ?? ''); $to = (int)($in['to'] ?? 0);
+        if ($form === '' || !in_array($to, [1, 2, 3, 4, 5, 7], true)) self::fail('Choose a status.');
+        $where = 'formname=?'; $args = [$form];
+        if (($in['status'] ?? '') !== '') { $where .= ' AND status=?'; $args[] = (int)$in['status']; } else $where .= ' AND status IN (1,2,3,4)';
+        $rows = $db->all("SELECT * FROM formdata WHERE $where", $args);
+        $q = trim((string)($in['find'] ?? ''));
+        if ($q !== '') {
+            $words = preg_split('/\s+/u', mb_strtolower($q, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
+            $rows = array_values(array_filter($rows, static fn($r) => self::recordMatches($r, $words)));
+        }
+        $rows = array_values(array_filter($rows, static fn($r) => (int)$r['status'] !== 6));      // an earlier version is not a record of its own
+        if (!$rows) self::fail('No record is chosen.');
+        if ((int)($in['expect'] ?? -1) !== count($rows)) self::fail('The choice of records has changed: ' . count($rows) . ' now. Look at the list again.', 409);
+        $ids = implode(',', array_map(static fn($r) => (int)$r['id'], $rows));
+        if (!mysql_query("UPDATE formdata SET lastmut='" . time() . "', status='" . $to . "' WHERE id IN ($ids) AND formname='" . mysql_real_escape_string(Text::toCp1252($form)) . "' AND status<>6")) self::fail('The status could not be saved.', 500);
+        \trxlog('status ' . $to . ': ' . count($rows) . ' of ' . $form);
+        @file_put_contents(App::get()->path('fileversions/lastsave.txt'), (string)time());
+        self::json(['ok' => true, 'changed' => count($rows)]);
     }
 
     /**

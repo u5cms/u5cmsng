@@ -16,12 +16,6 @@ These PNGs show the actual interface and results of the handbook's practice exer
 | [17 — Reviewed result](17-reviewed-dat-result.png) | Sample A in the reviewed list | [Review a record](../../dat/recipes.md#3-combine-a-staff-note-with-a-status) |
 | [18 — Date picker](18-calendar-date-picker.png) | Date field and day 18 in February 2027 | [Calendar](../../calendar.md) |
 | [19 — Saved dates](19-calendar-saved-dates.png) | Two dates in their documented entry order | [Calendar](../../calendar.md) |
-| [20 — Mailing selection](20-mail-recipient-selection.png) | Exactly two completed respondents | [Select recipients](../../serial-mail.md#1-select-the-recipients) |
-| [21 — Alex preview](21-mail-preview-alex.png) | Alex's address, name and online sentence | [Compare previews](../../serial-mail.md#compare-the-two-real-previews) |
-| [22 — Jo preview](22-mail-preview-jo.png) | Jo's address, name and in-person sentence | [Compare previews](../../serial-mail.md#compare-the-two-real-previews) |
-| [23 — Mail workspace](23-mail-three-panes.png) | Preview, editable template and job actions | [Compose the job](../../serial-mail.md#2-compose-the-job) |
-| [24 — Spreadsheet import](24-spreadsheet-import.png) | Target, headings, pasted cells and import button | [Spreadsheet example](../../serial-mail.md#copy-a-concrete-spreadsheet-example) |
-| [25 — Dry run](25-mail-test-nothing-sent.png) | Intended recipients and TESTED, NOTHING SENT | [Preview, test and send](../../serial-mail.md#3-preview-test-and-send) |
 
 ## Recreate the pictures
 

@@ -102,7 +102,7 @@ The backend is laid out to show as much of the work as possible. At 1280 × 720 
 
 ## Form data
 
-Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. An uploaded picture is shown small and opens the file; another uploaded file shows its kind and opens as well (`tests/ng-tutorial-form-fields.py`). The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**Classic view**).
+Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. An uploaded picture is shown small and opens the file; another uploaded file shows its kind and opens as well (`tests/ng-tutorial-form-fields.py`). The answers stand before the switches a form sends along. The chart opens the classic form-data view (**More › Classic view…**).
 
 | To | Do |
 |---|---|
@@ -111,6 +111,8 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 | See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. For a list or radio buttons the choices are read from the form: all of them are listed, in their order and with their words, and a scale is told from a choice that is not part of it. [A questionnaire and what its answers say](questionnaires.md) The summary describes the records found. |
 | Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) |
 | Write to the senders | **Message** writes one e-mail per record, with its answers in it: [A message to the people who sent a form](message-to-senders.md). |
+| Bring records in from a table | **More › Import from a table…**: [below](#import-records-from-a-spreadsheet). |
+| Give many records one status | **More › Set the status of the n shown…** gives every record the list shows the status you choose. The status beside the search field and the search say which records these are; the dialog names their number. |
 | Erase records for good | Set the records to **5) deleted by user**, choose that status beside the search field, and **Erase for good…**: [below](#erase-records-for-good). |
 | Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
 
@@ -119,6 +121,29 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 Verified by `python3 tests/ng-records-browser.py NG_URL` (21 checks: search by one and two words, accents, signs, staff notes, with a status; the summary's counts, shares and figures; the CSV file of a search). The share is of the records that answered the field; the deviation is that of a sample.
 
 ![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
+
+### Import records from a spreadsheet
+
+A list of people kept in a spreadsheet becomes records of a form: to write to them with **Message**, to show them on a page, or to continue a list by a form.
+
+![The import dialog: the form, the pasted cells, the choice that the first row holds the names, status and note, and the table as it will be stored](../images/ng/records-import.png)
+
+1. In the spreadsheet, select the cells with their heading row and copy them. In **Form data**, choose **More › Import from a table…** and paste them into **Table**. A CSV file can be chosen instead: semicolons or commas, cells in quotation marks, UTF-8 or the Western character set of older spreadsheets.
+2. Name the **Form**: an existing one, or a new name.
+3. Look at the table below: the number of rows and columns, and the first rows as they were understood.
+4. **Import n records**. The form opens with the imported records.
+
+| | |
+|---|---|
+| Names of the columns | The first row, if the box is ticked. A star at the end makes a mandatory field (`E-mail*`); spaces and signs are left out of the stored name (`First name` becomes `Firstname`). Without names in the table, the columns take the fields of the form in their order. |
+| Status | **7) imported**, so that the imported records can be found, written to and set aside together; or **1) new**. |
+| Staff notes | One note for all records of this import, to find them again. |
+| Cells | Stored as they are: line breaks, semicolons, accents, letters of any script. A cell that looks like a formula is text. |
+| Refused | Two columns with the same name; a column named like a switch of a form (`thanks`, `in2my`, `em2cu`, `em2me`); more than 2000 rows in one step, which the dialog sends in portions of 500. |
+
+An import that was a mistake is undone in two steps: choose the status **7) imported**, search for the note of the import, set the records shown to **5) deleted by user** with **More**, and [erase them for good](#erase-records-for-good).
+
+Verified by `python3 tests/ng-records-import.py NG_URL` (16 checks: pasted cells with a quoted line break and an empty line, a second table without names, a CSV file with semicolons in the Western character set, the stored records read back, the message to the senders for imported records, one status for the records a search finds, what is refused). Not verified: more than 500 rows; a file in UTF-16, as some spreadsheets save "Unicode text".
 
 ### Erase records for good
 

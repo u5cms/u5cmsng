@@ -12,7 +12,7 @@ In **Form data**, **Message** writes to the senders of a form: one e-mail for ea
 
 ## Who gets it
 
-The message goes to the records **Form data** shows: all with a status from 1 to 4, or the one status chosen, narrowed by the search field if something is typed there. Deleted records never get a message. The line above the text says how many records that is, which field holds the addresses, and what to look at before sending:
+The message goes to the records **Form data** shows: all with a status from 1 to 4, or the one status chosen, narrowed by the search field if something is typed there. Deleted records never get a message. People who are in a spreadsheet and not in a form are [imported](backend.md#import-records-from-a-spreadsheet) first; choose their status, **7) imported**, to write to them. The line above the text says how many records that is, which field holds the addresses, and what to look at before sending:
 
 | The line says | Meaning |
 |---|---|
@@ -72,5 +72,5 @@ As supplied, a site sends at once and refuses more than 99 messages in one go. A
 | Stored in | Table `mailing`, shared with the classic backend; the queue in `mailingcron` |
 | E-mail | HTML with a plain-text part; line breaks of the text are kept |
 | Verified by | `python3 tests/ng-formdata-message.py NG_URL MAIL_DIR [SHOTS] [DOCROOT]`: five records, one address twice, one that is none, one deleted record; placeholders, the preview of three records, test without dispatch, a change that needs a new test, the search that narrows the recipients, dispatch with the e-mails read back (recipients, sender, copy, subjects, texts), what the server refuses, and the dispatch through the queue with three calls of `mailingcron.php`. 30 checks, on the conference starting site with the e-mails kept as files |
-| Not verified | Delivery through an SMTP server; more than 99 records; a message begun in one backend and sent from the other; records imported from a spreadsheet (status 7), which the classic view **mail** addresses |
+| Not verified | Delivery through an SMTP server; more than 99 records; a message begun in one backend and sent from the other |
 | Corrected | Three pages of the classic mailing wrote their own address into the page unescaped; a prepared link could run a script in the backend of a signed-in editor. The lines are removed |
