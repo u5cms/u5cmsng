@@ -6,7 +6,7 @@
 
 Every page has a search field. It finds a word whatever its capitals and accents, proposes the word that was meant when one is misspelt, treats words in quotation marks as a phrase, and leads from a hit to the place on the page: the page moves there and the words are marked. Nothing has to be set up; a page is found as soon as it is saved.
 
-**For** editors and administrators who want to know what visitors can find, and how. **Version** NG 1.0.0-alpha.6.
+**For** editors and administrators who want to know what visitors can find, and how. **Version** NG 1.0.0-alpha.7.
 
 ## What a visitor types, and what is found
 

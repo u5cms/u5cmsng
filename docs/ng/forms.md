@@ -6,7 +6,7 @@
 
 A form is a block `:::form` with a block `:::fields` in it: one line per field. This page lists every kind of field, what a visitor must do to have the form accepted, and where the answers go.
 
-**For** editors. **Version** NG 1.0.0-alpha.6. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
+**For** editors. **Version** NG 1.0.0-alpha.7. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
 
 ![A form with a text field, a number, a date, choices, two boxes, a counted text, two files and a question for people.](../images/ng/form-all-fields.png)
 

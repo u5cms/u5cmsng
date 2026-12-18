@@ -6,7 +6,7 @@
 
 A questionnaire is a form with questions that have fixed answers. A line with the kind `scale` asks for agreement in steps; **Summary** in Form data then shows how often each step was chosen and the mean, median and deviation of the answers. This page builds a small evaluation, enters four answers whose result is known, and reads the summary against it.
 
-**For** editors and whoever analyses the answers. **Version** NG 1.0.0-alpha.6. **You need** a backend account that may open **Form data**, and a site in the NG notation.
+**For** editors and whoever analyses the answers. **Version** NG 1.0.0-alpha.7. **You need** a backend account that may open **Form data**, and a site in the NG notation.
 
 ![The summary of the evaluation: the five steps of the scale with their counts and shares, "I do not know" set apart, and the figures of the three answers on the scale.](../images/ng/questionnaire-summary.png)
 

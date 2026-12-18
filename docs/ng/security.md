@@ -6,7 +6,7 @@
 
 NG keeps the pages and the backend of classic u5CMS, and with them code written over many years. This page lists what was looked for in that code, what was found, and how it is closed. Each point has a test that would find it again.
 
-**For** administrators and maintainers. **Version** builds of `main` after NG 1.0.0-alpha.6. **Scope** the code of the product; the settings of the server, TLS and passwords are the administrator's.
+**For** administrators and maintainers. **Version** NG 1.0.0-alpha.7. **Scope** the code of the product; the settings of the server, TLS and passwords are the administrator's.
 
 ## What a visitor types stays text
 

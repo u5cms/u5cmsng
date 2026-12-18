@@ -6,7 +6,7 @@
 
 NG is added to the classic tree and takes over one responsibility at a time. Today it owns the visitor front controller with its renderer, the update steps and a new backend. Everything else is classic code that keeps running against the same database. One boundary separates the two: NG works in UTF-8, classic code in Windows-1252, and text is converted where control passes from one to the other. Each replacement is accepted only when the classic release tests and the comparison tests pass.
 
-**For** maintainers and contributors. **Version** NG 1.0.0-alpha.6. **You need** PHP 8.2 or newer with `mysqli`, `pdo_mysql`, `mbstring` and `gd`; MariaDB or MySQL; Python 3 and, for browser tests, Playwright with Chrome.
+**For** maintainers and contributors. **Version** NG 1.0.0-alpha.7. **You need** PHP 8.2 or newer with `mysqli`, `pdo_mysql`, `mbstring` and `gd`; MariaDB or MySQL; Python 3 and, for browser tests, Playwright with Chrome.
 
 ## Map of the tree
 
