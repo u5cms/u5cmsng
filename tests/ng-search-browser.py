@@ -22,10 +22,13 @@ def ok(name, cond, detail=''):
 
 tag = str(int(time.time()))[-5:]
 letters = ''.join(chr(97 + int(d)) for d in tag)
-PAGE = 'zztsearch' + tag
+PAGE, PROTECTED = 'zztsearch' + tag, '!zztsecret' + tag
+SECRET = 'Geheimrezept' + letters
 WORD, HIDDEN = 'Velounterstand' + letters, 'Murmeltier' + letters
+PLAIN, TABWORD, PASS, ENGLISH = 'Resume' + letters, 'Zinnoberkrug' + letters, 'Sankt-Quarz' + letters + '-Pass', 'Quillfeather' + letters
 source = "# Reisebericht\n" + "\n\n".join("Absatz %d: Wir wanderten weiter durch das Tal und sahen viele Dinge." % i for i in range(1, 40)) \
-    + f"\n\nGanz unten gab es Crème brûlée in Zürich beim {WORD}, dazu Kaffee.\n\n:::details Was wir sahen\nEin {HIDDEN} pfiff.\n:::\n"
+    + f"\n\nGanz unten gab es Crème brûlée in Zürich beim {WORD}, dazu Kaffee.\n\n:::details Was wir sahen\nEin {HIDDEN} pfiff.\n:::\n\nDer Lebenslauf heisst {PLAIN}. Am {PASS} liegt Schnee.\n\n:::tab Erstens\nHier steht nichts Besonderes.\n:::\n:::tab Zweitens\nHier steht {TABWORD}.\n:::\n"
+english = f"# Travel report\nOnly the English text has the word {ENGLISH}."
 post = """([a,b])=>fetch('api.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify(b)}).then(r=>r.json())"""
 
 with sync_playwright() as p:
@@ -38,16 +41,21 @@ with sync_playwright() as p:
     if notation0 != 'ng': page.evaluate(post, ['notation', {'to': 'ng'}]); page.reload(); page.wait_for_selector('.objects li.on', timeout=15000)
     page.evaluate(post, ['create', {'name': PAGE, 'typ': 'p'}])
     page.goto(BASE + '/u5/?edit=' + PAGE); page.wait_for_selector('#code', timeout=15000)
-    page.fill('#code', source); page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    page.fill('#code', source)
+    page.locator('button.lang', has_text='EN').first.click(); page.wait_for_timeout(500); page.fill('#code', english); page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+
+    page.evaluate(post, ['create', {'name': PROTECTED, 'typ': 'p'}])
+    page.goto(BASE + '/u5/?edit=' + PROTECTED.replace('!', '%21')); page.wait_for_selector('#code', timeout=15000)
+    page.fill('#code', f'# Intern\nDas {SECRET} steht nur hier.'); page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
 
     anon = browser.new_context(viewport={'width': 1200, 'height': 700}, locale='de-CH'); ap = anon.new_page(); errors = []
     ap.on('pageerror', lambda e: errors.append(str(e)))
-    def search(q):       # through the search field of the site, as a visitor types it
-        ap.goto(BASE + '/index.php?c=start&l=de'); ap.wait_for_selector('#content', timeout=15000)
+    def search(q, lang='de'):       # through the search field of the site, as a visitor types it
+        ap.goto(BASE + '/index.php?c=start&l=' + lang); ap.wait_for_selector('#content', timeout=15000)
         ap.fill('form[name=fsearch] input[name=q]', q); ap.locator('form[name=fsearch] input[name=q]').press('Enter')
         ap.wait_for_url('**c=_search**', timeout=15000); ap.wait_for_selector('#content', timeout=15000)
         text = re.sub(r'\s+', ' ', ap.locator('#content').inner_text())
-        return {'hit': ap.locator('#content a[href*="c=%s"]' % PAGE).count() > 0, 'none': 'Keine Treffer' in text, 'proposal': 'Vorschlag' in text, 'text': text[-320:], 'url': ap.url}
+        return {'hit': ap.locator('#content a[href*="c=%s"]' % PAGE).count() > 0, 'none': 'Keine Treffer' in text or 'No hits' in text, 'proposal': 'Vorschlag' in text or 'Suggestion' in text, 'text': text[-320:], 'url': ap.url}
 
     r = search(WORD)
     ok('a word of a page saved a moment ago is found, with the sentence it stands in', r['hit'] and not r['none'] and 'beim ' + WORD in r['text'], r)
@@ -87,6 +95,23 @@ with sync_playwright() as p:
     inside = ap.locator('span.hitshilite', has_text=HIDDEN)
     ok('a hit inside an item that opens under its title: the item is open and the word in view', inside.count() >= 1 and inside.first.is_visible(), [inside.count(), ap.url])
 
+    # ---- accents typed, hyphens, a tab, another language
+    accented = PLAIN.replace('Resume', 'Résumé')
+    r = search(accented)
+    ok('typed with accents, the word without them is found', r['hit'] and not r['none'], r)
+    ap.locator('#content a[href*="c=%s"]' % PAGE).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(1800)
+    ok('and marked on the page', PLAIN in ap.locator('span.hitshilite').all_inner_texts(), ap.locator('span.hitshilite').all_inner_texts()[:4])
+    r = search(PASS)
+    ok('a word with hyphens is searched as one: found, with quotation marks set around it', r['hit'] and not r['none'] and '%22' in r['url'], r)
+    ap.locator('#content a[href*="c=%s"]' % PAGE).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(1800)
+    ok('and marked as one on the page', PASS in ap.locator('span.hitshilite').all_inner_texts(), ap.locator('span.hitshilite').all_inner_texts()[:4])
+    search(TABWORD); ap.locator('#content a[href*="c=%s"]' % PAGE).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(1800)
+    behind = ap.locator('span.hitshilite', has_text=TABWORD)
+    ok('a hit behind a tab that is not the first: the tab is open and the word in view', behind.count() >= 1 and behind.first.is_visible(), behind.count())
+    en = search(ENGLISH, 'en'); de = search(ENGLISH, 'de'); other = search(TABWORD, 'en')
+    ok('each language is searched in its own text: the English word is found in English only, the German word not in English',
+       en['hit'] and not en['none'] and (de['none'] or not de['hit']) and (other['none'] or not other['hit']), [en, de, other])
+
     # ---- what the search must not find
     page.goto(BASE + '/u5/?edit=' + PAGE); page.wait_for_selector('.ed-bar h1', timeout=15000)
     page.locator('button.sec', has_text='Access').first.click(); page.wait_for_timeout(300); page.select_option('.form select', '1')
@@ -94,8 +119,17 @@ with sync_playwright() as p:
     r = search(WORD)
     ok('a page taken offline is no longer found', not r['hit'], r)
 
+    ap.goto(BASE + '/index.php?c=start&l=de'); ap.fill('form[name=fsearch] input[name=q]', SECRET); ap.locator('form[name=fsearch] input[name=q]').press('Enter')
+    ap.wait_for_url('**c=_search**', timeout=15000); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(600)
+    listed = ap.locator('#content a[href*="zztsecret"]').count()
+    ok('a page that asks for a login is not found, and none of its text shows in the results', listed == 0 and 'steht nur hier' not in ap.locator('#content').inner_text(), [listed, ap.locator('#content').inner_text()[-200:]])
+    wrong_secret = SECRET.replace('rezept', 'rezebt')
+    ap.goto(BASE + '/index.php?c=start&l=de'); ap.fill('form[name=fsearch] input[name=q]', wrong_secret); ap.locator('form[name=fsearch] input[name=q]').press('Enter')
+    ap.wait_for_url('**c=_search**', timeout=15000); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(600)
+    ok('nor is one of its words proposed for a misspelt word', SECRET not in ap.locator('#content').inner_text(), ap.locator('#content').inner_text()[-200:])
+
     anon.close()
-    page.evaluate(post, ['delete', {'name': PAGE}])
+    page.evaluate(post, ['delete', {'name': PAGE}]); page.evaluate(post, ['delete', {'name': PROTECTED}])
     if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
     ok('no JavaScript errors on the visitor pages', not errors, errors[:3])
     browser.close()

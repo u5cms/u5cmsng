@@ -14,6 +14,8 @@ Every page has a search field. It finds a word whatever its capitals and accents
 |---|---|
 | `velounterstand` | "Velounterstand": capitals and small letters count as the same. |
 | `creme brulee`, `zurich` | "Crème brûlée", "Zürich": a word typed without its accents is found with them. |
+| `résumé` | "Resume": and a word typed with accents is found without them. |
+| `Sankt-Gotthard-Pass` | The word with its hyphens, as one: the search field sets quotation marks around it. |
 | `kaffee zürich` | Pages that have both words, anywhere. |
 | `"Crème brûlée in Zürich"` | Pages that have these words one after the other. If no page has the phrase, the search looks for its words instead. |
 | `velounterstant` | No page; below it the proposal of the nearest word the site knows, "Velounterstand", with its pages. |
@@ -27,7 +29,8 @@ A click on a result opens the page with the words marked in yellow, and the page
 | Where the word stands | What the visitor sees |
 |---|---|
 | At the end of a long page | The page has moved there. |
-| In an item that opens under its title | The item is open. |
+| In an item that opens under its title, or behind a tab | The item or the tab is open. |
+| A word with hyphens | It is marked as one. |
 | Typed without accents | The word with its accents is marked. |
 | In quotation marks | The phrase is marked as a whole. |
 
@@ -35,19 +38,19 @@ A click on a result opens the page with the words marked in yellow, and the page
 
 | | |
 |---|---|
-| Found | The text of pages with the status "public, indexing ok", in the language the visitor reads, and their browser titles. |
+| Found | The text of pages with the status "public, indexing ok" and their browser titles. Each language is searched in its own text: a word that stands only in the English text is found by a visitor who reads English. |
 | Not found | Pages that are offline or closed to indexing; [notes for editors and HTML comments](hide-content.md#where-hidden-text-still-appears); the HTML of a page as such. |
 | Found though not shown | [Veiled text](hide-content.md#where-hidden-text-still-appears): words by which a page should be found. |
-| Pages that ask for a login | Follow the settings `$doesfindpasswordprotectedcontent` and `$doeshideintranetcontenttopublic` in `config.php`. |
+| Pages that ask for a login | Not found, as supplied: neither listed, nor shown in an excerpt, nor used for a proposal. The settings `$doesfindpasswordprotectedcontent`, `$doesshowpreviewofsuchcontent` and `$doeshideintranetcontenttopublic` in `config.php` change that. |
 | Other objects | Which kinds of object appear in results is the setting `$excludedobjecttypesinsearchresults`. |
 
 ## Corrected
 
-Words in quotation marks were searched as single words in any order: the input filter of the site wrote the quotation marks as an entity before the search read them. They are a phrase again, shown in their quotation marks in the line above the results and handed on to the page a hit leads to.
+Words in quotation marks were searched as single words in any order: the input filter of the site wrote the quotation marks as an entity before the search read them. They are a phrase again, shown in their quotation marks in the line above the results and handed on to the page a hit leads to. With that, a word with hyphens is one word again, too.
 
 ## Reference
 
 | Subject | Value |
 |---|---|
-| Verified by | `python3 tests/ng-search-browser.py NG_URL`: as a visitor through the search field, on a page saved a moment before: capitals, accents and umlaut, two words, a phrase and the same words in another order, a misspelt word and its proposal; the hit marked and in view at the end of a long page, the word with accents marked, the phrase marked as a whole, a hit inside an item that opens; a page taken offline. 16 checks, on the standard site |
-| Not verified | Pages that ask for a login; the search after a complete rebuild of the index (the test site runs no background work; the search reported its index as not up to date and found the page saved a moment before); other languages than the first; NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |
+| Verified by | `python3 tests/ng-search-browser.py NG_URL`: as a visitor through the search field, on pages saved a moment before: capitals, accents typed and not typed, two words, a phrase and the same words in another order, a word with hyphens, a misspelt word and its proposal; the hit marked and in view at the end of a long page, inside an item that opens and behind a tab; the phrase and the hyphenated word marked as a whole; a word found in its language only; a page taken offline; a page that asks for a login, also against proposals. 24 checks, on the standard site |
+| Not verified | The three settings for pages that ask for a login; the search after a complete rebuild of the index (the test site runs no background work; the search reported its index as not up to date and found pages saved a moment before); documents and other kinds of object in the results; NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |
