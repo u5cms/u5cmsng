@@ -4,7 +4,7 @@
 
 This handbook explains how to install, update, edit and maintain a website with u5CMS NG. Each page states what it was checked against.
 
-**Version** NG 1.0.0-alpha.5. [What NG is](ng.md) · [Release notes](ng/release-1.0.0-alpha.5.md) ([1.0.0-alpha.4](ng/release-1.0.0-alpha.4.md), [1.0.0-alpha.3](ng/release-1.0.0-alpha.3.md), [1.0.0-alpha.2](ng/release-1.0.0-alpha.2.md), [1.0.0-alpha.1](ng/release-1.0.0-alpha.1.md)) · [Version numbers](ng/versioning.md)
+**Version** NG 1.0.0-alpha.6. [What NG is](ng.md) · [Release notes](ng/release-1.0.0-alpha.6.md) ([1.0.0-alpha.5](ng/release-1.0.0-alpha.5.md), [1.0.0-alpha.4](ng/release-1.0.0-alpha.4.md), [1.0.0-alpha.3](ng/release-1.0.0-alpha.3.md), [1.0.0-alpha.2](ng/release-1.0.0-alpha.2.md), [1.0.0-alpha.1](ng/release-1.0.0-alpha.1.md)) · [Version numbers](ng/versioning.md)
 
 ## Start
 

@@ -6,7 +6,7 @@
 
 The package contains a second starting site, `u5conference.sql`: a conference site with a programme, registration, submission of abstracts with a file, review by assigned reviewers and a public list of accepted abstracts. Import it in place of `u5standard.sql` when you install. This page follows one abstract from the participant to the public list.
 
-**For** organisers and administrators. **Version** NG 1.0.0-alpha.5. **You need** a new installation with `u5conference.sql` and working e-mail: logins are sent by e-mail.
+**For** organisers and administrators. **Version** NG 1.0.0-alpha.6. **You need** a new installation with `u5conference.sql` and working e-mail: logins are sent by e-mail.
 
 ![The abstracts in Form data: status and staff notes first, then time, user and the submitted fields.](../images/ng/conference-records.png)
 

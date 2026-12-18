@@ -6,7 +6,7 @@
 
 Copy the NG package over the installation, keep your `config.php` and your `r/` content, and sign in to the backend. The backend runs `r/runonce.php` once and removes it. The script first performs the classic schema upgrade, then the NG steps: journal tables, conversion of the classic tables to InnoDB and utf8mb4 after a backup, re-encoding of code exports and an inventory. Supplying the script again is safe.
 
-**For** installation administrators. **Version** NG 1.0.0-alpha.5 over any installation that the 12.10 update script supports. **You need** file access and a backend account with higher admin rights. NG itself runs on PHP 8.2 or newer; on an older PHP the installation [stays classic](#a-server-with-php-older-than-82) until the server is raised.
+**For** installation administrators. **Version** NG 1.0.0-alpha.6 over any installation that the 12.10 update script supports. **You need** file access and a backend account with higher admin rights. NG itself runs on PHP 8.2 or newer; on an older PHP the installation [stays classic](#a-server-with-php-older-than-82) until the server is raised.
 
 ## Before you start
 

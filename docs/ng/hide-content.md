@@ -6,7 +6,7 @@
 
 A note for editors is written as `:::comment` … `:::` or, inside a line, as `:comment[…]`. It stays in the text of the page and reaches no visitor: not the page, not its source, not the title, not the search. This page also shows the other ways to keep text from being seen and where each of them still appears.
 
-**For** editors. **Version** NG 1.0.0-alpha.5. **You need** a backend account and a site in the NG notation.
+**For** editors. **Version** NG 1.0.0-alpha.6. **You need** a backend account and a site in the NG notation.
 
 ## Leave a note for editors
 
