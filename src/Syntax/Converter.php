@@ -762,6 +762,14 @@ final class Converter
             if ($line === '') { $out[] = ''; continue; }
             if (strpbrk($line, '[]') !== false) return null;
             if (preg_match('/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*(.*)$/', $line, $m)) { $out[] = '<input type="hidden" name="' . $m[1] . '" value="' . $h($m[2]) . '" />'; continue; }
+            // "mail: visitor, organiser" - who gets a message when the form is sent; the others are switched off. "mail: none" switches all off.
+            if (preg_match('/^mail\s*:\s*(none|(?:owner|visitor|organi[sz]er)(?:\s*,\s*(?:owner|visitor|organi[sz]er))*)$/i', $line, $m)) {
+                $to = array_map('trim', explode(',', str_replace('organizer', 'organiser', strtolower($m[1]))));
+                foreach (['in2my' => 'owner', 'em2cu' => 'visitor', 'em2me' => 'organiser'] as $switch => $who) {
+                    if (!in_array($who, $to, true)) $out[] = '<input type="hidden" name="' . $switch . '" value="off" />';
+                }
+                continue;
+            }
             $as = '';
             if (preg_match('/\s+as\s+([A-Za-z][A-Za-z0-9_]*)$/', $line, $am)) { $as = $am[1]; $line = substr($line, 0, -strlen($am[0])); }
             if (!preg_match('/^(.*?)(\*?)\s*:\s*(text|email|number|date|textarea|select|radio|checkbox|upload|captcha|submit)\b\s*(.*)$/', $line, $m)) return null;

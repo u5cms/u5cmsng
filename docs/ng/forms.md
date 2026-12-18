@@ -6,7 +6,7 @@
 
 A form is a block `:::form` with a block `:::fields` in it: one line per field. This page lists every kind of field, what a visitor must do to have the form accepted, and where the answers go.
 
-**For** editors. **Version** NG 1.0.0-alpha.2. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
+**For** editors. **Version** NG 1.0.0-alpha.2; the line `mail:` in builds of `main` after it. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
 
 ![A form with a text field, a number, a date, choices, two boxes, a counted text, two files and a question for people.](../images/ng/form-all-fields.png)
 
@@ -72,8 +72,40 @@ In a record command a mandatory field is written with `*`: `fields="name*,userup
 |---|---|
 | `thanks = page` | The page shown after the form was accepted. |
 | `E-mail*: email as youremail` | The address of the visitor; the confirmation goes to it. |
-| `em2cu = off`, `em2me = off`, `in2my = off` | Switch off the e-mail messages a sent form causes. |
+| `ouremail = office@example.org` | The address of the organiser: the sender of the message to the visitor, and the receiver of a copy. |
+| `mail: visitor` | Who gets a message when the form is sent: [messages a sent form causes](#messages-a-sent-form-causes). |
 | `firstsaverwins =` | In a form that changes a record: the first of two people who save at once keeps the change. |
+
+## Messages a sent form causes
+
+A sent form can cause three messages. One line says who gets one; without the line all three are sent.
+
+| Message | To | Sent when |
+|---|---|---|
+| A notice that the form has a new record, with the address of the form data | The owner of the site (`$mymail` in `config.php`) | always |
+| The answers | The visitor: the address in the field stored as `youremail` | the form has `ouremail` and the visitor gave an address |
+| The same answers | The organiser: the address in `ouremail` | the form has `ouremail` and the visitor gave an address |
+
+| Line | Messages |
+|---|---|
+| `mail: visitor` | Only the one to the visitor. |
+| `mail: visitor, organiser` | Those two, no notice to the owner. Any of `owner`, `visitor`, `organiser`, separated by commas. |
+| `mail: none` | None. The record is stored all the same. |
+
+```
+:::form
+:::fields
+thanks = thanks
+ouremail = office@example.org
+mail: visitor
+Name*: text
+E-mail*: email as youremail
+send: submit
+:::
+:::
+```
+
+The line stands for the switches `in2my = off` (owner), `em2cu = off` (visitor) and `em2me = off` (organiser), which can also be written themselves.
 
 ## What the site accepts
 
@@ -104,5 +136,5 @@ The languages of a page each have their own text of the form. Labels may differ 
 | Subject | Value |
 |---|---|
 | Stored as | The HTML of the fields inside the form: a label tied to each field, names with `_mandatory` for mandatory fields, the upload script, a small script for a counted text and for a mandatory box |
-| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: an empty mandatory field and an unknown field sent straight to the site, text in several scripts stored and read back. 27 checks |
+| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: an empty mandatory field and an unknown field sent straight to the site, text in several scripts stored and read back. 27 checks. `python3 tests/ng-tutorial-email-notification.py NG_URL MAIL_DIR`: seven forms with no switch, each switch, all switches and the line `mail:`, the messages captured and counted by receiver. 12 checks |
 | Not verified | `email`, `select` and `upload public` in this test (the first two are used in `tests/ng-tutorial-render-form-data.py`; the HTML of the third is checked by `tests/ng-syntax-roundtrip.php`); a date outside its range; `textarea ..200`; `captcha` with another number than 99; a counted text in a form that is opened again to change a record; a form with different labels in two languages; protection of a public form by a challenge service (`$requireturnstileonfrontendformsave` in `config.php`), which needs keys of that service |
