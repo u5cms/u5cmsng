@@ -6,7 +6,7 @@
 
 A form is a block `:::form` with a block `:::fields` in it: one line per field. This page lists every kind of field, what a visitor must do to have the form accepted, and where the answers go.
 
-**For** editors. **Version** NG 1.0.0-alpha.3; `stock` and `remember` in builds of `main` after it. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
+**For** editors. **Version** NG 1.0.0-alpha.3; `stock`, `remember` and `submit ctrl+s` in builds of `main` after it. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
 
 ![A form with a text field, a number, a date, choices, two boxes, a counted text, two files and a question for people.](../images/ng/form-all-fields.png)
 
@@ -55,6 +55,7 @@ book: submit
 | `Question: captcha` | A question for people: the form is accepted when the answer is 99. `captcha 98` expects 98, and so on from 97 to 122. | the answer |
 | `Apples: stock 82` | A number of pieces of which 82 can be ordered in all: [articles with a limited stock](#articles-with-a-limited-stock). | the number |
 | `send: submit` | The button; the label is its text. | |
+| `save: submit ctrl+s` | The button, and the form is also sent by Ctrl+S (Cmd+S on a Mac) wherever on the page the cursor is; it goes through the same checks. For forms people fill in at length. | |
 | `name = value` | A value that is sent without being shown. | the value |
 
 ## Names and mandatory fields
@@ -183,5 +184,5 @@ The languages of a page each have their own text of the form. Labels may differ 
 | Subject | Value |
 |---|---|
 | Stored as | The HTML of the fields inside the form: a label tied to each field, names with `_mandatory` for mandatory fields, the upload script, a small script for a counted text and for a mandatory box |
-| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: an empty mandatory field and an unknown field sent straight to the site, text in several scripts stored and read back. 27 checks. `python3 tests/ng-tutorial-email-notification.py NG_URL MAIL_DIR`: seven forms with no switch, each switch, all switches and the line `mail:`, the messages captured and counted by receiver. 12 checks. `python3 tests/ng-tutorial-stock-remember.py NG_URL`: stock shown, used up, refused in the browser and by the site, freed by status 5, the limit for one user with two users; answers remembered in the same and in another form, not in another browser. 22 checks |
+| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: an empty mandatory field and an unknown field sent straight to the site, text in several scripts stored and read back. 27 checks. `python3 tests/ng-tutorial-email-notification.py NG_URL MAIL_DIR`: seven forms with no switch, each switch, all switches and the line `mail:`, the messages captured and counted by receiver. 12 checks. `python3 tests/ng-tutorial-stock-remember.py NG_URL`: stock shown, used up, refused in the browser and by the site, freed by status 5, the limit for one user with two users; answers remembered in the same and in another form, not in another browser. 22 checks. `python3 tests/ng-tutorial-form-ctrl-s.py NG_URL`: Ctrl+S with an empty mandatory field, with a complete form, away from the fields. 8 checks |
 | Not verified | `email`, `select` and `upload public` in this test (the first two are used in `tests/ng-tutorial-render-form-data.py`; the HTML of the third is checked by `tests/ng-syntax-roundtrip.php`); a date outside its range; `textarea ..200`; `captcha` with another number than 99; a counted text in a form that is opened again to change a record; a form with different labels in two languages; `all` in a stock line; a stock limit changed while orders exist; protection of a public form by a challenge service (`$requireturnstileonfrontendformsave` in `config.php`), which needs keys of that service |

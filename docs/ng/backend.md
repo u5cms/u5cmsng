@@ -83,7 +83,7 @@ The backend is laid out to show as much of the work as possible. At 1280 × 720 
 
 ## Form data
 
-Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**More tools**).
+Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. An uploaded picture is shown small and opens the file; another uploaded file shows its kind and opens as well (builds of `main` after 1.0.0-alpha.3; `tests/ng-tutorial-form-fields.py`). The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**More tools**).
 
 | To | Do |
 |---|---|

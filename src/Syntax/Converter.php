@@ -828,7 +828,14 @@ final class Converter
                 $out[] = '<label for="u5f-' . $base . '">' . $h($label) . '</label><input type="text" inputmode="numeric" size="5" id="u5f-' . $base . '" name="' . $name . '" onchange="MAX(this.name)" /><span></span>';
                 continue;
             }
-            if ($type === 'submit') { $out[] = '<input type="submit" value="' . $h($label) . '" />'; continue; }
+            if ($type === 'submit') {
+                // "save: submit ctrl+s" - the form is also sent by Ctrl+S (Cmd+S), through the same checks as by the button
+                if ($options !== '' && strtolower($options) !== 'ctrl+s') return null;
+                $out[] = '<input type="submit" value="' . $h($label) . '"' . ($options !== '' ? ' title="Ctrl+S"' : '') . ' />'
+                    . ($options !== '' ? '<script>document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==="s"||e.key==="S")){var f=document.forms.u5form;'
+                        . 'if(f){e.preventDefault();if(f.requestSubmit)f.requestSubmit();else f.submit()}}})</script>' : '');
+                continue;
+            }
             if ($type === 'upload') {
                 if ($options !== '' && $options !== 'public') return null;
                 $out[] = '<label>' . $h($label) . ($star ? '*' : '') . '</label><script src="' . ($options === 'public' ? 'P' : '') . 'upload' . ($star ? '_mandatory' : '') . '"></script>'; continue;

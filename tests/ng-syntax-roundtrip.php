@@ -126,6 +126,7 @@ $typed = [
     'an article with a limited stock'           => [":::form\n:::fields\nPears: stock 6 each 2 as pear\n:::\n:::", "[fo:]\n[h:]\n<label for=\"u5f-pear\">Pears</label><input type=\"text\" inputmode=\"numeric\" size=\"5\" id=\"u5f-pear\" name=\"pear_MAX_1234_6_2\" onchange=\"MAX(this.name)\" /><span></span>\n<script src=\"MAX\"></script>\n[:h]\n[:fo]"],
     'a stock cannot be mandatory'               => [":::fields\nPears*: stock 6\n:::", ":::fields\nPears*: stock 6\n:::"],
     'remember goes with fields that are typed'  => [":::fields\nAgree: checkbox remember\n:::", ":::fields\nAgree: checkbox remember\n:::"],
+    'a submit line takes one option only'       => [":::fields\nsave: submit quickly\n:::", ":::fields\nsave: submit quickly\n:::"],
     'who gets a message, in one line'          => [":::form\n:::fields\nmail: visitor, organizer\nName: text\n:::\n:::", "[fo:]\n[h:]\n<input type=\"hidden\" name=\"in2my\" value=\"off\" />\n<label for=\"u5f-name\">Name</label><input type=\"text\" id=\"u5f-name\" name=\"name\" />\n[:h]\n[:fo]"],
     'records as a list'                        => ['{{dat fields="course*,town" form="courses" list=", "}}', '[h:]<ul class="u5records">[:h][course*,town|courses||||<li>|</li>|, :dat][h:]</ul>[:h]'],
     'a list whose entries lead to a page'      => ['{{dat fields="course*,town" form="courses" status="1" list=" / " link="coursedetail"}}', '[h:]<ul class="u5records">[:h][course*,town|courses|||1|<li><a class="u5recordlink" href="index.php?c=coursedetail&id=$id">|</li>|</a> / :dat][h:]</ul>[:h]'],

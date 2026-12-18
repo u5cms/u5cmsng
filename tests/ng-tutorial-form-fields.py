@@ -121,6 +121,18 @@ with sync_playwright() as p:
     ok('the record holds both files', 'portrait' in f.get('userupload1_mandatory', '') and 'portrait' in f.get('userupload2', ''), [f.get('userupload1_mandatory'), f.get('userupload2')])
     ok('the box that was not ticked is empty', f.get('newsletter', '') == '', f.get('newsletter'))
 
+    # the record in Form data: an uploaded picture is shown small and opens the file
+    page.goto(BASE + '/u5/'); page.wait_for_selector('.objects li.on'); page.click('.views button:nth-child(2)')
+    page.wait_for_selector('[id="form-' + FORM + '"]', timeout=15000); page.locator('[id="form-' + FORM + '"]').click()
+    page.wait_for_selector('table.records a.upload img', timeout=15000)
+    page.wait_for_function("[].every.call(document.querySelectorAll('table.records a.upload img'), i => i.complete)", timeout=15000)
+    pics = page.locator('table.records a.upload img')
+    ok('Form data shows both uploaded pictures as small pictures', pics.count() == 2 and all(pics.nth(i).evaluate('i => i.naturalWidth') > 0 for i in range(2)), pics.count())
+    href = page.locator('table.records a.upload').first.get_attribute('href')
+    got = ctx.request.get(BASE + '/u5/' + href)
+    ok('the picture is a link to the file itself', got.status == 200 and got.body()[:4] == b'\x89PNG', [href, got.status])
+    shot(page, 'f4-form-data')
+
     page.evaluate(post, ['delete', {'name': FORM}])
     if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
     ok('no JavaScript errors in the backend', not errors, errors[:3])
