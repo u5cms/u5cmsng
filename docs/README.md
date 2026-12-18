@@ -26,6 +26,7 @@ This handbook explains how to install, update, edit and maintain a website with 
 | Find the pages that use an object | [The backend: find where an object is used](ng/backend.md#find-where-an-object-is-used) |
 | Find what is broken or missing on the whole site | [The backend: check the whole site](ng/backend.md#check-the-whole-site) |
 | Put text behind tabs or titles that open | [Tabs and expandable items](ng/tabs-expandable.md) |
+| Know what the search finds, and how a visitor gets from a hit to the place | [The search of the site](ng/search.md) |
 | Leave a note for editors, or hide text from visitors | [Hide text and leave notes for editors](ng/hide-content.md) |
 | See a page as phone, tablet and desktop, and find content that does not fit | [Small screens: find content that does not fit](ng/responsive.md#find-content-that-does-not-fit) |
 | Adjust the look on phones and narrow windows | [Small screens](ng/responsive.md) |

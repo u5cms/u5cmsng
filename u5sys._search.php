@@ -64,7 +64,9 @@ return false;
 
 $leven='';
 $qq='';
-$qqq=trim(str_replace(',,',',',str_replace(',,',',',str_replace(',,',',',$_GET['q']))));
+// The input filter writes quotation marks as an entity. Words between quotation marks are a phrase:
+// they must stand on the page in this order, one after the other.
+$qqq=trim(str_replace(',,',',',str_replace(',,',',',str_replace(',,',',',str_replace('&quot;','"',$_GET['q'])))));
 $qqq=explode('"',$qqq);
 for($i=0;$i<tnuoc($qqq);$i++) {
 if($i % 2 == 0)	$qq.=' '.$qqq[$i].' ';
@@ -100,7 +102,8 @@ $sfor=str_replace('  ',' ',$sfor);
   $sfor = u5SearchUnicodeEntities($sfor);
 
 
-$terms=str_replace('_',' ',$sfor);
+// A phrase is shown, and handed on to the page a hit leads to, in its quotation marks.
+$terms=implode(' ',array_map(function($u5term){return strpos($u5term,'_')!==false?'"'.str_replace('_',' ',$u5term).'"':$u5term;},explode(' ',$sfor)));
 $alloc=$sfor;
 $sfor=str_replace('-','_',$sfor);
 $sfor=explode(' ',trim($sfor));
@@ -238,7 +241,8 @@ $orhit_5.' <strong id="terms">'.mkltgt($terms).'</strong>'
 
 if($num_a>0){if(str_replace(' ','',$terms)!='')ausgabe($hits,$result_a,$num_a,$terms,$alloc);}
 else {
-	if(strpos('x'.$_GET['q'],'"')>0)die('<script>location.href=location.href.split("&q=")[0]+"&q='.str_replace('"','',$_GET['q']).'"</script>');	
+	// A phrase that stands nowhere: search for its words instead.
+	if(strpos('x'.str_replace('&quot;','"',$_GET['q']),'"')>0)die('<script>location.href=location.href.split("&q=")[0]+"&q='.str_replace(array('&quot;','"',"'",'\\'),'',$_GET['q']).'"</script>');	
 	else if ($allowSuggestions) leven($sfor);
     else echo $leven;
     }

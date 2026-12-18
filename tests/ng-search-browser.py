@@ -47,7 +47,7 @@ with sync_playwright() as p:
         ap.fill('form[name=fsearch] input[name=q]', q); ap.locator('form[name=fsearch] input[name=q]').press('Enter')
         ap.wait_for_url('**c=_search**', timeout=15000); ap.wait_for_selector('#content', timeout=15000)
         text = re.sub(r'\s+', ' ', ap.locator('#content').inner_text())
-        return {'hit': ap.locator('#content a[href*="c=%s"]' % PAGE).count() > 0, 'none': 'Keine Treffer' in text, 'proposal': 'Vorschlag' in text, 'text': text[-320:]}
+        return {'hit': ap.locator('#content a[href*="c=%s"]' % PAGE).count() > 0, 'none': 'Keine Treffer' in text, 'proposal': 'Vorschlag' in text, 'text': text[-320:], 'url': ap.url}
 
     r = search(WORD)
     ok('a word of a page saved a moment ago is found, with the sentence it stands in', r['hit'] and not r['none'] and 'beim ' + WORD in r['text'], r)
@@ -60,7 +60,14 @@ with sync_playwright() as p:
     r = search(WORD + ' Giraffe' + letters)
     ok('of two words both must be on the page for a full hit', r['none'] or 'teilweise' in r['text'] or not r['hit'], r)
     r = search('"Crème brûlée in Zürich"')
-    ok('words in quotation marks are found (whether their order must match is not checked here)', r['hit'] and not r['none'], r)
+    ok('words in quotation marks are a phrase: found where they stand in this order', r['hit'] and not r['none'] and '%22' in r['url'], r)
+    ap.locator('#content a[href*="c=%s"]' % PAGE).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(1800)
+    marked = ap.locator('span.hitshilite').all_inner_texts()
+    ok('the page marks the phrase as a whole', 'Crème brûlée in Zürich' in marked, [marked[:5], ap.url[ap.url.find('q='):], ap.input_value('#search_Input')])
+    r = search('"Zürich in brûlée Crème"')
+    ok('the same words in another order are no phrase of the page: the search then looks for the words', r['hit'] and '%22' not in r['url'] and 'q=' in r['url'], r)
+    r = search('"brûlée beim"')
+    ok('nor are words that do not follow each other', '%22' not in r['url'], r)
     wrong = WORD.replace('unterstand', 'unterstant')
     r = search(wrong)
     ok('a misspelt word: no hit, and the proposal of the word that was meant, with its page', r['none'] and r['proposal'] and r['hit'] and WORD in r['text'], r)
