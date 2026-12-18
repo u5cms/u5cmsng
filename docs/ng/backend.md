@@ -110,6 +110,7 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 | See only one status | Choose it beside the search field. Search and status work together. |
 | See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. For a list or radio buttons the choices are read from the form: all of them are listed, in their order and with their words, and a scale is told from a choice that is not part of it. [A questionnaire and what its answers say](questionnaires.md) The summary describes the records found. |
 | Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) |
+| Write to the senders | **Message** writes one e-mail per record, with its answers in it: [A message to the people who sent a form](message-to-senders.md). |
 | Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
 
 ![Form data, summary: a card per field; towns with bars and shares, ages with range, mean, median and deviation.](../images/ng/records-summary.png)

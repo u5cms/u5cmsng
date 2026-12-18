@@ -62,7 +62,9 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'],
+            'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
+            'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
         if (!isset($map[$action])) self::fail('Unknown action.', 404);
         if ($map[$action][0] !== $post) self::fail('Wrong request method.', 405);
@@ -711,6 +713,20 @@ final class Api
     }
 
     /** Status and staff notes of a form record (classic statussave.php / notesave.php). */
+    /** A message to the senders of a form: see U5\Admin\Mailing. */
+    private static function mail(string $what, array $in): void
+    {
+        self::requireFormdata();
+        try { $out = Mailing::{$what}($in); } catch (\InvalidArgumentException $e) { self::fail($e->getMessage()); }
+        self::json($out);
+    }
+    private static function mailing(array $in): void { self::mail('overview', $in); }
+    private static function mailJob(array $in): void { self::mail('read', $in); }
+    private static function mailSave(array $in): void { self::mail('save', $in); }
+    private static function mailDelete(array $in): void { self::mail('delete', $in); }
+    private static function mailPreview(array $in): void { self::mail('preview', $in); }
+    private static function mailRun(array $in): void { self::mail('run', $in); }
+
     private static function record(array $in): void
     {
         self::requireFormdata();

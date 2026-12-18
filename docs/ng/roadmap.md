@@ -27,7 +27,7 @@ Besides these, NG must be able to do everything classic u5CMS is documented to d
 | Further picture formats and correct media types on upload | The upload stores PNG, GIF, WebP, BMP and AVIF pictures as JPG; verified for PNG | 1.5 |
 | Files that only signed-in visitors can fetch | To be specified | 1.5 |
 | Backup and restore from the NG backend | The update writes a backup before it converts data; backup and restore otherwise open the classic dialogs | 1.5 |
-| Mailings and settings in the NG backend | Open the classic dialogs. Rename and Copy are dialogs of the NG backend in 1.0.0-alpha.6 (`tests/ng-backend-rename-copy.py`) | 1.6 |
+| Settings, backups and the import from a spreadsheet in the NG backend | Open the classic dialogs. Rename and Copy are dialogs of the NG backend in 1.0.0-alpha.6; the message to the senders of a form is part of Form data in builds of `main` after it (`tests/ng-formdata-message.py`) | 1.6 |
 | A handbook written and checked for NG | Started: installation, update, backend, small screens. The reference pages for forms, mail, accounts and maintenance are being replaced. [Handbook](../README.md) | Every version |
 | A backend that uses the screen economically | Editor, form data and system reviewed: one line per object, syntax helpers that fold away, 24 px controls. [Backend](backend.md#work-on-a-small-screen) | Every version |
 | Preview and source point at each other; a picture dropped on or pasted into the source becomes an image object | Done. [Backend](backend.md#find-the-place-and-add-a-picture-without-leaving-the-text) | 1.0 |

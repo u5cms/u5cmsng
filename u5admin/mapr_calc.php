@@ -10,9 +10,6 @@ padding:7px;
 }
 </style>
 <body style="font-size:14px" id="srcbody">
-<script>
-document.write('<!--'+unescape(location.href)+'-->');
-</script>
 <?php
 require('mailrenderfunctions.inc.php');
 

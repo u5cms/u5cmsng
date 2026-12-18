@@ -7,7 +7,6 @@
 <body style="font-size:12px">
 <input type="hidden" id="afield" />
 <script>
-document.write('<!--'+unescape(location.href)+'-->');
 
 function teleinsert(thevar) {
 if(document.getElementById('afield').value=='')alert('Please place your cursor in the mail form at the position where you want to insert this variable before clicking the variable.');

@@ -1,6 +1,6 @@
 # Send personalised serial mail from form records
 
-[Email delivery](email.md) · [Documentation home](README.md)
+[Email delivery](email.md) · [Documentation home](README.md) · In the NG backend: [A message to the people who sent a form](ng/message-to-senders.md)
 
 ## Summary
 

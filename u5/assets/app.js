@@ -12,7 +12,7 @@
       links: 'Links', code: 'Code', special: 'Special', all: 'All', filter: 'Filter by name or title…', archived: 'Archive', newObj: 'New',
       forms: 'Form data', system: 'System', classic: 'Classic backend', logout: 'Sign out', site: 'Website', quick: 'Open… (Ctrl+K)',
       save: 'Save', saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved changes', view: 'View page', preview: 'Preview', versions: 'Versions',
-      more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', renameOf: 'Rename {n}', copyOf: 'Copy {n}', newName: 'New name', renameLinks: 'Also change the name wherever the object is used', renameDo: 'Rename', copyDo: 'Copy', renameHelp: 'Files, versions and references go with the object.', copyHelp: 'The copy gets the texts, settings and files of the object.', nameOther: 'Choose another name: a–z, 0–9, 4 to 20 characters, ! only in front.', nameTaken: 'The name {n} is in use.', working: 'Working…', noAnswer: 'The server gave no usable answer. Nothing was changed, or the change can be resumed: see More › Rename again.', renamed: '{a} is now {b}', copied: '{a} copied to {b}', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
+      more: 'More', upload: 'Upload / replace file…', uploadPick: 'Choose file', uploadPickMany: 'Choose pictures', uploadDrop: 'or drop it here', uploadLang: 'Language version of the file', uploadMain: 'main version', uploading: 'Uploading…', uploaded: 'Uploaded', uploadFailed: 'The file was not accepted.', uploadNoForm: 'The upload form of the classic backend did not answer. Are you still signed in?', uploadClassic: 'Classic upload dialog (keep original file names, sort albums)', deleteFile: 'Delete file', deleteFileAsk: 'Delete {f}? Pages that show this file will miss it.', fileDeleted: 'File deleted', usedIn: '{n} is used in', usedNowhere: 'No page, navigation or other object refers to it.', rename: 'Rename…', mailBtn: 'Message', mailTitle: 'Write to the people who sent these records', mailTo: 'One message for each of {n} records of {form}', mailAddresses: '{n} different addresses in {f}', mailRepeated: 'Used more than once: {n}. Such an address gets the message once per record.', mailNoAddress: 'Records without an address: {n}.', mailPaced: 'This site sends {n} per call of its mail queue.', mailJobs: 'Message', mailNew: 'New message', mailDraft: 'draft', mailTested: 'tested', mailSentOn: 'sent {d}', mailFrom: 'From', mailToField: 'To', mailCopies: 'Copies (Cc, Bcc) with every message', mailSubject: 'Subject', mailMessage: 'Text', mailVars: 'Insert an answer:', mailSyntax: '[field] puts in the answer. [field|value|text] puts in the text if the answer is that value. A line break stays a line break.', mailTest: 'Test', mailSend: 'Send…', mailSendN: 'Send {n} messages', mailSendHelp: 'Save and test first. A change needs a new test.', mailSendAsk: 'Send {n} messages to the senders of {form}?', mailSendWarn: 'This cannot be taken back.', mailSkipped: '{n} records with an error get nothing.', mailDeleteAsk: 'Delete this message?', mailTestOk: 'Tested, nothing sent: {n} of {m} messages are ready.', mailWasSent: '{n} messages sent.', mailQueued: 'Handed to the mail queue of the site: {n} messages go out step by step.', mailRecordNo: 'Message {n}', mailRecipients: '{n} recipients', mailSentNote: 'Sent {d} by {who} to {n} recipients. A sent message cannot be changed.', mailCopy: 'Use as a new message', mailPrev: 'Previous record', mailNext: 'Next record', mailPos: '{n} of {m} · record {id}', mailBody: 'The message as it goes out', mailBad_from: 'The sender is not a valid address.', mailBad_to: 'The recipient is not a valid address.', mailBad_subject: 'The subject is too short.', mailBad_message: 'The text is too short.', renameOf: 'Rename {n}', copyOf: 'Copy {n}', newName: 'New name', renameLinks: 'Also change the name wherever the object is used', renameDo: 'Rename', copyDo: 'Copy', renameHelp: 'Files, versions and references go with the object.', copyHelp: 'The copy gets the texts, settings and files of the object.', nameOther: 'Choose another name: a–z, 0–9, 4 to 20 characters, ! only in front.', nameTaken: 'The name {n} is in use.', working: 'Working…', noAnswer: 'The server gave no usable answer. Nothing was changed, or the change can be resumed: see More › Rename again.', renamed: '{a} is now {b}', copied: '{a} copied to {b}', copy: 'Copy…', whereused: 'Where is it used…', archive: 'Move to archive',
       makeHome: 'Make this the homepage', makeHomeConfirm: '«{name}» becomes the page at the address of the site; the page that is the homepage now stays a normal page.', saveFirst: 'Save your changes first.', unarchive: 'Take out of archive', del: 'Delete…', content: 'Content', meta: 'Metadata', access: 'Access', codeMode: 'Code', visualMode: 'Visual',
       insertObject: 'Insert object…', picUploading: 'Creating the image object {name}…', picDone: 'Picture stored as {name} and put into the text', notation: 'Notation of the texts', notClassic: 'classic', notNgText: 'Texts are written in the NG notation: Markdown, [[name]] for objects, named blocks. They are stored compiled, so pages and the classic backend read them as before.',
       notClassicText: 'Texts are edited in the classic notation.', notUseClassic: 'Edit in the classic notation', notUseNg: 'Edit in the NG notation', notHelp: 'The notation', notRest: '{n} texts keep a part in a :::classic block: {list}', check: 'Site check', ckAgain: 'Check again', ckRunning: 'Reading every object…', ckScope: '{n} objects · {l} · {ms} ms', ckAll: 'All', ckClean: 'Nothing to report: no lost references, no missing files, every page can be reached.',
@@ -46,7 +46,7 @@
       links: 'Links', code: 'Code', special: 'Spezial', all: 'Alle', filter: 'Nach Name oder Titel filtern…', archived: 'Archiv', newObj: 'Neu',
       forms: 'Formulardaten', system: 'System', classic: 'Klassisches Backend', logout: 'Abmelden', site: 'Website', quick: 'Öffnen… (Ctrl+K)',
       save: 'Speichern', saved: 'Gespeichert', saving: 'Speichert…', unsaved: 'Ungespeicherte Änderungen', view: 'Seite ansehen', preview: 'Vorschau', versions: 'Versionen',
-      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', renameOf: '{n} umbenennen', copyOf: '{n} kopieren', newName: 'Neuer Name', renameLinks: 'Den Namen auch überall ändern, wo das Objekt verwendet wird', renameDo: 'Umbenennen', copyDo: 'Kopieren', renameHelp: 'Dateien, Versionen und Verweise gehen mit dem Objekt.', copyHelp: 'Die Kopie erhält Texte, Einstellungen und Dateien des Objekts.', nameOther: 'Anderen Namen wählen: a–z, 0–9, 4 bis 20 Zeichen, ! nur vorn.', nameTaken: 'Der Name {n} ist vergeben.', working: 'In Arbeit…', noAnswer: 'Der Server gab keine brauchbare Antwort. Es wurde nichts geändert, oder die Änderung lässt sich fortsetzen: nochmals Mehr › Umbenennen.', renamed: '{a} heisst jetzt {b}', copied: '{a} nach {b} kopiert', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
+      more: 'Mehr', upload: 'Datei hochladen / ersetzen…', uploadPick: 'Datei wählen', uploadPickMany: 'Bilder wählen', uploadDrop: 'oder hierher ziehen', uploadLang: 'Sprachversion der Datei', uploadMain: 'Hauptversion', uploading: 'Lädt hoch…', uploaded: 'Hochgeladen', uploadFailed: 'Die Datei wurde nicht angenommen.', uploadNoForm: 'Das Upload-Formular des klassischen Backends hat nicht geantwortet. Bist du noch angemeldet?', uploadClassic: 'Klassischer Upload-Dialog (Originaldateinamen behalten, Alben sortieren)', deleteFile: 'Datei löschen', deleteFileAsk: '{f} löschen? Seiten, die diese Datei zeigen, finden sie dann nicht mehr.', fileDeleted: 'Datei gelöscht', usedIn: '{n} wird verwendet in', usedNowhere: 'Keine Seite, Navigation oder anderes Objekt verweist darauf.', rename: 'Umbenennen…', mailBtn: 'Nachricht', mailTitle: 'Den Absendern dieser Datensätze schreiben', mailTo: 'Eine Nachricht für jeden der {n} Datensätze von {form}', mailAddresses: '{n} verschiedene Adressen in {f}', mailRepeated: 'Mehrfach verwendet: {n}. Eine solche Adresse erhält die Nachricht einmal pro Datensatz.', mailNoAddress: 'Datensätze ohne Adresse: {n}.', mailPaced: 'Diese Site versendet {n} pro Aufruf ihrer Mail-Warteschlange.', mailJobs: 'Nachricht', mailNew: 'Neue Nachricht', mailDraft: 'Entwurf', mailTested: 'getestet', mailSentOn: 'gesendet {d}', mailFrom: 'Von', mailToField: 'An', mailCopies: 'Kopien (Cc, Bcc) mit jeder Nachricht', mailSubject: 'Betreff', mailMessage: 'Text', mailVars: 'Antwort einsetzen:', mailSyntax: '[feld] setzt die Antwort ein. [feld|wert|text] setzt den Text ein, wenn die Antwort diesem Wert entspricht. Ein Zeilenumbruch bleibt ein Zeilenumbruch.', mailTest: 'Testen', mailSend: 'Senden…', mailSendN: '{n} Nachrichten senden', mailSendHelp: 'Zuerst speichern und testen. Eine Änderung braucht einen neuen Test.', mailSendAsk: '{n} Nachrichten an die Absender von {form} senden?', mailSendWarn: 'Das lässt sich nicht zurücknehmen.', mailSkipped: '{n} Datensätze mit Fehler erhalten nichts.', mailDeleteAsk: 'Diese Nachricht löschen?', mailTestOk: 'Getestet, nichts gesendet: {n} von {m} Nachrichten sind bereit.', mailWasSent: '{n} Nachrichten gesendet.', mailQueued: 'An die Mail-Warteschlange der Site übergeben: {n} Nachrichten gehen schrittweise hinaus.', mailRecordNo: 'Nachricht {n}', mailRecipients: '{n} Empfänger', mailSentNote: 'Gesendet {d} von {who} an {n} Empfänger. Eine gesendete Nachricht lässt sich nicht ändern.', mailCopy: 'Als neue Nachricht verwenden', mailPrev: 'Vorheriger Datensatz', mailNext: 'Nächster Datensatz', mailPos: '{n} von {m} · Datensatz {id}', mailBody: 'Die Nachricht, wie sie hinausgeht', mailBad_from: 'Der Absender ist keine gültige Adresse.', mailBad_to: 'Der Empfänger ist keine gültige Adresse.', mailBad_subject: 'Der Betreff ist zu kurz.', mailBad_message: 'Der Text ist zu kurz.', renameOf: '{n} umbenennen', copyOf: '{n} kopieren', newName: 'Neuer Name', renameLinks: 'Den Namen auch überall ändern, wo das Objekt verwendet wird', renameDo: 'Umbenennen', copyDo: 'Kopieren', renameHelp: 'Dateien, Versionen und Verweise gehen mit dem Objekt.', copyHelp: 'Die Kopie erhält Texte, Einstellungen und Dateien des Objekts.', nameOther: 'Anderen Namen wählen: a–z, 0–9, 4 bis 20 Zeichen, ! nur vorn.', nameTaken: 'Der Name {n} ist vergeben.', working: 'In Arbeit…', noAnswer: 'Der Server gab keine brauchbare Antwort. Es wurde nichts geändert, oder die Änderung lässt sich fortsetzen: nochmals Mehr › Umbenennen.', renamed: '{a} heisst jetzt {b}', copied: '{a} nach {b} kopiert', copy: 'Kopieren…', whereused: 'Wo wird es verwendet…', archive: 'Ins Archiv verschieben',
       makeHome: 'Zur Startseite machen', makeHomeConfirm: '«{name}» wird die Seite unter der Adresse der Site; die bisherige Startseite bleibt eine normale Seite.', saveFirst: 'Zuerst die Änderungen speichern.', unarchive: 'Aus dem Archiv holen', del: 'Löschen…', content: 'Inhalt', meta: 'Metadaten', access: 'Zugriff', codeMode: 'Code', visualMode: 'Visuell',
       insertObject: 'Objekt einfügen…', picUploading: 'Bildobjekt {name} wird angelegt…', picDone: 'Bild als {name} gespeichert und in den Text gesetzt', notation: 'Schreibweise der Texte', notClassic: 'klassisch', notNgText: 'Texte werden in der NG-Schreibweise geschrieben: Markdown, [[name]] für Objekte, benannte Blöcke. Gespeichert werden sie übersetzt, Seiten und das klassische Backend lesen sie wie bisher.',
       notClassicText: 'Texte werden in der klassischen Schreibweise bearbeitet.', notUseClassic: 'In klassischer Schreibweise bearbeiten', notUseNg: 'In NG-Schreibweise bearbeiten', notHelp: 'Die Schreibweise', notRest: '{n} Texte behalten einen Teil in einem :::classic-Block: {list}', check: 'Prüfung', ckAgain: 'Erneut prüfen', ckRunning: 'Alle Objekte werden gelesen…', ckScope: '{n} Objekte · {l} · {ms} ms', ckAll: 'Alle', ckClean: 'Nichts zu melden: keine verlorenen Verweise, keine fehlenden Dateien, jede Seite ist erreichbar.',
@@ -986,11 +986,13 @@
       var search = h('input', { type: 'search', id: 'recsearch', placeholder: t('recSearch'), 'aria-label': t('recSearch') }); search.value = F.q;
       search.addEventListener('input', function () { clearTimeout(F.timer); F.timer = setTimeout(function () { if (search.value.trim() !== F.q) { F.q = search.value.trim(); loadRecords(true); } }, 250); });
       main.appendChild(h('div', { class: 'ed-bar' }, h('h1', {}, F.form, h('small', { id: 'reccount', 'data-find': F.q, 'data-with': r.with || '', text: F.total + ' ' + t('records') + (r.with ? ' · ' + t('recMatched', { n: r.matched, form: r.with, by: r.by.replace('_mandatory', '*') }) : '') })), h('span', { class: 'spacer' }), search, sel, withSel,
-        h('button', { id: 'recsummary', class: F.summary ? 'on' : '', 'aria-pressed': F.summary ? 'true' : 'false', text: t('recSummary'), onclick: function () { F.summary = !F.summary; loadRecords(true); } }),
+        h('button', { id: 'recsummary', class: F.summary ? 'on' : '', 'aria-pressed': F.summary ? 'true' : 'false', text: t('recSummary'), onclick: function () { F.summary = !F.summary; if (F.summary) M.on = false; loadRecords(true); } }),
+        h('button', { id: 'recmail', class: M.on ? 'on' : '', 'aria-pressed': M.on ? 'true' : 'false', title: t('mailTitle'), text: t('mailBtn'), onclick: function () { M.on = !M.on; if (M.on) F.summary = false; loadRecords(true); } }),
         h('a', { class: 'btn', href: '../index.php?c=' + encodeURIComponent(F.form), target: '_blank', rel: 'noopener', text: t('view') }),
         h('a', { class: 'btn', id: 'csvexport', href: 'api.php?a=records&format=csv&form=' + encodeURIComponent(F.form) + '&status=' + encodeURIComponent(F.status) + '&find=' + encodeURIComponent(F.q) + '&with=' + encodeURIComponent(F.with), download: '', title: t('csvTitle'), text: t('csv') }),
         h('a', { class: 'btn', href: '../u5admin/formdata.php', target: '_blank', rel: 'noopener', text: t('exportCsv') })));
       if (typing) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
+      if (M.on && !F.summary) { main.appendChild(mailView()); return; }
       if (!F.total) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: t('recNone') }))); return; }
       if (F.summary) { main.appendChild(summaryView(r.summary)); return; }
       var table = h('table', { class: 'records' }), head = h('tr', {}, h('th', { text: '#' }), h('th', { text: t('recStatus') }), h('th', { text: t('notes') }), h('th', { text: t('sent') }), h('th', { text: t('user') }), F.cols.map(function (c) { return h('th', { text: c.replace('_mandatory', '*') }); }));
@@ -1026,6 +1028,146 @@
       main.appendChild(h('div', { class: 'tablewrap' }, table));
       if (F.rows.length < F.total) main.appendChild(h('p', { class: 'center' }, h('button', { text: t('loadMore') + ' (' + F.rows.length + '/' + F.total + ')', onclick: function () { loadRecords(false); } })));
     });
+  }
+
+  // ---- a message to the senders: one e-mail per chosen record, with its answers in it
+  var M = { on: false, job: null, n: 1, info: null, result: null, dirty: false, last: 'message', timer: 0, form: '' };
+  function mailSel() { return { form: F.form, status: F.status, find: F.q }; }
+  function mailBlank() { return { id: 0, subject: '', from: '', to: M.info && M.info.mailField ? '[' + M.info.mailField + ']' : '', cc: '', bcc: '', message: '', saved: 0, tested: false, sent: 0, sentTo: [] }; }
+  function mailView() {
+    var wrap = h('div', { class: 'mailing', id: 'mailing' });
+    if (M.form !== F.form) { M.form = F.form; M.job = null; M.result = null; M.dirty = false; M.n = 1; }
+    api('mailing', mailSel()).then(function (r) {
+      if (!r.ok) { wrap.appendChild(h('p', { class: 'bad', text: r.error })); return; }
+      M.info = r; if (!M.job) M.job = mailBlank(); if (M.n > r.total) M.n = 1;
+      mailDraw(wrap);
+    });
+    return wrap;
+  }
+  function mailRedraw() { var w = document.getElementById('mailing'); if (w) { w.innerHTML = ''; mailDraw(w); } }
+  function mailReload() { api('mailing', mailSel()).then(function (r) { if (r.ok) { M.info = r; mailRedraw(); } }); }
+  function mailDraw(wrap) {
+    var info = M.info, job = M.job, locked = job.sent > 0;
+    var facts = [t('mailTo', { n: info.total, form: F.form })];
+    if (info.mailField) facts.push(t('mailAddresses', { n: info.addresses, f: info.mailField }));
+    var repeated = Object.keys(info.repeated || {});
+    var head = h('p', { class: 'mail-facts', id: 'mailfacts' }, facts.join(' · '));
+    if (repeated.length) head.appendChild(h('span', { class: 'warn', id: 'mailrepeated', title: repeated.join(', '), text: ' ' + t('mailRepeated', { n: repeated.length }) }));
+    if (info.withoutAddress) head.appendChild(h('span', { class: 'warn', text: ' ' + t('mailNoAddress', { n: info.withoutAddress }) }));
+    if (info.paced) head.appendChild(h('span', { class: 'muted', text: ' ' + t('mailPaced', { n: info.paced }) }));
+    wrap.appendChild(head);
+
+    var pick = h('select', { id: 'mailjobs', 'aria-label': t('mailJobs') }, h('option', { value: '0', text: t('mailNew') }), info.jobs.map(function (j) {
+      return h('option', { value: String(j.id), text: '#' + j.id + ' ' + j.subject + ' · ' + (j.sent ? t('mailSentOn', { d: time(j.sent) }) + (j.queue && !j.queue.done ? ' (' + j.queue.sent + '/' + j.queue.of + ')' : '') : (j.tested ? t('mailTested') : t('mailDraft'))) });
+    }));
+    pick.value = String(job.id || 0);
+    pick.addEventListener('change', function () {
+      if (M.dirty && !window.confirm(t('confirmLeave'))) { pick.value = String(job.id || 0); return; }
+      M.result = null; M.dirty = false;
+      if (pick.value === '0') { M.job = mailBlank(); mailRedraw(); return; }
+      api('mailjob', { id: pick.value }).then(function (r) { if (!r.ok) return toast(r.error, true); M.job = r.job; mailRedraw(); });
+    });
+
+    var inputs = {};
+    function field(key, label, big, hint) {
+      var el = big ? h('textarea', { rows: '12', id: 'mail-' + key }) : h('input', { type: 'text', id: 'mail-' + key, placeholder: hint || '' });
+      el.value = job[key] || ''; el.readOnly = locked;
+      el.addEventListener('input', function () { job[key] = el.value; M.dirty = true; job.tested = false; M.result = null; buttons(); clearTimeout(M.timer); M.timer = setTimeout(preview, 300); });
+      el.addEventListener('focus', function () { M.last = key; });
+      inputs[key] = el;
+      return h('label', {}, h('span', { text: label }), el);
+    }
+    var vars = h('div', { class: 'mail-vars', id: 'mailvars' }, h('span', { class: 'muted', text: t('mailVars') + ' ' }), info.variables.map(function (v) {
+      return h('button', { type: 'button', class: 'chip', text: '[' + v + ']', disabled: locked ? 'disabled' : null, onclick: function () {
+        var el = inputs[M.last] || inputs.message, a = el.selectionStart, b = el.selectionEnd, ins = '[' + v + ']';
+        el.value = el.value.slice(0, a) + ins + el.value.slice(b); el.focus(); el.setSelectionRange(a + ins.length, a + ins.length);
+        el.dispatchEvent(new Event('input'));
+      } });
+    }));
+    var more = h('details', { class: 'mail-copies' }, h('summary', { text: t('mailCopies') }), field('cc', 'Cc'), field('bcc', 'Bcc'));
+    if (job.cc || job.bcc) more.open = true;
+    var bar = h('div', { class: 'mail-bar' });
+    function buttons() {
+      bar.innerHTML = '';
+      if (locked) { bar.appendChild(h('span', { class: 'muted', id: 'mailsentnote', text: t('mailSentNote', { d: time(job.sent), who: job.sentBy, n: job.sentTo.length }) })); bar.appendChild(h('button', { id: 'mailcopy', text: t('mailCopy'), onclick: function () { var c = mailBlank(); ['subject', 'from', 'to', 'cc', 'bcc', 'message'].forEach(function (k) { c[k] = job[k]; }); M.job = c; M.dirty = true; M.result = null; mailRedraw(); } })); return; }
+      bar.appendChild(h('button', { id: 'mailsave', class: 'primary', text: t('save'), disabled: M.dirty || !job.id ? null : 'disabled', onclick: function () { mailSave(); } }));
+      bar.appendChild(h('button', { id: 'mailtest', text: t('mailTest'), disabled: info.total ? null : 'disabled', onclick: function () { mailRun(false); } }));
+      var ready = job.tested && !M.dirty && M.result && M.result.ok > 0;
+      bar.appendChild(h('button', { id: 'mailsend', class: 'danger', text: ready ? t('mailSendN', { n: M.result.ok }) : t('mailSend'), disabled: ready ? null : 'disabled', title: ready ? '' : t('mailSendHelp'), onclick: function () {
+        dialog(t('mailSendAsk', { n: M.result.ok, form: F.form }), t('mailSendWarn') + (M.result.errors.length ? ' ' + t('mailSkipped', { n: M.result.errors.length }) : ''), [{ label: t('cancel') }, { label: t('mailSendN', { n: M.result.ok }), danger: true, action: function () { mailRun(true); } }]);
+      } }));
+      if (job.id) bar.appendChild(h('button', { id: 'maildelete', text: t('delete'), onclick: function () { if (!window.confirm(t('mailDeleteAsk'))) return; api('maildelete', null, { id: job.id }).then(function (r) { if (!r.ok) return toast(r.error, true); M.job = null; M.dirty = false; M.result = null; loadRecords(true); }); } }));
+    }
+    var result = h('div', { class: 'mail-result', id: 'mailresult' });
+    function showResult() {
+      result.innerHTML = ''; var r = M.result; if (!r) return;
+      if (r.fatal) { result.appendChild(h('p', { class: 'bad', text: r.fatal })); return; }
+      result.appendChild(h('p', { class: r.errors.length ? 'warn' : 'good', id: 'mailverdict', text: r.queued ? t('mailQueued', { n: r.total }) : (r.sent ? t('mailWasSent', { n: r.ok }) : t('mailTestOk', { n: r.ok, m: r.total })) }));
+      if (r.errors.length) result.appendChild(h('ul', { class: 'mail-errors', id: 'mailerrors' }, r.errors.map(function (e) { return h('li', { text: t('mailRecordNo', { n: e.n }) + ': ' + e.text }); })));
+      if (r.recipients.length) result.appendChild(h('details', {}, h('summary', { text: t('mailRecipients', { n: r.recipients.length }) }), h('p', { class: 'mono', id: 'mailrecipients', text: r.recipients.join(', ') })));
+    }
+    function mailSave() {
+      return api('mailsave', null, { id: job.id, subject: job.subject, from: job.from, to: job.to, cc: job.cc, bcc: job.bcc, message: job.message, saved: job.saved }).then(function (r) {
+        if (!r.ok) { toast(r.error, true); return false; }
+        M.job = r.job; M.dirty = false; toast(t('saved')); mailReload(); return true;
+      });
+    }
+    function mailRun(send) {
+      var go = M.dirty || !job.id ? mailSave() : Promise.resolve(true);
+      go.then(function (saved) {
+        if (!saved) return;
+        var body = mailSel(); body.id = M.job.id; if (send) { body.send = 1; body.expect = M.result ? M.result.total : 0; }
+        result.innerHTML = ''; result.appendChild(h('p', { class: 'muted', text: t('working') }));
+        api('mailrun', null, body).then(function (r) {
+          if (!r.ok) { M.result = { fatal: r.error }; showResult(); return; }
+          fetch(r.url, { credentials: 'same-origin' }).then(function (x) { return x.text(); }).then(function (text) {
+            var res = { total: r.total, ok: 0, errors: [], recipients: [], sent: send, queued: /will be sent not at once/.test(text) };
+            var limit = /ERROR: Nothing will be sent[^<]*/.exec(text), forbidden = /alert\("forbidden"\)/.test(text);
+            if (limit || forbidden) res.fatal = limit ? limit[0].replace(/&#\d+;/g, '#') : t('noAnswer');
+            text.replace(/getElementById\('(errors|recipients)'\)\.innerHTML\+='<div[^>]*>&#9993;(\d+):&nbsp;(.*?)<\/script>/g, function (all, kind, n, rest) {
+              var plain = rest.replace(/'\+'/g, '').replace(/<\/div>'$/, '').replace(/'$/, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+              if (kind === 'errors') res.errors.push({ n: parseInt(n, 10), text: plain }); else res.recipients.push(plain);
+              return all;
+            });
+            res.ok = res.queued ? r.total : res.recipients.length;
+            if (!res.fatal && !res.queued && !res.ok && !res.errors.length) res.fatal = t('noAnswer');
+            M.result = res;
+            api('mailjob', { id: M.job.id }).then(function (j) { if (j.ok) M.job = j.job; mailReload(); });
+          }).catch(function () { M.result = { fatal: t('noAnswer') }; showResult(); });
+        });
+      });
+    }
+
+    var pv = h('div', { class: 'mail-preview', id: 'mailpreview' });
+    function preview() {
+      if (!info.total) { pv.innerHTML = ''; pv.appendChild(h('p', { class: 'muted', text: t('recNone') })); return; }
+      api('mailpreview', null, { form: F.form, status: F.status, find: F.q, n: M.n, job: job }).then(function (r) {
+        if (!r.ok) { pv.innerHTML = ''; pv.appendChild(h('p', { class: 'bad', text: r.error })); return; }
+        var m = r.mail, bad = function (k) { return m.problems.indexOf(k) >= 0 ? 'bad' : ''; };
+        pv.innerHTML = '';
+        pv.appendChild(h('div', { class: 'mail-nav' },
+          h('button', { id: 'mailprev', text: '‹', 'aria-label': t('mailPrev'), disabled: r.n > 1 ? null : 'disabled', onclick: function () { M.n = r.n - 1; preview(); } }),
+          h('span', { id: 'mailpos', text: t('mailPos', { n: r.n, m: r.total, id: m.id }) }),
+          h('button', { id: 'mailnext', text: '›', 'aria-label': t('mailNext'), disabled: r.n < r.total ? null : 'disabled', onclick: function () { M.n = r.n + 1; preview(); } })));
+        var dl = h('dl', { class: 'mail-head' });
+        [['From', (m.name ? m.name + ' ' : '') + '<' + m.from + '>', bad('from')], ['To', m.to, bad('to')], ['Cc', m.cc, ''], ['Bcc', m.bcc, ''], ['Subject', m.subject, bad('subject')]].forEach(function (x) {
+          if (!x[1] && (x[0] === 'Cc' || x[0] === 'Bcc')) return;
+          dl.appendChild(h('dt', { text: x[0] })); dl.appendChild(h('dd', { class: x[2], id: 'mailpv-' + x[0].toLowerCase(), text: x[1] || '—' }));
+        });
+        pv.appendChild(dl);
+        if (m.problems.length) pv.appendChild(h('p', { class: 'bad', id: 'mailproblems', text: m.problems.map(function (k) { return t('mailBad_' + k); }).join(' ') }));
+        var frame = h('iframe', { class: 'mail-body', id: 'mailbody', sandbox: '', title: t('mailBody') });
+        frame.srcdoc = '<!doctype html><meta charset="utf-8"><body style="font:14px/1.5 system-ui,sans-serif;margin:10px;color:#222">' + m.body + '</body>';
+        pv.appendChild(frame);
+      });
+    }
+
+    wrap.appendChild(h('div', { class: 'mail-cols' },
+      h('div', { class: 'form mail-edit' }, h('label', {}, h('span', { text: t('mailJobs') }), pick),
+        field('from', t('mailFrom'), false, 'Name <name@example.org>'), field('to', t('mailToField'), false, '[youremail*]'), more, field('subject', t('mailSubject')), field('message', t('mailMessage'), true),
+        vars, h('small', { class: 'muted', text: t('mailSyntax') }), bar, result),
+      pv));
+    buttons(); showResult(); preview();
   }
 
   // What the records say, field by field: bars for a field with few different answers, figures for numbers.

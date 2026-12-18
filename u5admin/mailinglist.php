@@ -6,7 +6,6 @@
 <?php require('backendcss.php'); ?></head>
 <body>
 <script>
-document.write('<!--'+unescape(location.href)+'-->');
 </script>
 <button onclick="cf=prompt('Beginning a new mailjob. Please enter the subject (may be changed later):','');if(cf)location.replace('mailnew.php?y='+encodeURIComponent(cf)+'&n=<?php echo $_GET['n']?>&t=<?php echo $_GET['t'] ?>')">new mailjob &#19904;</button>
 <?php 
