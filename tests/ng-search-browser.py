@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""
+The search of the site as a visitor uses it: found whatever the capitals and
+accents, a proposal for a misspelt word, phrases, and the place of the hit
+shown on the page it leads to.
+
+    python3 tests/ng-search-browser.py NG_URL [SHOTS_DIR]
+
+NG_URL is a scratch installation with the standard seed (German as first
+language) and the backend account Temp (the test switches the texts to the
+NG notation and back). The page it creates starts with "zzt" and is deleted at the end.
+"""
+import os, re, sys, time
+from playwright.sync_api import sync_playwright
+
+BASE = sys.argv[1].rstrip('/')
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+checks = []
+def ok(name, cond, detail=''):
+    checks.append((name, bool(cond)))
+    print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
+
+tag = str(int(time.time()))[-5:]
+letters = ''.join(chr(97 + int(d)) for d in tag)
+PAGE = 'zztsearch' + tag
+WORD, HIDDEN = 'Velounterstand' + letters, 'Murmeltier' + letters
+source = "# Reisebericht\n" + "\n\n".join("Absatz %d: Wir wanderten weiter durch das Tal und sahen viele Dinge." % i for i in range(1, 40)) \
+    + f"\n\nGanz unten gab es Crème brûlée in Zürich beim {WORD}, dazu Kaffee.\n\n:::details Was wir sahen\nEin {HIDDEN} pfiff.\n:::\n"
+post = """([a,b])=>fetch('api.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify(b)}).then(r=>r.json())"""
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    ctx = browser.new_context(viewport={'width': 1360, 'height': 800}, locale='en-GB')
+    page = ctx.new_page()
+    page.goto(BASE + '/u5/'); page.fill('input[name=u]', 'Temp'); page.fill('input[name=p]', 'FirstPassword7'); page.click('button[type=submit]')
+    page.wait_for_selector('.objects li.on', timeout=15000)
+    notation0 = page.evaluate("fetch('api.php?a=boot',{credentials:'same-origin'}).then(r=>r.json()).then(j=>j.notation)")
+    if notation0 != 'ng': page.evaluate(post, ['notation', {'to': 'ng'}]); page.reload(); page.wait_for_selector('.objects li.on', timeout=15000)
+    page.evaluate(post, ['create', {'name': PAGE, 'typ': 'p'}])
+    page.goto(BASE + '/u5/?edit=' + PAGE); page.wait_for_selector('#code', timeout=15000)
+    page.fill('#code', source); page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+
+    anon = browser.new_context(viewport={'width': 1200, 'height': 700}, locale='de-CH'); ap = anon.new_page(); errors = []
+    ap.on('pageerror', lambda e: errors.append(str(e)))
+    def search(q):       # through the search field of the site, as a visitor types it
+        ap.goto(BASE + '/index.php?c=start&l=de'); ap.wait_for_selector('#content', timeout=15000)
+        ap.fill('form[name=fsearch] input[name=q]', q); ap.locator('form[name=fsearch] input[name=q]').press('Enter')
+        ap.wait_for_url('**c=_search**', timeout=15000); ap.wait_for_selector('#content', timeout=15000)
+        text = re.sub(r'\s+', ' ', ap.locator('#content').inner_text())
+        return {'hit': ap.locator('#content a[href*="c=%s"]' % PAGE).count() > 0, 'none': 'Keine Treffer' in text, 'proposal': 'Vorschlag' in text, 'text': text[-320:]}
+
+    r = search(WORD)
+    ok('a word of a page saved a moment ago is found, with the sentence it stands in', r['hit'] and not r['none'] and 'beim ' + WORD in r['text'], r)
+    r = search(WORD.lower())
+    ok('capitals and small letters count as the same', r['hit'] and not r['none'], r)
+    r = search('creme brulee ' + WORD)
+    ok('typed without accents, words with accents are found', r['hit'] and not r['none'], r)
+    r = search('zurich ' + WORD)
+    ok('typed without the umlaut, the word with the umlaut is found', r['hit'] and not r['none'], r)
+    r = search(WORD + ' Giraffe' + letters)
+    ok('of two words both must be on the page for a full hit', r['none'] or 'teilweise' in r['text'] or not r['hit'], r)
+    r = search('"Crème brûlée in Zürich"')
+    ok('words in quotation marks are found (whether their order must match is not checked here)', r['hit'] and not r['none'], r)
+    wrong = WORD.replace('unterstand', 'unterstant')
+    r = search(wrong)
+    ok('a misspelt word: no hit, and the proposal of the word that was meant, with its page', r['none'] and r['proposal'] and r['hit'] and WORD in r['text'], r)
+    if SHOTS: os.makedirs(SHOTS, exist_ok=True); ap.screenshot(path=os.path.join(SHOTS, 'search-proposal.png'))
+
+    # ---- from the hit to the place on the page
+    search(WORD); ap.locator('#content a[href*="c=%s"]' % PAGE).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(1800)
+    mark = ap.locator('span.hitshilite', has_text=WORD)
+    ok('the page a hit leads to marks the word', mark.count() >= 1 and mark.first.evaluate("e => getComputedStyle(e).backgroundColor") != 'rgba(0, 0, 0, 0)', ap.url)
+    box = mark.first.bounding_box() if mark.count() else None
+    ok('and has moved to it: the marked word is in view though it stands at the end of a long page', ap.evaluate('scrollY') > 300 and box is not None and 0 <= box['y'] <= 700, [ap.evaluate('scrollY'), box])
+    if SHOTS: ap.screenshot(path=os.path.join(SHOTS, 'search-place.png'))
+    search('creme'); ap.locator('#content a[href*="c=%s"]' % PAGE).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(1800)
+    marked = ap.locator('span.hitshilite').all_inner_texts()
+    ok('searched without the accent, the word with the accent is marked on the page', any('Crème' in m for m in marked), marked[:5])
+    search(HIDDEN); ap.locator('#content a[href*="c=%s"]' % PAGE).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(1800)
+    inside = ap.locator('span.hitshilite', has_text=HIDDEN)
+    ok('a hit inside an item that opens under its title: the item is open and the word in view', inside.count() >= 1 and inside.first.is_visible(), [inside.count(), ap.url])
+
+    # ---- what the search must not find
+    page.goto(BASE + '/u5/?edit=' + PAGE); page.wait_for_selector('.ed-bar h1', timeout=15000)
+    page.locator('button.sec', has_text='Access').first.click(); page.wait_for_timeout(300); page.select_option('.form select', '1')
+    page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    r = search(WORD)
+    ok('a page taken offline is no longer found', not r['hit'], r)
+
+    anon.close()
+    page.evaluate(post, ['delete', {'name': PAGE}])
+    if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
+    ok('no JavaScript errors on the visitor pages', not errors, errors[:3])
+    browser.close()
+
+failed = [n for n, c in checks if not c]
+print(f'--- {len(checks) - len(failed)} passed, {len(failed)} failed ---')
+sys.exit(1 if failed else 0)
