@@ -73,7 +73,7 @@ The real login path is provider → `saml/login.php` → CMS login completion �
 | `$u5samlinfrontend = 'no'`, nonempty exception marker | Keep local frontend login only when the return URL contains that literal, case-sensitive substring; otherwise require SAML. The marker selects a login mechanism, not an access grant. |
 | `$u5samlautointranetenrollment = 'yes'` | Admit successfully authenticated identities to the ordinary intranet member list and provision its page/file rights. This broadens intranet admission; it does not create backend administrators. Default to `'no'` until that admission policy is intended. |
 
-The separate page-logins mechanism still applies. A public page does not become restricted merely because SAML is configured. Use [page visibility and logins](navigation.md) for that decision.
+The separate page-logins mechanism still applies. A public page does not become restricted merely because SAML is configured. Use [page visibility and logins](ng/first-page.md) for that decision.
 
 ## Operations, attributes and rollback
 

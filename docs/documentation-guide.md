@@ -31,7 +31,7 @@ Place the complete worked path before optional variants and evidence. In [Forms 
 
 ## Choose an illustration
 
-Use a cropped screenshot for a control that is easily confused with its neighbour. Show enough of the interface for readers to locate it, use invented example content and name the relevant control in the alternative text. The [first-page guide](first-page.md#write-save-and-open) shows why the round preview control and the adjacent letter **P** need separate instructions.
+Use a cropped screenshot for a control that is easily confused with its neighbour. Show enough of the interface for readers to locate it, use invented example content and name the relevant control in the alternative text. The [first-page guide](ng/first-page.md) shows why the round preview control and the adjacent letter **P** need separate instructions.
 
 Use a diagram for relationships across pages. Keep file contents and commands as selectable text. A reader should be able to complete the task with images hidden.
 

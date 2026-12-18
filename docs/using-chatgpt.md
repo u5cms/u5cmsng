@@ -10,7 +10,7 @@ With an interactive browser and an authorised editor account, ChatGPT can operat
 
 ## Make a first edit
 
-The [illustrated first-page guide](first-page.md#write-save-and-open) shows the editor controls used in this example.
+The [illustrated first-page guide](ng/first-page.md) shows the editor controls used in this example.
 
 1. Choose a practice page that you may edit. Copy its visitor URL and the address of its backend. On a root installation the backend is usually at `/u5admin/`. Choose a sentence on the page and write its replacement.
 2. Start a ChatGPT session with an interactive browser. Paste the prompt below, replacing the text in braces. When the website asks you to log in, complete the login in that browser and return control to ChatGPT.
@@ -30,7 +30,7 @@ Start each task with **“Open {backend URL} in the browser and let me complete 
 
 > Use the {source language} version of {page URL} as the master. Open the stored field for each language offered on this site. Fill gaps and retain accurate existing translations. Match the headings, lists and emphasis. Translate captions and link labels, and follow internal links to check their destination language. Save, reopen each field and check each version through the site's language selector. Report which languages you completed.
 
-A site can display its first language when another field is empty. Checking the stored field as well as the displayed page catches a missing translation that looks complete in the browser. See [Editing and formatting](editing.md).
+A site can display its first language when another field is empty. Checking the stored field as well as the displayed page catches a missing translation that looks complete in the browser. See [Editing and formatting](ng/first-page.md).
 
 ### Create an illustrated article with image enlargement
 

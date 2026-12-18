@@ -57,7 +57,7 @@ Settings `$backup_compress` and `$backup_send_mail` control compression and emai
 
 | Problem | Recovery approach |
 | --- | --- |
-| A page's text was edited incorrectly | [Compare two text versions and recover the passage](editing.md#recover-text-from-an-earlier-version) in the current editor. |
+| A page's text was edited incorrectly | [Compare two text versions and recover the passage](ng/backend.md#compare-and-recover-versions) in the current editor. |
 | A Rename stopped part-way through | Preserve the plan, resolve the reported conflict and resume the same operation. |
 | An application update must be reversed | Restore the previous matching application and private configuration; consider any data migration separately. |
 | Database and media must be restored | Use the matching backup set and check ownership, access protection and derived state afterwards. |

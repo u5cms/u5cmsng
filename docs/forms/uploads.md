@@ -39,7 +39,7 @@ Use the exact script source above. The CMS renderer adds its upload authorisatio
 
 The community centre wants a handover record with a signed checklist and a supporting document. This complete exercise uses protected files which a backend editor can retrieve. Use two authorised **backend test accounts** if both people must open the protected download links; an ordinary page-reader login alone does not grant that file access. Keep the installation's personal SELF scope for the exercise.
 
-1. In **P → new**, create `attachmentform` and `attachmentlinks`. Choose **i → Publicity status → public, no indexing** and enter `?` in each page's logins field so access requires an existing backend account. Save the source below into each page's first configured language field. The [first-page guide](../first-page.md#create-the-page) shows the exact creation controls.
+1. In **P → new**, create `attachmentform` and `attachmentlinks`. Choose **i → Publicity status → public, no indexing** and enter `?` in each page's logins field so access requires an existing backend account. Save the source below into each page's first configured language field. The [first-page guide](../ng/first-page.md) shows the exact creation controls.
 2. Confirm `$allowuseruploads = 'yes';` in this practice installation's private `config.php`, and that small PDF files are allowed by `configallowedfileextensions.php` and the host's upload limits. This example needs no public Pupload setting.
 
 ### `attachmentform`

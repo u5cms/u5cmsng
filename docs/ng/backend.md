@@ -1,6 +1,6 @@
 # The NG backend
 
-[u5CMS NG](../ng.md) · [Update an installation](upgrade.md) · [Editing pages](../editing.md)
+[u5CMS NG](../ng.md) · [Update an installation](upgrade.md) · [Editing pages](first-page.md)
 
 ## Summary
 
@@ -44,6 +44,10 @@ Choose **Visual** above the editor. Headings, bold, italic, lists and line break
 ![The visual editor showing headings and paragraphs; object references and HTML sections appear as labelled blocks.](../images/ng/visual.png)
 
 The visual editor is a view of the same source. Switching back to **Code** shows what it wrote. If a source contains spacing or closing marks that the visual editor would write differently, it asks before opening and changes nothing when you decline.
+
+## Define the homepage
+
+Open a page, choose **More** and **Make this the homepage**. The page must be public and open to indexing; the former homepage stays a normal page. Whether an account may do this follows the setting `$definehomepageRqHIADRI`, as in the classic backend (builds of `main` after 1.0.0-alpha.4; `tests/ng-handbook-first-page.py`). [Your first page](first-page.md#6-make-it-the-homepage)
 
 ## Compare and recover versions
 

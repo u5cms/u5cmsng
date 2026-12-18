@@ -1,6 +1,6 @@
 # Edit and check a site stylesheet
 
-[Documentation home](README.md) · [Editing pages](editing.md)
+[Documentation home](README.md) · [Editing pages](ng/first-page.md)
 
 ## Summary
 
@@ -10,7 +10,7 @@ Edit the stylesheet in the backend's **Code** list. A successful save updates th
 
 ## Give one paragraph a border
 
-1. Open [a practice page](first-page.md). Add the following to its source, save with **s** and open the visitor page with the **letter P**. You should see the meeting time.
+1. Open [a practice page](ng/first-page.md). Add the following to its source, save with **s** and open the visitor page with the **letter P**. You should see the meeting time.
 
    ```text
    [h:]
@@ -41,7 +41,7 @@ Edit the stylesheet in the backend's **Code** list. A successful save updates th
 
 | What you see | What to check |
 | --- | --- |
-| A conflict message appears | Keep the attempted edit. Open the current source, compare the versions and reapply the intended lines. See [Recover text from an earlier version](editing.md#recover-text-from-an-earlier-version). |
+| A conflict message appears | Keep the attempted edit. Open the current source, compare the versions and reapply the intended lines. See [Recover text from an earlier version](ng/backend.md#compare-and-recover-versions). |
 | The editor reopens with the old source | Check the object name and any save message. For older stable installations, see the 12.10.7 CSS save correction. |
 | The editor has the rule, but the export does not | Reload the export with the browser cache disabled. If the rule is still missing, check the export message and the PHP service account's write access to that site's `r/` directory and file. Make corrections in the CMS source so they survive the next export. |
 | The export has the rule, but the paragraph has no border | In the browser's developer tools, inspect the paragraph. Check its class, which stylesheet the page loaded and whether another rule overrides the border. |

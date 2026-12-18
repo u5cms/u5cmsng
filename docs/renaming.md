@@ -23,7 +23,7 @@ Save any open edits before renaming. Note the source and target names, the affec
 
 The workshop organiser has a page whose draft name should become its permanent identifier. Use a practice site for this exercise.
 
-1. Follow [Create your first page](first-page.md#create-the-page) to create `workshopdraft`. Put `[[[[Workshop meeting place]]]]` on its first line and `Meet at the library.` on its second line; save it.
+1. Follow [Create your first page](ng/first-page.md) to create `workshopdraft`. Put `[[[[Workshop meeting place]]]]` on its first line and `Meet at the library.` on its second line; save it.
 2. Create a second page, `workshopindex`, in the same language. Paste and save this complete source:
 
    ```text

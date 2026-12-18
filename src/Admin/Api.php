@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
         if (!isset($map[$action])) self::fail('Unknown action.', 404);
         if ($map[$action][0] !== $post) self::fail('Wrong request method.', 405);
@@ -121,7 +121,7 @@ final class Api
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
             'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
-            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata')]]);
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage')]]);
     }
 
     private static function listObjects(array $in): void
@@ -597,6 +597,30 @@ final class Api
         if (!mysql_query("UPDATE resources SET deleted=1 WHERE deleted!=1 AND name='" . mysql_real_escape_string($cp) . "'")) self::fail('The object could not be deleted.', 500);
         \trxlog('deleted ' . $cp);
         self::json(['ok' => true]);
+    }
+
+    /** Makes a page the homepage: the page at the address of the site, and the one shown in place of a page that cannot be shown. */
+    private static function homepage(array $in): void
+    {
+        $name = (string)($in['name'] ?? '');
+        if (!App::get()->auth()->may('definehomepage')) self::fail('Defining the homepage requires higher admin rights.', 403);
+        self::beginMutation();
+        $row = App::get()->db()->one('SELECT name, deleted, hidden, typ FROM resources WHERE name=? AND deleted!=1 ORDER BY deleted LIMIT 1', [$name]);
+        if (!$row || $row['typ'] !== 'p' || in_array($row['name'], ['', '-'], true)) self::fail('Only a page can be the homepage.', 404);
+        if ((int)$row['hidden'] !== 0) self::fail('The homepage must be public and open to indexing. Set that status first and save.', 409);
+        $n = mysql_real_escape_string(Text::toCp1252($name)); $state = (int)$row['deleted'];
+        // The same lock and the same single statement as the classic dialog: the page takes the mark and the former homepage loses it together.
+        $lock = mysql_query("SELECT GET_LOCK(CONCAT('u5-homepage-', SHA1(DATABASE())), 2)");
+        if (!$lock || (int)mysql_result($lock, 0) !== 1) self::fail('Another change of the homepage is under way. Try again.', 503);
+        $ok = mysql_query("UPDATE resources AS page JOIN resources AS target
+            ON target.name='$n' AND BINARY target.name=BINARY '$n' AND target.deleted=$state AND target.typ='p' AND target.hidden=0
+            SET page.ishomepage=(page.name=target.name AND page.deleted=target.deleted)
+            WHERE page.ishomepage=1 OR (page.name=target.name AND page.deleted=target.deleted)");
+        mysql_query("SELECT RELEASE_LOCK(CONCAT('u5-homepage-', SHA1(DATABASE())))");
+        if (!$ok) self::fail('The homepage could not be changed.', 500);
+        if ((int)(App::get()->db()->value('SELECT COUNT(*) FROM resources WHERE ishomepage=1 AND deleted!=1 AND name=?', [$name]) ?? 0) !== 1) self::fail('The homepage could not be confirmed. Reload and try again.', 409);
+        \trxlog('sethpto ' . Text::toCp1252($name));
+        self::json(['ok' => true, 'name' => $name]);
     }
 
     private static function archive(array $in): void

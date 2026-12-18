@@ -16,7 +16,7 @@ Bob's first handover will read **Blue room / Needs attention / Side door sticks*
 
 ## 1. Reserve the eight object names
 
-Use **P → new** as shown in [Create your first page](first-page.md#create-the-page). Create these eight **page objects**. Put each supplied source in the first configured language's content field and save it with **s**. Keep the other language fields empty for the first run so the same source is used through fallback. If any of these names already exists, use a clean practice installation; replacing an unfamiliar existing object is not part of this exercise.
+Use **P → new** as shown in [Create your first page](ng/first-page.md). Create these eight **page objects**. Put each supplied source in the first configured language's content field and save it with **s**. Keep the other language fields empty for the first run so the same source is used through fallback. If any of these names already exists, use a clean practice installation; replacing an unfamiliar existing object is not part of this exercise.
 
 | Create this exact object | Complete source | Role |
 | --- | --- | --- |

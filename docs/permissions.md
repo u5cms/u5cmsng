@@ -8,7 +8,7 @@ Start by identifying what access you want to grant. Signing in identifies an acc
 
 **For** installation administrators and form authors. **Version** SELF domain scope from 12.9.5.3; exercised on 12.10.0. **Scope** record access in one installation.
 
-For a page's availability or search listing, see [Set page visibility](navigation.md#set-page-visibility).
+For a page's availability or search listing, see [Set page visibility](ng/first-page.md#7-take-a-page-offline-or-keep-it-out-of-the-search).
 
 ## Choose the relevant permission
 

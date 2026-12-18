@@ -12,7 +12,7 @@ Saving source content and rebuilding the search index are different events. A su
 
 The workshop organiser has added a new meeting note and wants readers to find it.
 
-1. Follow [Create your first page](first-page.md#create-the-page) to create `docsearch` on a practice site. In its English field paste `The atlasquartz workshop meets at the library.`
+1. Follow [Create your first page](ng/first-page.md) to create `docsearch` on a practice site. In its English field paste `The atlasquartz workshop meets at the library.`
 2. Choose **i → Publicity status → public, indexing ok**. Keep this made-up note public and save it with **s**. The normal editor save starts the named background indexing request for `docsearch`. Leave the backend open until that request finishes; check the browser's network/error display if it fails.
 3. Open the site's visitor page, select English and enter `atlasquartz` in the normal search field. The results should link to `docsearch`. Follow that link and check the saved sentence.
 4. Change the sentence to `The copperatlas workshop meets at the library.`, save with **s** and search for `copperatlas`. The new word should find the same page. The last successful **full** rebuild date need not change after these named updates.

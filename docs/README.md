@@ -19,6 +19,7 @@ This handbook explains how to install, update, edit and maintain a website with 
 
 | I want to… | Guide |
 | --- | --- |
+| Create my first page, link it, illustrate it, put it into the menu, make it the homepage | [Your first page](ng/first-page.md) |
 | Edit a page with live preview, in source or visually | [The backend](ng/backend.md) |
 | Write texts: titles, lists, links, pictures, blocks | [Write in the NG notation](ng/syntax.md) |
 | Upload or delete a picture, a document or album pictures | [The backend: upload a file](ng/backend.md#upload-a-file) |
@@ -51,7 +52,7 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 
 | Topic | Pages |
 | --- | --- |
-| Writing pages | [Your first page](first-page.md) · [Editing and formatting](editing.md) · [Pages, navigation and the homepage](navigation.md) · [Images and documents](media.md) · [Rename a resource](renaming.md) |
+| Writing pages | [Rename a resource](renaming.md) |
 | Forms | [Questionnaires](questionnaires.md) · [Statistics](statistics.md) · [Multipage surveys](ng/multipage-surveys.md) · [Form uploads](forms/uploads.md) · [Revisable entries](forms/manage-entries.md) · [`gfdf`](forms/gfdf.md) · [Calendar](calendar.md) · [DynaForm](dynaform.md) |
 | Records in pages, in the classic notation | [DAT recipes](dat/recipes.md) · [DAT parameters](dat/parameters.md) |
 | Mail | [Personalised serial mail](serial-mail.md) · [Email delivery](email.md) · [Authenticated messaging](authenticated-messaging.md) |
