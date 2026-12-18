@@ -29,7 +29,13 @@ if ($result_b==false) echo 'SQL_b-Query failed!...!<p>';
 
 $data=$row_a['datacsv'];
 $data=explode(';',$data);
-$email.=trim(str_replace($data[0][0],'',$data[0])).",";
+// The address is the field youremail wherever it stands in the form; in a form without it, the first field as before.
+$u5aipos=0;
+foreach(explode(';',$row_a['headcsv']) as $u5aikey=>$u5aihead) {
+$u5ainame=trim(str_replace($data[0][0],'',$u5aihead));
+if($u5ainame=='youremail_mandatory'||$u5ainame=='youremail'){$u5aipos=$u5aikey;break;}
+}
+$email.=trim(str_replace($data[0][0],'',$data[$u5aipos])).",";
 }
 
 $email=u5flatidn($email);

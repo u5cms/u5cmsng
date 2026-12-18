@@ -77,6 +77,7 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | `python3 tests/ng-tutorial-conference.py NG_URL MAIL_DIR [SHOTS]` | The conference site from a new installation, with three people in a browser and captured e-mail: login, abstract with file, registration, reviewer assigned, score, acceptance, public list. |
 | `python3 tests/ng-tutorial-tabs-expander.py NG_URL [SHOTS]` | Two tutorials carried out in a browser in the NG notation: tabs in a row, expandable items, the button for all. |
 | `python3 tests/ng-tutorial-multipage-survey.py NG_URL [SHOTS]` | A survey of two pages with three people; the answers of the pages side by side in the backend, in the summary and in one CSV file. |
+| `python3 tests/ng-tutorial-auto-intranet.py NG_URL MAIL_DIR` | On the conference starting site: a visitor orders a login through the two pages, receives it by captured e-mail and opens an intranet page. |
 | `python3 tests/ng-tutorial-form-ctrl-s.py NG_URL` | A form sent by Ctrl+S: with the script of the tutorial written by hand, and with the option of the submit line. |
 | `python3 tests/ng-tutorial-stock-remember.py NG_URL [SHOTS]` | Articles with a limited stock, in all and for one user; answers the browser remembers. |
 | `python3 tests/ng-tutorial-hide-content.py NG_URL [SHOTS]` | Five ways to keep text from the visitor, each looked for on the page, in its source, in the title and in the search; the note for editors. |

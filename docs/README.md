@@ -42,6 +42,7 @@ This handbook explains how to install, update, edit and maintain a website with 
 | Take the records to a spreadsheet | [Take the records to a spreadsheet](ng/form-records.md#take-the-records-to-a-spreadsheet) |
 | Run a survey over several pages and read its answers together | [A survey over several pages](ng/multipage-surveys.md) |
 | Let a user change an answer, or keep a list of entries | [Let users edit what they sent](ng/edit-own-data.md) |
+| Let visitors order a login for protected pages | [Let visitors order a login by e-mail](ng/intranet-logins.md) |
 | Run a conference with registration, abstracts and review | [Run a conference site](ng/conference.md) |
 
 ## Reference for the classic components
