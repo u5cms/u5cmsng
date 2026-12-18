@@ -6,7 +6,7 @@
 
 A signed-in user can come back to a form and change the answer, or keep a list of entries to add, change and delete. For the first, end the form with `:editable[]`. For the second, show the entries with `{{dat … table="…" actions="edit,delete"}}`. Both need pages in the intranet, whose names start with `!`.
 
-**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.3. **You need** a backend account, a site in the NG notation and users who can sign in to the intranet.
+**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.4. **You need** a backend account, a site in the NG notation and users who can sign in to the intranet.
 
 ![The list page in the editor: a button to add, one line with the record command, and the table with links to change and remove in the preview.](../images/ng/records-actions.png)
 

@@ -6,7 +6,7 @@
 
 Two pages with fixed names let a visitor order a login for the protected pages of the site: on `getaloginstep1` the visitor gives an e-mail address, on `getaloginstep2` the site sends the login to it. The address is the user name. The conference starting site has both pages; this page shows them in the NG notation.
 
-**For** administrators. **Version** builds of `main` after NG 1.0.0-alpha.3. **You need** a backend account, a site in the NG notation and working e-mail.
+**For** administrators. **Version** NG 1.0.0-alpha.4. **You need** a backend account, a site in the NG notation and working e-mail.
 
 ## The two pages
 

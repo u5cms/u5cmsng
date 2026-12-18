@@ -1,6 +1,6 @@
 # Roadmap
 
-[Handbook](../README.md) · [What NG is](../ng.md) · [Version numbers](versioning.md) · [Release notes](release-1.0.0-alpha.3.md)
+[Handbook](../README.md) · [What NG is](../ng.md) · [Version numbers](versioning.md) · [Release notes](release-1.0.0-alpha.4.md)
 
 ## Summary
 
@@ -8,11 +8,11 @@ This page lists the capabilities u5CMS NG is to have, what the current version a
 
 Besides these, NG must be able to do everything classic u5CMS is documented to do: [Parity with classic u5CMS](parity.md).
 
-**State** 1.0.0-alpha.3. The versions on the right are plans, not promises of dates.
+**State** 1.0.0-alpha.4. The versions on the right are plans, not promises of dates.
 
 ## Capabilities
 
-| Capability | In 1.0.0-alpha.3 | Planned |
+| Capability | In 1.0.0-alpha.4 | Planned |
 | --- | --- | --- |
 | Responsive pages by stylesheet, at every width, without a mobile script | Done. [Small screens](responsive.md) | 1.0 |
 | One renderer for page markup, objects and record lists | Done. [Architecture](architecture.md) | 1.0 |

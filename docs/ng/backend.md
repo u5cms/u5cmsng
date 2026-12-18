@@ -6,7 +6,7 @@
 
 Open `u5/` beneath your site's address and sign in with your backend account. Choose an object on the left, edit it in the middle and watch the real site on the right. **Save** (Ctrl+S) stores a text version each time. The classic backend at `u5admin/` uses the same session and the same data, so you can switch at any time.
 
-**For** editors and administrators. **Version** NG 1.0.0-alpha.3. **You need** a backend account; code objects, the archive and form data follow the same higher-admin-rights settings as in the classic backend.
+**For** editors and administrators. **Version** NG 1.0.0-alpha.4. **You need** a backend account; code objects, the archive and form data follow the same higher-admin-rights settings as in the classic backend.
 
 ![The NG editor: object list, source with syntax toolbar, live preview with Desktop, Mobile and 1:1 widths.](../images/ng/editor.png)
 
@@ -83,14 +83,14 @@ The backend is laid out to show as much of the work as possible. At 1280 × 720 
 
 ## Form data
 
-Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. An uploaded picture is shown small and opens the file; another uploaded file shows its kind and opens as well (builds of `main` after 1.0.0-alpha.3; `tests/ng-tutorial-form-fields.py`). The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**More tools**).
+Choose **Form data**, then a form. Each record is a row: number, **Status** and **Staff notes** first, then time and user, then the submitted fields. Change the status, or type staff notes and leave the field; both save at once. A long answer takes three lines; choose it to read all of it. An uploaded picture is shown small and opens the file; another uploaded file shows its kind and opens as well (`tests/ng-tutorial-form-fields.py`). The answers stand before the switches a form sends along. Mailings to the senders and the chart open the classic form-data view (**More tools**).
 
 | To | Do |
 |---|---|
 | Find records | Type into **Search the records**. The list shows the records that contain every word typed, in any answer, in the staff notes, the user or the number; capitals and small letters count as the same. |
 | See only one status | Choose it beside the search field. Search and status work together. |
 | See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. The summary describes the records found. |
-| Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) (builds of `main` after 1.0.0-alpha.3) |
+| Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) |
 | Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
 
 ![Form data, summary: a card per field; towns with bars and shares, ages with range, mean, median and deviation.](../images/ng/records-summary.png)

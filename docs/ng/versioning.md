@@ -1,6 +1,6 @@
 # Version numbers
 
-[Handbook](../README.md) · [What NG is](../ng.md) · [Release notes](release-1.0.0-alpha.3.md)
+[Handbook](../README.md) · [What NG is](../ng.md) · [Release notes](release-1.0.0-alpha.4.md)
 
 ## Summary
 
