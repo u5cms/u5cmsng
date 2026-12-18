@@ -6,7 +6,7 @@
 
 Open `u5/` beneath your site's address and sign in with your backend account. Choose an object on the left, edit it in the middle and watch the real site on the right. **Save** (Ctrl+S) stores a text version each time. The classic backend at `u5admin/` uses the same session and the same data, so you can switch at any time.
 
-**For** editors and administrators. **Version** NG 1.0.0-alpha.4. **You need** a backend account; code objects, the archive and form data follow the same higher-admin-rights settings as in the classic backend.
+**For** editors and administrators. **Version** NG 1.0.0-alpha.5. **You need** a backend account; code objects, the archive and form data follow the same higher-admin-rights settings as in the classic backend.
 
 ![The NG editor: object list, source with syntax toolbar, live preview with Desktop, Mobile and 1:1 widths.](../images/ng/editor.png)
 
@@ -47,7 +47,7 @@ The visual editor is a view of the same source. Switching back to **Code** shows
 
 ## Define the homepage
 
-Open a page, choose **More** and **Make this the homepage**. The page must be public and open to indexing; the former homepage stays a normal page. Whether an account may do this follows the setting `$definehomepageRqHIADRI`, as in the classic backend (builds of `main` after 1.0.0-alpha.4; `tests/ng-handbook-first-page.py`). [Your first page](first-page.md#6-make-it-the-homepage)
+Open a page, choose **More** and **Make this the homepage**. The page must be public and open to indexing; the former homepage stays a normal page. Whether an account may do this follows the setting `$definehomepageRqHIADRI`, as in the classic backend (`tests/ng-handbook-first-page.py`). [Your first page](first-page.md#6-make-it-the-homepage)
 
 ## Compare and recover versions
 

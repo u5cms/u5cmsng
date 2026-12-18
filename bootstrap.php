@@ -6,7 +6,7 @@
  */
 if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(404); exit; }   // never an address of its own
 if (!defined('U5NG_VERSION')) {
-    define('U5NG_VERSION', '1.0.0-alpha.4');
+    define('U5NG_VERSION', '1.0.0-alpha.5');
     define('U5NG_ROOT', __DIR__);
 
     spl_autoload_register(static function ($class) {
