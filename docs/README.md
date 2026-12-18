@@ -40,6 +40,8 @@ This handbook explains how to install, update, edit and maintain a website with 
 | Decide who gets an e-mail when a form is sent | [Forms: messages a sent form causes](ng/forms.md#messages-a-sent-form-causes) |
 | Search the records and see what the answers say | [The backend: form data](ng/backend.md#form-data) |
 | Take the records to a spreadsheet | [Take the records to a spreadsheet](ng/form-records.md#take-the-records-to-a-spreadsheet) |
+| Run a survey over several pages and read its answers together | [A survey over several pages](ng/multipage-surveys.md) |
+| Let a user change an answer, or keep a list of entries | [Let users edit what they sent](ng/edit-own-data.md) |
 | Run a conference with registration, abstracts and review | [Run a conference site](ng/conference.md) |
 
 ## Reference for the classic components
@@ -49,7 +51,7 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 | Topic | Pages |
 | --- | --- |
 | Writing pages | [Your first page](first-page.md) · [Editing and formatting](editing.md) · [Pages, navigation and the homepage](navigation.md) · [Images and documents](media.md) · [Rename a resource](renaming.md) |
-| Forms | [Questionnaires](questionnaires.md) · [Statistics](statistics.md) · [Multipage surveys](forms/multipage-surveys.md) · [Form uploads](forms/uploads.md) · [Revisable entries](forms/manage-entries.md) · [`gfdf`](forms/gfdf.md) · [Calendar](calendar.md) · [DynaForm](dynaform.md) |
+| Forms | [Questionnaires](questionnaires.md) · [Statistics](statistics.md) · [Multipage surveys](ng/multipage-surveys.md) · [Form uploads](forms/uploads.md) · [Revisable entries](forms/manage-entries.md) · [`gfdf`](forms/gfdf.md) · [Calendar](calendar.md) · [DynaForm](dynaform.md) |
 | Records in pages, in the classic notation | [DAT recipes](dat/recipes.md) · [DAT parameters](dat/parameters.md) |
 | Mail | [Personalised serial mail](serial-mail.md) · [Email delivery](email.md) · [Authenticated messaging](authenticated-messaging.md) |
 | Accounts and access | [Accounts, permissions and SELF records](permissions.md) · [Trusted browsers](trusted-browsers.md) · [SAML](saml.md) · [Login host policy](login-host-policy.md) |
@@ -62,7 +64,6 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 | Understand how NG is built and run its tests | [Architecture and tests](ng/architecture.md) |
 | Know what a version number promises | [Version numbers](ng/versioning.md) |
 | See what is planned and what is done | [Roadmap](ng/roadmap.md) |
-| Let a user change an answer, or keep a list of entries | [Let users edit what they sent](ng/edit-own-data.md) |
 | Read the design of the NG syntax and how the update converts texts | [The NG syntax: design](ng/syntax-design.md) |
 | Check that NG can do what classic u5CMS is documented to do | [Parity with classic u5CMS](ng/parity.md) |
 | Write a handbook page | [Documentation guide](documentation-guide.md) · [Topic template](_templates/topic.md) |

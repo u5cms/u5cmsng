@@ -90,6 +90,7 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 | Find records | Type into **Search the records**. The list shows the records that contain every word typed, in any answer, in the staff notes, the user or the number; capitals and small letters count as the same. |
 | See only one status | Choose it beside the search field. Search and status work together. |
 | See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. The summary describes the records found. |
+| Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) (builds of `main` after 1.0.0-alpha.3) |
 | Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
 
 ![Form data, summary: a card per field; towns with bars and shares, ages with range, mean, median and deviation.](../images/ng/records-summary.png)

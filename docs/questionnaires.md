@@ -1,6 +1,6 @@
 # Build a questionnaire you can analyse
 
-[Handbook](README.md) · [Statistics](statistics.md) · [Two-page survey](forms/multipage-surveys.md)
+[Handbook](README.md) · [Statistics](statistics.md) · [Two-page survey](ng/multipage-surveys.md)
 
 ## Summary
 
@@ -146,7 +146,7 @@ Choose **Excel (CSV)** in the data view. Import as UTF-8 with a semicolon separa
 | Publish only reviewed suggestions | [Review, publish and withdraw rows](forms/survey-results.md) |
 | Format records without PHP | [DAT](ng/form-records.md) and [DAT recipes](dat/recipes.md) |
 | Read individual values in PHP | [The `gfdf` exercise](forms/gfdf.md) |
-| Split a questionnaire into steps | [Multipage surveys and matching their exports](forms/multipage-surveys.md) |
+| Split a questionnaire into steps | [Multipage surveys and matching their exports](ng/multipage-surveys.md) |
 | Let one person revise a response | [MF and MFS](forms/mf-mfs.md) |
 
 ## Field rules that affect the result

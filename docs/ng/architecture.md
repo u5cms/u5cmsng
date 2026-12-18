@@ -76,6 +76,7 @@ export U5CMS_TEST_PORT=3306 U5CMS_TEST_DB=test U5CMS_TEST_USER=root U5CMS_TEST_P
 | `python3 tests/ng-tutorial-edit-own-data.py NG_URL [SHOTS]` | A tutorial carried out in a browser in the NG notation: an intranet form its user opens again and sends again; a list with entries added, changed and deleted. |
 | `python3 tests/ng-tutorial-conference.py NG_URL MAIL_DIR [SHOTS]` | The conference site from a new installation, with three people in a browser and captured e-mail: login, abstract with file, registration, reviewer assigned, score, acceptance, public list. |
 | `python3 tests/ng-tutorial-tabs-expander.py NG_URL [SHOTS]` | Two tutorials carried out in a browser in the NG notation: tabs in a row, expandable items, the button for all. |
+| `python3 tests/ng-tutorial-multipage-survey.py NG_URL [SHOTS]` | A survey of two pages with three people; the answers of the pages side by side in the backend, in the summary and in one CSV file. |
 | `python3 tests/ng-tutorial-stock-remember.py NG_URL [SHOTS]` | Articles with a limited stock, in all and for one user; answers the browser remembers. |
 | `python3 tests/ng-tutorial-hide-content.py NG_URL [SHOTS]` | Five ways to keep text from the visitor, each looked for on the page, in its source, in the title and in the search; the note for editors. |
 | `python3 tests/ng-tutorial-email-notification.py NG_URL MAIL_DIR` | The messages a sent form causes, with captured e-mail: none switched off, each one, all, and the line `mail:`. |

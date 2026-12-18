@@ -223,14 +223,17 @@ final class Api
         $q = trim(htmlspecialchars_decode((string)($in['find'] ?? ''), ENT_COMPAT));
         $csv = ($in['format'] ?? '') === 'csv';
         $summary = !empty($in['summary']);
+        $with = trim((string)($in['with'] ?? ''));
         $limit = min(500, max(1, (int)($in['limit'] ?? 100)));
         $offset = max(0, (int)($in['offset'] ?? 0));
-        if ($q === '' && !$csv && !$summary) {
+        $joined = null;
+        if ($q === '' && !$csv && !$summary && $with === '') {
             $total = (int)$db->value("SELECT COUNT(*) FROM formdata WHERE $where", $args);
             $rows = $db->all("SELECT * FROM formdata WHERE $where ORDER BY id DESC LIMIT $limit OFFSET $offset", $args);
         } else {
             // Answers are stored in a form the database cannot search as text: read, decode, then choose.
             $rows = $db->all("SELECT * FROM formdata WHERE $where ORDER BY id DESC", $args);
+            if ($with !== '') { $joined = self::joinForm($rows, $with); $rows = $joined['rows']; }
             if ($q !== '') {
                 $words = preg_split('/\s+/u', mb_strtolower($q, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY);
                 $rows = array_values(array_filter($rows, static function ($r) use ($words) {
@@ -255,7 +258,47 @@ final class Api
                 'ip' => explode(' ', (string)$r['ip'])[0], 'fields' => array_map([Text::class, 'decode'], $rec)]
                 + (!empty($in['raw']) ? ['raw' => bin2hex((string)$r['headcsv'] . "\n" . (string)$r['datacsv'])] : []);
         }
-        self::json(['ok' => true, 'total' => $total, 'columns' => self::answersFirst(array_keys($columns)), 'records' => $out]);
+        self::json(['ok' => true, 'total' => $total, 'columns' => self::answersFirst(array_keys($columns)), 'records' => $out]
+            + ($joined ? ['with' => $with, 'by' => $joined['by'], 'matched' => $joined['matched']] : []));
+    }
+
+    /**
+     * The answers of another form beside the records of this one: for a survey
+     * over several pages, each page a form of its own. A record gets the latest
+     * live record of the other form that has the same value in the field the
+     * two forms share (the e-mail address if both ask for it). The added
+     * fields are named "form: field"; a record without a partner keeps them empty.
+     */
+    private static function joinForm(array $rows, string $with): array
+    {
+        $db = App::get()->db();
+        $others = $db->all('SELECT * FROM formdata WHERE formname=? AND status BETWEEN 1 AND 4 ORDER BY id', [$with]);
+        if (!$others) self::fail('The form "' . $with . '" has no records.', 404);
+        $mine = []; foreach ($rows as $r) $mine += Dat::record($r);
+        $theirs = []; foreach ($others as $r) $theirs += Dat::record($r);
+        $common = array_values(array_filter(array_keys(array_intersect_key($mine, $theirs)), static fn($f) => !in_array($f, ['in2my', 'em2cu', 'em2me'], true)));
+        $by = null;
+        foreach (['youremail_mandatory', 'youremail'] as $f) if (in_array($f, $common, true)) { $by = $f; break; }
+        $by ??= $common[0] ?? null;
+        if ($by === null) self::fail('The two forms have no field in common by which their records could be matched.', 409);
+        $key = static fn(array $rec): string => mb_strtolower(trim(Text::decode($rec[$by] ?? '')), 'UTF-8');
+        $partner = [];
+        foreach ($others as $r) { $rec = Dat::record($r); $k = $key($rec); if ($k !== '') $partner[$k] = $rec; }      // later records replace earlier ones
+        $extra = array_values(array_filter(array_keys($theirs), static fn($f) => $f !== $by && !in_array($f, ['in2my', 'em2cu', 'em2me'], true)));
+        $matched = 0;
+        foreach ($rows as &$r) {
+            $rec = Dat::record($r);
+            $p = $partner[$key($rec)] ?? null;
+            if ($p !== null) $matched++;
+            $head = rtrim((string)$r['headcsv'], ';'); $data = rtrim((string)$r['datacsv'], ';');
+            foreach ($extra as $f) {
+                $head .= ';' . "\u{B7}" . $with . ': ' . $f;
+                $data .= ';' . "\u{B7}" . str_replace(';', ',.', (string)($p[$f] ?? ''));
+            }
+            $r['headcsv'] = $head . ';'; $r['datacsv'] = $data . ';';
+        }
+        unset($r);
+        return ['rows' => $rows, 'by' => $by, 'matched' => $matched];
     }
 
     /**

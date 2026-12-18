@@ -18,9 +18,6 @@ These PNGs show the actual interface and results of the handbook's practice exer
 | [06 — Four stored rows](06-four-evaluation-records.png) | The selected form, status and four references | [Find the records](../../questionnaires.md#find-the-four-saved-rows) |
 | [07 — Complete chart](07-statistics-four-responses.png) | Four responses, scale distribution and numerical summary | [Statistics](../../statistics.md) |
 | [08 — Filtered chart](08-statistics-compass-filter.png) | One compass response, 100% | [Change the selection](../../statistics.md#3-change-the-selection-and-check-again) |
-| [09 — Survey step one](09-survey-step-one.png) | Alex's address and workshop | [Multipage survey](../../forms/multipage-surveys.md) |
-| [10 — Survey step two](10-survey-step-two.png) | Remembered address and final-step answers | [Multipage survey](../../forms/multipage-surveys.md) |
-| [11 — Two exports](11-survey-export-links.png) | Starts and finishes have separate xls links | [Match the exports](../../forms/multipage-surveys.md#3-match-the-two-exports) |
 | [14 — DAT recipes](14-dat-recipes.png) | Table, latest reference, separators and non-answer label | [Recipes](../../dat/recipes.md) |
 | [15 — PHP field report](15-gfdf-report.png) | A missing field versus a present, empty answer | [`gfdf`](../../forms/gfdf.md) |
 | [16 — Staff review](16-review-note-and-status.png) | Status and Notes on the same row | [Review a record](../../dat/recipes.md#3-combine-a-staff-note-with-a-status) |

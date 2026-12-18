@@ -29,10 +29,10 @@ Use these complete page sources with their linked exercises. Each text file is t
 | `loanentry` | [Page source](pages/loanentry.txt) | [Instructions](../forms/manage-entries.md) |
 | `myloans` | [Page source](pages/myloans.txt) | [Instructions](../forms/manage-entries.md) |
 | `timepreference` | [Page source](pages/timepreference.txt) | [Instructions](../forms/manage-entries.md) |
-| `youremail` | [Page source](pages/youremail.txt) | [Instructions](../forms/multipage-surveys.md) |
-| `workshopchoice` | [Page source](pages/workshopchoice.txt) | [Instructions](../forms/multipage-surveys.md) |
-| `workshopformat` | [Page source](pages/workshopformat.txt) | [Instructions](../forms/multipage-surveys.md) |
-| `workshopthanks` | [Page source](pages/workshopthanks.txt) | [Instructions](../forms/multipage-surveys.md) |
+| `youremail` | [Page source](pages/youremail.txt) | [Instructions](../ng/multipage-surveys.md) |
+| `workshopchoice` | [Page source](pages/workshopchoice.txt) | [Instructions](../ng/multipage-surveys.md) |
+| `workshopformat` | [Page source](pages/workshopformat.txt) | [Instructions](../ng/multipage-surveys.md) |
+| `workshopthanks` | [Page source](pages/workshopthanks.txt) | [Instructions](../ng/multipage-surveys.md) |
 | `workshopevaluation` | [Page source](pages/workshopevaluation.txt) | [Instructions](../questionnaires.md) |
 | `evaluationthanks` | [Page source](pages/evaluationthanks.txt) | [Instructions](../questionnaires.md) |
 | `evaluationreport` | [Page source](pages/evaluationreport.txt) | [Instructions](../forms/gfdf.md) |
@@ -45,7 +45,6 @@ Use these complete page sources with their linked exercises. Each text file is t
 
 | Example | Source and instructions |
 | --- | --- |
-| Join the two survey exports | [Python 3 script](survey/join-survey.py) · [Inputs, command and expected output](../forms/multipage-surveys.md#4-reproduce-the-join-without-manual-row-matching) |
 | Personalised mail from final-step survey records | [Field values and message](../serial-mail.md#2-compose-the-job) |
 | Personalised mail from imported spreadsheet rows | [Tab-separated data and matching template](../serial-mail.md#copy-a-concrete-spreadsheet-example) |
 | DynaForm room handover | [All eight builder components](../dynaform/example/README.md) |

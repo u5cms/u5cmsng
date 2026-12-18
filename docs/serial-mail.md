@@ -10,7 +10,7 @@ The **mail** view creates one message per selected form record. Put a column var
 
 ## 1. Select the recipients
 
-Open **S → special functions → form data** and choose **mail** beside the form. The [two-page workshop survey](forms/multipage-surveys.md) provides a ready-made dataset. Use its final step, `workshopformat`, to address the people who finished. These are the two example records.
+Open **S → special functions → form data** and choose **mail** beside the form. The [two-page workshop survey](ng/multipage-surveys.md) provides a ready-made dataset. Use its final step, `workshopformat`, to address the people who finished. These are the two example records.
 
 | youremail* | firstname* | attendance* |
 | --- | --- | --- |

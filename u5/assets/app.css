@@ -301,3 +301,4 @@ textarea.code.over { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .sum .bars .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .sum .bars .bar i { display: block; height: 100%; background: var(--accent); }
 .sum .bars .n { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#recwith { max-width: 170px; }
