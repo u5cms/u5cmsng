@@ -34,7 +34,7 @@ The [DAT browser check](../../tests/documentation-dat.cjs) runs as part of the s
 
 ## Survey publication and editable entries
 
-The [survey exercise](../forms/survey-results.md) submits two responses, uploads a PNG, reads the chart, changes one record to **4) done** in the backend and checks the results table before and after withdrawal. The [editable entries exercise](../forms/manage-entries.md) uses two contributor accounts, verifies an edit and a deletion, and reopens a single-response form. The [browser checks](../../tests/documentation-form-exercises.cjs) use the page sources printed in the guides and run with the existing walkthrough.
+The [survey exercise](../ng/form-records.md) submits two responses, uploads a PNG, reads the chart, changes one record to **4) done** in the backend and checks the results table before and after withdrawal. The [editable entries exercise](../ng/edit-own-data.md) uses two contributor accounts, verifies an edit and a deletion, and reopens a single-response form. The [browser checks](../../tests/documentation-form-exercises.cjs) use the page sources printed in the guides and run with the existing walkthrough.
 
 ## Multipage surveys and personalised serial mail
 

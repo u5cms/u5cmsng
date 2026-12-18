@@ -254,7 +254,7 @@ Open `index.php?c=df!kit!rdr` as Bob. Only the two equipment questions appear. S
 
 ## 9. Add an attachment when the form needs one
 
-Complete [the upload exercise](forms/uploads.md#build-a-two-attachment-example) first. It supplies two complete named pages and explains which reader can retrieve a protected file.
+Complete [the upload exercise](ng/forms.md#the-kinds-of-field) first. It supplies two complete named pages and explains which reader can retrieve a protected file.
 
 For this builder, create a definition at position `50`, name `supportingfile`, type PROLOGUEONLY. Put the following in its Prologue; leave the other fields empty:
 

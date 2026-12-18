@@ -20,7 +20,7 @@ An organiser enters **Map reading**, chooses **18 February 2027** in the popup, 
 | `eventsaved` | Saved confirmation |
 | `events` | Event list |
 
-Create each in **P → new**, put its complete source below into the English field and save. Restrict the entry and confirmation pages to your test organisers. Give the list its intended readers. The list shows **1) new** records; for reviewed publication, change its status position to `4` and use the [review workflow](forms/survey-results.md).
+Create each in **P → new**, put its complete source below into the English field and save. Restrict the entry and confirmation pages to your test organisers. Give the list its intended readers. The list shows **1) new** records; for reviewed publication, change its status position to `4` and use the [review workflow](ng/form-records.md).
 
 ### `evententry`
 

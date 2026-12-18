@@ -305,3 +305,7 @@ textarea.code.over { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .records a.upload img { display: block; height: 40px; max-width: 110px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line); }
 .sum .bars li.outside .v { color: var(--muted); font-style: italic; }
 .sum .bars li.outside .bar i { background: var(--muted); }
+#formmain .ed-bar { flex-wrap: nowrap; }
+#formmain .ed-bar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+#formmain .ed-bar > select { max-width: 132px; }
+#formmain .ed-bar > .btn, #formmain .ed-bar > button { flex: 0 0 auto; white-space: nowrap; }

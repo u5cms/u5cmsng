@@ -23,12 +23,12 @@ Use these complete page sources with their linked exercises. Each text file is t
 | `mycourses` | [Page source](pages/mycourses.txt) | [Instructions](../ng/form-records.md) |
 | `mycourse` | [Page source](pages/mycourse.txt) | [Instructions](../ng/form-records.md) |
 | `datcheck` | [Page source](pages/datcheck.txt) | [Instructions](../dat/parameters.md) |
-| `workshoppoll` | [Page source](pages/workshoppoll.txt) | [Instructions](../forms/survey-results.md) |
-| `pollresults` | [Page source](pages/pollresults.txt) | [Instructions](../forms/survey-results.md) |
-| `polltitles` | [Page source](pages/polltitles.txt) | [Instructions](../forms/survey-results.md) |
-| `loanentry` | [Page source](pages/loanentry.txt) | [Instructions](../forms/manage-entries.md) |
-| `myloans` | [Page source](pages/myloans.txt) | [Instructions](../forms/manage-entries.md) |
-| `timepreference` | [Page source](pages/timepreference.txt) | [Instructions](../forms/manage-entries.md) |
+| `workshoppoll` | [Page source](pages/workshoppoll.txt) | [Instructions](../ng/form-records.md) |
+| `pollresults` | [Page source](pages/pollresults.txt) | [Instructions](../ng/form-records.md) |
+| `polltitles` | [Page source](pages/polltitles.txt) | [Instructions](../ng/form-records.md) |
+| `loanentry` | [Page source](pages/loanentry.txt) | [Instructions](../ng/edit-own-data.md) |
+| `myloans` | [Page source](pages/myloans.txt) | [Instructions](../ng/edit-own-data.md) |
+| `timepreference` | [Page source](pages/timepreference.txt) | [Instructions](../ng/edit-own-data.md) |
 | `youremail` | [Page source](pages/youremail.txt) | [Instructions](../ng/multipage-surveys.md) |
 | `workshopchoice` | [Page source](pages/workshopchoice.txt) | [Instructions](../ng/multipage-surveys.md) |
 | `workshopformat` | [Page source](pages/workshopformat.txt) | [Instructions](../ng/multipage-surveys.md) |
@@ -48,6 +48,6 @@ Use these complete page sources with their linked exercises. Each text file is t
 | Personalised mail from final-step survey records | [Field values and message](../serial-mail.md#2-compose-the-job) |
 | Personalised mail from imported spreadsheet rows | [Tab-separated data and matching template](../serial-mail.md#copy-a-concrete-spreadsheet-example) |
 | DynaForm room handover | [All eight builder components](../dynaform/example/README.md) |
-| Two form attachments | [Complete entry/list/detail sources](../forms/uploads.md#build-a-two-attachment-example) |
+| Two form attachments | [Complete entry/list/detail sources](../ng/forms.md#the-kinds-of-field) |
 
 The browser exercises load the named sources from their tutorial text. Recheck the downloadable copies whenever a tutorial changes so readers receive the same example from either route.

@@ -55,7 +55,7 @@ The setting applies to SELF listing and add/edit/delete controls. Target form, r
 
 ## An exercise with four records
 
-Use the complete [equipment-list exercise](forms/manage-entries.md#1-create-the-entry-form-and-the-management-list) to create the protected `loanentry` form and `myloans` list on a disposable site. Keep personal scope for the first pass. Set up the four verified test identities below through the site's normal reader-account process. In a separate browser profile for each identity, open `loanentry` and submit one item: **Tripod**, **Projector**, **Screen** and **Lectern**, respectively. Enter **Library** as each collection point.
+Use the complete [equipment-list exercise](ng/edit-own-data.md) to create the protected `loanentry` form and `myloans` list on a disposable site. Keep personal scope for the first pass. Set up the four verified test identities below through the site's normal reader-account process. In a separate browser profile for each identity, open `loanentry` and submit one item: **Tripod**, **Projector**, **Screen** and **Lectern**, respectively. Enter **Library** as each collection point.
 
 In **S → special funcs → form data → loanentry → html**, check there are four active records and that their stored owners match the accounts used. The numbers in this table are labels for the exercise, rather than database IDs to type into a form:
 

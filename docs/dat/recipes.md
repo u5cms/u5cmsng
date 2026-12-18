@@ -91,8 +91,8 @@ Do not sort with `eventdate_mandatory ASC` or `useful_mandatory DESC`: submitted
 | --- | --- |
 | Link each row to a detail page | [Course directory](../ng/form-records.md#a-directory-with-a-page-for-each-record) |
 | Display only the current person's rows | [Each visitor's own records](../ng/form-records.md#each-visitors-own-records) |
-| Display a user-uploaded image or file link | [Upload result pages](../forms/uploads.md) |
-| Let contributors edit/delete their entries | [Equipment list](../forms/manage-entries.md) |
+| Display a user-uploaded image or file link | [Upload result pages](../ng/forms.md#the-kinds-of-field) |
+| Let contributors edit/delete their entries | [Equipment list](../ng/edit-own-data.md) |
 | Run code over a packed field | [`gfdf` report](../forms/gfdf.md) |
 
 The parameter reference covers positions **a–n**, including optional request-driven selection. The recipe page keeps the query in its saved source so it is easy to reproduce and review.

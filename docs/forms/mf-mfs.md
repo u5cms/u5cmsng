@@ -1,6 +1,6 @@
 # Reopen a personal or shared form with MF and MFS
 
-[Documentation home](../README.md) · [Forms and exports](../ng/forms.md) · [Editable lists](manage-entries.md)
+[Documentation home](../README.md) · [Forms and exports](../ng/forms.md) · [Editable lists](../ng/edit-own-data.md)
 
 ## Summary
 
@@ -14,7 +14,7 @@ Use `[mf]` for one revisable response per signed-in CMS user. Use `[mfs]` when a
 | --- | --- | --- |
 | Each person revises their own preference | `[mf]` | Newest eligible row for that form and the exact normalised CMS username, with a nonempty stored owner. |
 | A team revises one common checklist | `[mfs]` | Newest eligible row for that form, irrespective of the saved owner. |
-| A person creates several separate items | [Editable list with add/edit/delete links](manage-entries.md) | The row selected by its edit link; omit MF/MFS from the ordinary add form. |
+| A person creates several separate items | [Editable list with add/edit/delete links](../ng/edit-own-data.md) | The row selected by its edit link; omit MF/MFS from the ordinary add form. |
 | A form is assembled from saved field definitions | [DynaForm composition](../dynaform.md) | A separate definition/rendering layer; choose MF, MFS or an editable list for its responses. |
 
 Eligibility is the administrator's `$mfwhereclause`, normally `'status=1'`. If a response is moved to another status, it can disappear from automatic prefilling. Change that installation-wide condition only after checking every MF and MFS workflow which uses it.
@@ -23,7 +23,7 @@ MF uses the individual CMS username. Changing the SELF scope to domain sharing d
 
 ## 1. Start with the personal example
 
-Follow the complete [`timepreference` exercise](manage-entries.md#when-each-person-needs-just-one-response). Put `[mf]` after the HTML block's `[:h]` and before `[:fi]`. Use the same machine field names in every language, and include:
+Follow the complete [`timepreference` exercise](../ng/edit-own-data.md). Put `[mf]` after the HTML block's `[:h]` and before `[:fi]`. Use the same machine field names in every language, and include:
 
 ```html
 <input type="hidden" name="firstsaverwins" value="">
@@ -107,7 +107,7 @@ The loader calls this after filling fields, including the first visit with no sa
 
 ## Uploads and field changes
 
-Upload widgets create numbered `userupload…` fields. Keep their order and machine names stable: changing the order can associate a saved attachment with another question. Prefilling restores both the saved URL and its upload indicator when the file remains available. See [uploads and generated links](uploads.md).
+Upload widgets create numbered `userupload…` fields. Keep their order and machine names stable: changing the order can associate a saved attachment with another question. Prefilling restores both the saved URL and its upload indicator when the file remains available. See [uploads and generated links](../ng/forms.md#the-kinds-of-field).
 
 Translate labels and explanatory text, not machine names or stored option codes. Renaming a field does not migrate older responses. Add new optional fields first, review old responses, then plan a deliberate migration before making them mandatory. Deleting a definition is not a safe way to erase saved data or attachments.
 
