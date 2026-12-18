@@ -112,6 +112,8 @@ Because the NG text is the source and the stored form is compiled from it, the N
 | `actions="edit,delete"` with `table` | A last column with the links that open a record in its form and delete it. |
 | `:expandall[Open all\|Close all]` | A button with the script that opens and closes all expandable items of the page. |
 | `:::comment` … `:::`, `:comment[…]` | An HTML comment with a mark, in a raw section; brackets, angle brackets, the backslash and the percent sign of the note are written as codes, so nothing in it is read. The renderer removes it before it reads the text. |
+| `Apples: stock 82 each 10` in `:::fields` | A text field named `apples_MAX_1234_82_10`, the empty span after it and the script `MAX`. |
+| `remember` at the end of a field line | An `onchange` that writes the cookie, and one script after the fields that fills empty fields from it. |
 | `mail: visitor, organiser` in `:::fields` | The hidden switches `in2my`, `em2cu`, `em2me` with the value `off` for those not named. |
 | `list=", "`, `link="page"` in a record command | The HTML of a list around the command; a link around the first field of each record. |
 | `:::fields` with lines such as `Name*: text`, `Town: select Bern \| Biel`, `thanks = thanks` | The HTML of the fields: a label tied to each field, the field names, `_mandatory`, hidden values, the upload script. |

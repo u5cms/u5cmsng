@@ -6,7 +6,7 @@
 
 A form is a block `:::form` with a block `:::fields` in it: one line per field. This page lists every kind of field, what a visitor must do to have the form accepted, and where the answers go.
 
-**For** editors. **Version** NG 1.0.0-alpha.3. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
+**For** editors. **Version** NG 1.0.0-alpha.3; `stock` and `remember` in builds of `main` after it. **You need** a backend account and a site in the NG notation. A page has one form at most; the page name of the form is the name under which its records are kept.
 
 ![A form with a text field, a number, a date, choices, two boxes, a counted text, two files and a question for people.](../images/ng/form-all-fields.png)
 
@@ -53,6 +53,7 @@ book: submit
 | `Portrait: upload` | A file. It cannot be fetched by its address alone; a page shows it through a record command. | the address of the file |
 | `Poster: upload public` | A file anyone may fetch. Needs `$allowuserPuploads='yes'` in `config.php`. | the address of the file |
 | `Question: captcha` | A question for people: the form is accepted when the answer is 99. `captcha 98` expects 98, and so on from 97 to 122. | the answer |
+| `Apples: stock 82` | A number of pieces of which 82 can be ordered in all: [articles with a limited stock](#articles-with-a-limited-stock). | the number |
 | `send: submit` | The button; the label is its text. | |
 | `name = value` | A value that is sent without being shown. | the value |
 
@@ -61,6 +62,7 @@ book: submit
 | Write | Effect |
 |---|---|
 | `*` after the label | The form is not accepted while the field is empty, the box is not ticked or the file is missing. |
+| `remember` at the end of the line, before `as` | The browser keeps the answer and fills it in the next time: [answers the browser remembers](#answers-the-browser-remembers). |
 | `as name` at the end of the line | The answer is stored under this name. Without it the name is the label in small letters without spaces and signs. |
 | Files | They are stored as `userupload1`, `userupload2` and so on, in the order of the fields. |
 
@@ -75,6 +77,51 @@ In a record command a mandatory field is written with `*`: `fields="name*,userup
 | `ouremail = office@example.org` | The address of the organiser: the sender of the message to the visitor, and the receiver of a copy. |
 | `mail: visitor` | Who gets a message when the form is sent: [messages a sent form causes](#messages-a-sent-form-causes). |
 | `firstsaverwins =` | In a form that changes a record: the first of two people who save at once keeps the change. |
+
+## Articles with a limited stock
+
+```
+# Fruit
+:::form
+:::fields
+thanks = thanks
+Name*: text
+Apples: stock 5
+Pears: stock 6 each 2
+order: submit
+:::
+:::
+```
+
+Beside each article the form shows how many pieces are left (`R=5`). An order for more than is left is not accepted and its field is marked; the site checks this again when the order arrives.
+
+| Line | Limit |
+|---|---|
+| `Apples: stock 5` | 5 pieces in all orders together. |
+| `Pears: stock 6 each 2` | 6 in all, and 2 for one user over all of that user's orders. The form shows `U=` for what is left to the user. |
+| `Pears: stock 6 each 2 all 4` | In addition, a user gets 4 pieces at most of all articles of the form together. |
+
+| Rule | Reason |
+|---|---|
+| Orders with status 1 to 4 count; set an order to status 5 and its pieces are free again. | A cancelled order is kept as a record. |
+| Limits for one user belong on a page that asks for a login. | All visitors without a login count as one user. |
+| The field takes digits only and cannot be mandatory. | |
+| Change a limit in the line; the orders stay. | The limit is part of the name the answer is stored under: after a change, earlier orders of the article still count, in their own column. |
+
+## Answers the browser remembers
+
+```
+Name*: text remember
+Town: select Bern | Biel | Thun remember
+```
+
+When the visitor leaves such a field, the browser stores the answer in a cookie named like the field. An empty field of that name, in this form or in another form of the site, is filled in from it the next time. `remember` goes with `text`, `email`, `number`, `date`, `select` and `textarea` without a count.
+
+| Consider | |
+|---|---|
+| The answer stays in that browser until the end of 2037 or until the visitor deletes the cookies. | Use it for what a visitor types often, not for what others at the same computer should not see. |
+| The cookie is the one forms written by hand in HTML set for this purpose. | Both kinds of form on a site fill each other's fields. |
+| A site that asks visitors for consent to cookies must name these. | |
 
 ## Messages a sent form causes
 
@@ -136,5 +183,5 @@ The languages of a page each have their own text of the form. Labels may differ 
 | Subject | Value |
 |---|---|
 | Stored as | The HTML of the fields inside the form: a label tied to each field, names with `_mandatory` for mandatory fields, the upload script, a small script for a counted text and for a mandatory box |
-| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: an empty mandatory field and an unknown field sent straight to the site, text in several scripts stored and read back. 27 checks. `python3 tests/ng-tutorial-email-notification.py NG_URL MAIL_DIR`: seven forms with no switch, each switch, all switches and the line `mail:`, the messages captured and counted by receiver. 12 checks |
-| Not verified | `email`, `select` and `upload public` in this test (the first two are used in `tests/ng-tutorial-render-form-data.py`; the HTML of the third is checked by `tests/ng-syntax-roundtrip.php`); a date outside its range; `textarea ..200`; `captcha` with another number than 99; a counted text in a form that is opened again to change a record; a form with different labels in two languages; protection of a public form by a challenge service (`$requireturnstileonfrontendformsave` in `config.php`), which needs keys of that service |
+| Verified by | `python3 tests/ng-tutorial-form-fields.py NG_URL`: the form above in a browser; refused with a text too short, a wrong answer, no file, no tick, a number out of range; accepted when right; the stored record read back. 16 checks. `python3 tests/ng-handbook-forms-records.py NG_URL`: an empty mandatory field and an unknown field sent straight to the site, text in several scripts stored and read back. 27 checks. `python3 tests/ng-tutorial-email-notification.py NG_URL MAIL_DIR`: seven forms with no switch, each switch, all switches and the line `mail:`, the messages captured and counted by receiver. 12 checks. `python3 tests/ng-tutorial-stock-remember.py NG_URL`: stock shown, used up, refused in the browser and by the site, freed by status 5, the limit for one user with two users; answers remembered in the same and in another form, not in another browser. 22 checks |
+| Not verified | `email`, `select` and `upload public` in this test (the first two are used in `tests/ng-tutorial-render-form-data.py`; the HTML of the third is checked by `tests/ng-syntax-roundtrip.php`); a date outside its range; `textarea ..200`; `captcha` with another number than 99; a counted text in a form that is opened again to change a record; a form with different labels in two languages; `all` in a stock line; a stock limit changed while orders exist; protection of a public form by a challenge service (`$requireturnstileonfrontendformsave` in `config.php`), which needs keys of that service |

@@ -38,9 +38,9 @@ The tutorials published for classic u5CMS are the practical test of parity: each
 | Dyna-Form | `u5edynaform` | Open |
 | Disable the notification e-mail to the user | `u5eemailnotification` | Played through in the NG notation with captured e-mail: three messages without a switch; each of `in2my`, `em2cu`, `em2me` removes its own; all three none; the record is stored every time. `tests/ng-tutorial-email-notification.py`, 12 checks. Shorter on NG: one line says who gets a message, `mail: visitor` or `mail: none`. [Forms](forms.md#messages-a-sent-form-causes) |
 | Forms: text areas with character counter | `u5etextarea` | Played: `Text*: textarea 40..200` shows a counter and is refused outside the range. Same test. On NG a line; the tutorial builds a page with a script that is tied to one field name. [Handbook](forms.md) |
-| Forms: store form data in cookies | `u5ecookies` | Open |
+| Forms: store form data in cookies | `u5ecookies` | Played through in the NG notation: answers stored when a field is left, filled in again in the same and in another form, signs and accents included. `tests/ng-tutorial-stock-remember.py`. Shorter on NG: the word `remember` at the end of a field line replaces the `id`, the `onchange` and the script per field. [Forms](forms.md#answers-the-browser-remembers) |
 | Forms: modify the form-data table view | `u5emodifyfd2` | Open |
-| Forms: count items so an order cannot exceed the stock | `u5elimitedoffers` | Open |
+| Forms: count items so an order cannot exceed the stock | `u5elimitedoffers` | Played through in the NG notation: stock shown, used up, refused, freed by status 5; the limit for one user with two users. Same test, 22 checks. Shorter on NG: `Apples: stock 82`, `Pears: stock 6 each 2`. Corrected on the way: an article left empty stopped the order on PHP 8; the display counted no orders when the address had further parameters and stopped with an error for a limit per user; the limit per user counted everyone's orders. The form may now stand on the homepage. [Forms](forms.md#articles-with-a-limited-stock) |
 | PayPal in forms | `u5epaypal` | Open |
 | Intranet: automatic inscriptions | `u5eautointranet` | Open |
 | Multipage surveys | `u5emultiquest` | Open |

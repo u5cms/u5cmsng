@@ -794,7 +794,7 @@ final class Converter
     private function fields(array $lines): ?string
     {
         $h = static fn(string $x) => htmlspecialchars($x, ENT_COMPAT, 'UTF-8');
-        $out = []; $used = [];
+        $out = []; $used = []; $stock = false; $keeps = false;
         foreach ($lines as $line) {
             $line = trim($line);
             if ($line === '') { $out[] = ''; continue; }
@@ -810,9 +810,24 @@ final class Converter
             }
             $as = '';
             if (preg_match('/\s+as\s+([A-Za-z][A-Za-z0-9_]*)$/', $line, $am)) { $as = $am[1]; $line = substr($line, 0, -strlen($am[0])); }
-            if (!preg_match('/^(.*?)(\*?)\s*:\s*(text|email|number|date|textarea|select|radio|checkbox|upload|captcha|submit)\b\s*(.*)$/', $line, $m)) return null;
+            // "remember" at the end: the browser keeps the answer and fills it in the next time, in this form and in others with a field of the same name
+            $keep = '';
+            if (preg_match('/\s+remember$/', $line)) { $keep = ' data-keep="1" onchange="u5fkeep(this)"'; $line = substr($line, 0, -9); $line = rtrim($line); }
+            if (!preg_match('/^(.*?)(\*?)\s*:\s*(text|email|number|date|textarea|select|radio|checkbox|upload|captcha|submit|stock)\b\s*(.*)$/', $line, $m)) return null;
             [, $label, $star, $type, $options] = $m; $label = trim($label); $options = trim($options);
             if ($label === '') return null;
+            if ($keep !== '' && !in_array($type, ['text', 'email', 'number', 'date', 'select', 'textarea'], true)) return null;
+            // "Apples: stock 82" - a number of pieces of which only 82 can be ordered in all; "each 10": by one user; "all 40": by one user over all such fields
+            if ($type === 'stock') {
+                if ($star || !preg_match('/^([1-9]\d*)(?:\s+each\s+([1-9]\d*)(?:\s+all\s+([1-9]\d*))?)?$/', $options, $sm)) return null;
+                $base = $as !== '' ? $as : preg_replace('/[^a-z0-9]+/', '', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) ?: $label));
+                if ($base === '' || !preg_match('/^[A-Za-z]/', $base) || strpos($base, '_MAX') !== false) return null;
+                $name = $base . '_MAX_1234_' . $sm[1] . (isset($sm[2]) ? '_' . $sm[2] . (isset($sm[3]) ? '_' . $sm[3] : '') : '');
+                if (isset($used[$base . '_MAX'])) return null;
+                $used[$base . '_MAX'] = true; $stock = true;
+                $out[] = '<label for="u5f-' . $base . '">' . $h($label) . '</label><input type="text" inputmode="numeric" size="5" id="u5f-' . $base . '" name="' . $name . '" onchange="MAX(this.name)" /><span></span>';
+                continue;
+            }
             if ($type === 'submit') { $out[] = '<input type="submit" value="' . $h($label) . '" />'; continue; }
             if ($type === 'upload') {
                 if ($options !== '' && $options !== 'public') return null;
@@ -841,7 +856,8 @@ final class Converter
             $choices = array_values(array_filter(array_map('trim', explode('|', $options)), static fn($x) => $x !== ''));
             switch ($type) {
                 case 'textarea':
-                    if ($from === '' && $to === '') { $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="5"></textarea>'; break; }
+                    if ($from === '' && $to === '') { $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="5"' . $keep . '></textarea>'; break; }
+                    if ($keep !== '') return null;
                     if ($from === '' || (int)$from <= 0) { $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="8" maxlength="' . (int)$to . '"></textarea>'; break; }
                     // counted text: a counter beside the field and a hidden mandatory value that is only set while the length is in range
                     $flag = preg_replace('/_mandatory$/', '', $name) . 'length_mandatory';
@@ -853,7 +869,7 @@ final class Converter
                     break;
                 case 'select':
                     if (!$choices) return null;
-                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"><option value=""></option>' . implode('', array_map(static fn($c) => '<option>' . $h($c) . '</option>', $choices)) . '</select>';
+                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"' . $keep . '><option value=""></option>' . implode('', array_map(static fn($c) => '<option>' . $h($c) . '</option>', $choices)) . '</select>';
                     break;
                 case 'radio':
                     if (!$choices) return null;
@@ -868,9 +884,15 @@ final class Converter
                         . $h($label) . '*</label><script>setTimeout(function(){document.getElementById("' . $id . '-box").checked=document.getElementById("' . $id . '").value!==""},1500)</script>';
                     break;
                 case 'captcha': $out[] = $lab . '<input type="text" id="' . $id . '" name="' . $name . '" />'; break;
-                default: $out[] = $lab . '<input type="' . $type . '" id="' . $id . '" name="' . $name . '"' . ($from !== '' ? ' min="' . $from . '"' : '') . ($to !== '' ? ' max="' . $to . '"' : '') . ' />';
+                default: $out[] = $lab . '<input type="' . $type . '" id="' . $id . '" name="' . $name . '"' . ($from !== '' ? ' min="' . $from . '"' : '') . ($to !== '' ? ' max="' . $to . '"' : '') . $keep . ' />';
             }
+            if ($keep !== '') $keeps = true;
         }
+        // The cookie is the one classic forms write by hand, so both kinds of form on a site fill each other's fields.
+        if ($keeps) $out[] = '<script>window.u5fkeep=function(f){document.cookie=f.name+"="+escape(f.value)+"; expires=Thu, 31 Dec 2037 12:00:00 GMT"};'
+            . 'setTimeout(function(){if(/chart\.php|formdataedit\.php/.test(location.href))return;var c="; "+document.cookie,e=document.querySelectorAll("[data-keep]"),i,p;'
+            . 'for(i=0;i<e.length;i++){p=c.split("; "+e[i].name+"=");if(e[i].value===""&&p.length>1)e[i].value=unescape(p.pop().split(";")[0])}},1)</script>';
+        if ($stock) $out[] = '<script src="MAX"></script>';
         return implode("\n", $out);
     }
 

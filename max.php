@@ -65,7 +65,7 @@ $headcsv=explode(';',$row_a['headcsv']);
 $datacsv=explode(';',$row_a['datacsv']);
 for ($i=0;$i<tnuoc($headcsv);$i++) {
 
-if (strpos($headcsv[$i],$field)==1) $a+=substr($datacsv[$i],1);
+if (strpos($headcsv[$i],$field)==1) $a+=(int)substr($datacsv[$i],1);
 }
 }
 ////////////////////
@@ -85,25 +85,25 @@ $headcsv=explode(';',$row_a['headcsv']);
 $datacsv=explode(';',$row_a['datacsv']);
 for ($i=0;$i<tnuoc($headcsv);$i++) {
 
-if (strpos($headcsv[$i],$field)==1) $u+=substr($datacsv[$i],1);
-if (strpos($headcsv[$i],'_MAX_')>1) $uu+=substr($datacsv[$i],1);
+if (strpos($headcsv[$i],$field)==1) $u+=(int)substr($datacsv[$i],1);
+if (strpos($headcsv[$i],'_MAX_')>1) $uu+=(int)substr($datacsv[$i],1);
 }
 }
 
-if($allmax-$a<1) echo '<span style="color:white;background:red">';
-echo 'R='.($allmax-$a);
-if($allmax-$a<1) echo '</span>';
+if((int)$allmax-$a<1) echo '<span style="color:white;background:red">';
+echo 'R='.((int)$allmax-$a);
+if((int)$allmax-$a<1) echo '</span>';
 
 echo '&nbsp;';
 
 
-$restforthisuser=$userthismax-$a;
+$restforthisuser=(int)$userthismax-$u;      // what this user has ordered, not what all have
 if($uu>=$userallmax && $userallmax>0 && $restforthisuser>0)$restforthisuser=0;
 
 if($userthismax>0) {
 if($restforthisuser<1) echo '<span style="color:white;background:red">';
 echo 'U='.($restforthisuser);
-if(restforthisuser<1) echo '</span>';
+if($restforthisuser<1) echo '</span>';
 }
 
 
