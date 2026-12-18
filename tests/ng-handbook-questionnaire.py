@@ -58,6 +58,12 @@ byhand_src = """# Evaluation, written in HTML
 <option value="9">No opinion</option>
 </select>
 </label>
+<p>Pace?
+<label><input type="radio" name="pace" value="1"> Too slow</label>
+<label><input type="radio" name="pace" value="2"> Right</label>
+<label><input type="radio" name="pace" value="3"> Too fast</label>
+<label><input type="radio" name="pace" value="9"> Cannot say</label>
+</p>
 <button type="submit">Save</button>
 :::
 :::"""
@@ -89,8 +95,8 @@ with sync_playwright() as p:
         ap.goto(BASE + '/index.php?c=' + FORM + '&l=en'); ap.wait_for_selector('form[name=u5form]', timeout=15000)
         ap.fill('[name=reference_mandatory]', ref); ap.select_option('[name=useful_mandatory]', label=useful); ap.select_option('[name=session_mandatory]', label=session)
         ap.fill('[name=comments]', comment); ap.click('form[name=u5form] input[type=submit]'); ap.wait_for_url('**c=thanks**', timeout=20000)
-    for clear in ('1', '4', '4', '9'):
-        anon.request.post(BASE + '/formsave.php?n=' + BYHAND + '&l=en', data=urlencode({'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'clear': clear}),
+    for clear, pace in (('1', '2'), ('4', '2'), ('4', '3'), ('9', '9')):
+        anon.request.post(BASE + '/formsave.php?n=' + BYHAND + '&l=en', data=urlencode({'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'clear': clear, 'pace': pace}),
                           headers={'Referer': BASE + '/index.php?c=' + BYHAND + '&l=en', 'Content-Type': 'application/x-www-form-urlencoded'})
     anon.close()
     stored = {r['fields']['reference_mandatory']: r['fields']['useful_mandatory'] for r in page.evaluate(records, FORM)['records']}
@@ -134,6 +140,10 @@ with sync_playwright() as p:
     ok('written in HTML: values 1 to 4 are the scale, 9 after the gap is not', c.locator('.bars li .v').all_inner_texts() == ['Not at all (1)', 'Hardly (2)', 'Mostly (3)', 'Fully (4)', 'No opinion (9)'] and c.locator('.bars li.outside').count() == 1
        and c.locator('.bars li .n').all_inner_texts() == ['1 · 25 %', '0 · 0 %', '0 · 0 %', '2 · 50 %', '1 · 25 %'], c.inner_text())
     ok('written in HTML: the figures are those of 1, 4 and 4: mean 3, median 4, deviation sqrt((4+1+1)/2) = 1.73', '3 on the scale · 1 to 4 · mean 3 · median 4 · deviation 1.73' in c.inner_text(), c.locator('.figures').inner_text())
+
+    c = card('pace')
+    ok('written in HTML as radio buttons: the same reading', c.locator('.bars li .v').all_inner_texts() == ['Too slow (1)', 'Right (2)', 'Too fast (3)', 'Cannot say (9)'] and c.locator('.bars li .n').all_inner_texts() == ['0 · 0 %', '2 · 50 %', '1 · 25 %', '1 · 25 %']
+       and c.locator('.bars li.outside').count() == 1 and '3 on the scale · 2 to 3 · mean 2.33 · median 2 · deviation 0.58' in c.inner_text(), c.inner_text())
 
     for name in (FORM, BYHAND): page.evaluate(post, ['delete', {'name': name}])
     if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])

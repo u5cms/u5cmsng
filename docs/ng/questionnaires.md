@@ -105,5 +105,5 @@ A form written in HTML is read the same way: the summary takes the choices of a 
 | Subject | Value |
 |---|---|
 | Stored as | A list whose choices have the values `+1`, `+2` … and, for choices in parentheses, `+9` onward (two more than the last step if there are more than seven) |
-| Verified by | `python3 tests/ng-handbook-questionnaire.py NG_URL`: the form above, the four answers, every count, share and figure of this page; one record selected; one status; the CSV file; the scale written in HTML with the answers 1, 4, 4 and 9 (mean 3, median 4, deviation 1.73). 14 checks, on the standard site in the NG notation |
-| Not verified | A scale as radio buttons written in HTML; more than seven steps; the chart of the classic backend, which remains under **Classic view** |
+| Verified by | `python3 tests/ng-handbook-questionnaire.py NG_URL`: the form above, the four answers, every count, share and figure of this page; one record selected; one status; the CSV file; the scale written in HTML as a list with the answers 1, 4, 4 and 9 (mean 3, median 4, deviation 1.73) and as radio buttons. 15 checks, on the standard site in the NG notation |
+| Not verified | More than seven steps; the chart of the classic backend, which remains under **Classic view** |
