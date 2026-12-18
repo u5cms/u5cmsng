@@ -33,7 +33,7 @@ The sample is a reference. Replacing a site's configuration wholesale can lose c
 | Allow trusted browser profiles | `$u5trusteddeviceenabled`, `$u5trusteddeviceusers`; see [Trusted Device](trusted-browsers.md). |
 | Share SELF records by organisation | `$u5onlyminescope`, `$u5onlymineadmindomains`; see [permissions](permissions.md). |
 | Protect public form submissions | Turnstile settings in [forms](ng/forms.md). |
-| Control automatic background launches | `$blockautoincluderefresherforhtaccessandindex`; see [search and indexing](search-indexing.md). |
+| Control automatic background launches | `$blockautoincluderefresherforhtaccessandindex`; see [search and indexing](ng/search-index.md). |
 | Control database-backup compression and mail | `$backup_compress`, `$backup_send_mail`; see [updates and recovery](updates-backups.md). |
 
 ## A small configuration experiment

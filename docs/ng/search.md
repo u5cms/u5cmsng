@@ -1,6 +1,6 @@
 # The search of the site
 
-[Handbook](../README.md) · [Search index and its upkeep](../search-indexing.md) · [Hide text and leave notes for editors](hide-content.md)
+[Handbook](../README.md) · [The search index](search-index.md) · [Hide text and leave notes for editors](hide-content.md)
 
 ## Summary
 
@@ -60,7 +60,7 @@ A proposal for a misspelt word never comes from behind the veil: a page whose ex
 
 ## The index
 
-The search reads an index, not the pages: for each page and language the text a visitor gets, and a title made of its first words. The index learns of a page when it is saved, and it is rebuilt as a whole in the background, in small portions, by the visits of the site. [Search index and its upkeep](../search-indexing.md) describes the waiting times and the settings.
+The search reads an index, not the pages: for each page and language the text a visitor gets, and a title made of its first words. The index learns of a page when it is saved, and it is rebuilt as a whole in the background, in small portions, by the visits of the site. [The search index](search-index.md) describes the waiting times and the settings.
 
 | | |
 |---|---|
@@ -89,4 +89,4 @@ Words in quotation marks were searched as single words in any order: the input f
 | Verified by | `python3 tests/ng-search-browser.py NG_URL`: as a visitor through the search field, on pages saved a moment before: capitals, accents typed and not typed, a word in letters beyond the Western European ones, two words, a phrase and the same words in another order, a word with hyphens, a misspelt word and its proposal; the hit marked and in view at the end of a long page, inside an item that opens and behind a tab; the phrase and the hyphenated word marked as a whole; a word found in its language only; a page taken offline; a page that asks for a login, also against proposals; a page whose records are sorted by an answer, indexed when it is saved, found and titled. 28 checks, on the standard site |
 | The settings, verified by | `python3 tests/ng-search-settings.py NG_URL DOCROOT`: a page with logins of its own, an intranet page, a public page, a document and a picture made in the NG backend; a visitor searches with each of the three settings changed in turn and with pictures let in and documents left out; a member signs in and searches from an intranet page, with a phrase, a misspelt word and the mark on the page. 28 checks, on the standard site |
 | The index, verified by | `python3 tests/ng-index-rebuild.py NG_URL DOCROOT DATABASE`: the index emptied and rebuilt by the worker as a browser drives it, every page with its text and title again, the page with sorted records in it and found; then the same with NG switched off and the two indexes compared. 7 checks on each of three sites: 61 objects with the same text on the standard site, 63 on the conference site |
-| Not verified | Albums, media and links in the results; the search of the members with a login by e-mail; the rebuild started by visits and its waiting times (the test drives the worker itself); NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |
+| Not verified | Albums, media and links in the results; the search of the members with a login by e-mail; NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |
