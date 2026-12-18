@@ -220,7 +220,7 @@ The trusted designer supplies `attributes`, prologue and epilogue; these can aff
 
 The saved-result object uses the authenticated CMS identity and a fixed form name. It does not select another person's response from an `id` or username supplied in the URL. Its [complete source](dynaform/example/df-room-pub.txt) also shows the empty-result message and the return link.
 
-MF and its output must agree on current-record eligibility. This example uses status `1` throughout. MFS would deliberately share one response; changing only `[mf]` to `[mfs]` without changing the output selection would make these pages disagree. Use the [MF/MFS guide](forms/mf-mfs.md) for that separate design.
+MF and its output must agree on current-record eligibility. This example uses status `1` throughout. MFS would deliberately share one response; changing only `[mf]` to `[mfs]` without changing the output selection would make these pages disagree. Use the [MF/MFS guide](ng/edit-own-data.md#one-answer-for-all-users-of-the-page) for that separate design.
 
 ## 7. Change the questionnaire through the configuration form
 

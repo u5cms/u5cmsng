@@ -118,7 +118,7 @@ The text field remains available for keyboard entry. Its browser pattern checks 
 
 All paths are relative to the CMS installation, so they also work in an installation directory. To translate the popup, use a language file that actually exists under `calendar/lang/`, for example `calendar-de.js`, and translate the labels separately. Do not assume every configured CMS language has a corresponding popup translation.
 
-Keep one calendar library load per rendered page. Multiple date inputs can each have their own unique input ID, trigger ID and `Calendar.setup` call. If a revisable MF/MFS form needs to perform additional initialisation after prefilling, use the documented [starterscript hook](forms/mf-mfs.md#run-scripts-after-prefilling).
+Keep one calendar library load per rendered page. Multiple date inputs can each have their own unique input ID, trigger ID and `Calendar.setup` call. If a revisable MF/MFS form needs to perform additional initialisation after prefilling, use the documented [starterscript hook](ng/edit-own-data.md#one-answer-for-all-users-of-the-page).
 
 ## Troubleshooting
 

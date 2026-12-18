@@ -39,7 +39,21 @@ save: submit
 | sends it and opens it again | the form filled in with what was sent |
 | sends it again | the new answer from then on |
 
-Each user sees only the own answer; `:editable-shared[]` in place of `:editable[]` makes one answer that all users of the page share. In **Form data** the current answer has the status *new* and each earlier one is kept with the status *earlier version*.
+Each user sees only the own answer. In **Form data** the current answer has the status *new* and each earlier one is kept with the status *earlier version*.
+
+### One answer for all users of the page
+
+`:editable-shared[]` in place of `:editable[]` makes one answer that all users of the page share: a list everyone adds to, a text a group writes together.
+
+| Who | Does | Result |
+|---|---|---|
+| The first user | opens the form and sends "Milk, bread" | |
+| The second user | opens the form | It holds "Milk, bread". |
+| The second user | sends "Milk, bread, eggs" | The first user finds that text. Form data keeps the earlier text as *earlier version*, each record with its author. |
+| Both | open the form; the first saves, then the second sends the older copy | With the line `firstsaverwins =` the first change stays; the second is not stored over it, and the second user stays on the form. |
+| A visitor without a login | opens the page | Gets the sign-in page: neither form nor answer. |
+
+Which saves are checked against a newer version is a setting of the site, `$checksaveversionconflictinfrontendforms` in `config.php`: `all`, `foreign` (only another author's) or `none`.
 
 The three lines `in2my = off`, `em2cu = off` and `em2me = off` switch off the messages a sent form causes.
 
@@ -99,5 +113,5 @@ To shape the list yourself, leave `table` and `actions` out and write the links 
 
 | Subject | Value |
 |---|---|
-| Verified by | `python3 tests/ng-tutorial-edit-own-data.py NG_URL`: both parts of this page in a browser, 14 checks, on the standard site in the NG notation, signed in with a backend account |
-| Not verified | Users who may only change their own entries (the `SELF_` forms and the `u5onlymine` links); two users changing one entry at the same moment; saving without leaving the form |
+| Verified by | `python3 tests/ng-tutorial-edit-own-data.py NG_URL`: both parts of this page in a browser, 14 checks, on the standard site in the NG notation, signed in with a backend account. `python3 tests/ng-handbook-shared-answer.py NG_URL MAIL_DIR`: two signed-in users on the conference starting site; the shared answer read and changed by both, its versions and authors, two saves at once, and one answer per user that the other does not see. 10 checks (builds of `main` after 1.0.0-alpha.5) |
+| Not verified | Users who may only change their own entries in a list (the `SELF_` forms and the `u5onlymine` links); the settings `foreign` and `none` for saves at once; an answer chosen by a key in the address; saving without leaving the form |

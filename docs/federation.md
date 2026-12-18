@@ -30,7 +30,7 @@ The OIDC guides contain a complete configuration example, provider registration,
 
 ## Keep authentication and ownership separate
 
-Before switching providers or protocols, identify the exact CMS username that each person must retain. That username can own existing form records. Changing it can change what a personal `[mf]` form or a SELF list finds; authentication does not transfer those records. Review [MF and MFS](forms/mf-mfs.md) and [SELF ownership](permissions.md) as part of the migration.
+Before switching providers or protocols, identify the exact CMS username that each person must retain. That username can own existing form records. Changing it can change what a personal `[mf]` form or a SELF list finds; authentication does not transfer those records. Review [MF and MFS](ng/edit-own-data.md#one-answer-for-all-users-of-the-page) and [SELF ownership](permissions.md) as part of the migration.
 
 Select one federation protocol per installation. OIDC configuration cannot add OIDC to a branch which lacks it. On an OIDC branch, follow its documented procedure for disabling the SAML activation variable and adapting custom SAML attribute readers.
 

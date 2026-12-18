@@ -29,7 +29,7 @@ The sample is a reference. Replacing a site's configuration wholesale can lose c
 | Select SMTP delivery | `$usesmtp` and `$mysmtpoptions`; see [email](email.md). |
 | Select CMS session authentication | `$usesessioninsteadofbasicauth`; coordinate changes with the existing login integration. |
 | Connect an external identity provider | [SAML and OIDC](federation.md); [SAML configuration](saml.md) for the stable bridge. OIDC requires V15 or a successor. |
-| Choose eligible revisable form records | `$mfwhereclause`; see [MF and MFS](forms/mf-mfs.md). This condition is shared by those workflows. |
+| Choose eligible revisable form records | `$mfwhereclause`; see [MF and MFS](ng/edit-own-data.md#one-answer-for-all-users-of-the-page). This condition is shared by those workflows. |
 | Allow trusted browser profiles | `$u5trusteddeviceenabled`, `$u5trusteddeviceusers`; see [Trusted Device](trusted-browsers.md). |
 | Share SELF records by organisation | `$u5onlyminescope`, `$u5onlymineadmindomains`; see [permissions](permissions.md). |
 | Protect public form submissions | Turnstile settings in [forms](ng/forms.md). |
