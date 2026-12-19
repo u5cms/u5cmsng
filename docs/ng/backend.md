@@ -90,9 +90,9 @@ The file goes to the upload handler of the classic backend, so one set of rules 
 
 **More › Copy…** makes a second object with the same texts, settings and files under a new name and opens it. References stay with the original.
 
-The text of a renamed or copied page is the text that was typed, notes for editors included. The work itself is the classic Rename, with its record of the steps: a rename that was interrupted is resumed by renaming again; [Rename and its recovery](../renaming.md) describes that record.
+The text of a renamed or copied page is the text that was typed, notes for editors included. The work itself is the classic Rename, with its record of the steps; [Rename an object](rename.md) lists what follows the new name, the two settings, and what to do when a rename stops halfway.
 
-*Corrected: in earlier builds **Rename…** opened a classic window that stayed empty when it was called from the NG backend.*
+*Corrected: in earlier builds **Rename…** opened a classic window that stayed empty when it was called from the NG backend. And a form written as field lines that led to a renamed page came back as HTML in the editor after the rename; the texts of referring pages now follow in the form they were typed.*
 
 **New** creates an object. Names use `a–z`, `0–9` and `!`, with 4 to 20 characters; a leading `!` makes an intranet object.
 

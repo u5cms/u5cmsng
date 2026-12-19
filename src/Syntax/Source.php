@@ -74,6 +74,46 @@ final class Source
     }
 
     /**
+     * After a rename: the texts of other objects that referred to the old name. The rename has
+     * changed their stored form, so their typed texts no longer match it and would be derived anew -
+     * which keeps every reference right but loses what cannot be derived (a form written as field
+     * lines comes back as HTML). Instead the name is changed in the typed text, and the result is
+     * kept only if it compiles to exactly what the rename stored. Three readings of "a reference"
+     * are tried, the widest first; a text none of them explains is left to be derived, as before.
+     * @return int the number of typed texts that followed
+     */
+    public static function follow(App $app, string $from, string $to): int
+    {
+        if ($from === '' || $from === $to) return 0;
+        $db = $app->db(); $conv = self::converter($app); $followed = 0;
+        $name = preg_quote($from, '/');
+        $word = '/(?<![A-Za-z0-9!])' . $name . '(?![A-Za-z0-9])/';
+        $readings = [
+            $word,                                                                                              // every occurrence as a word
+            '/[\[|:=\/({"\']\s?\K' . $name . '(?![A-Za-z0-9])|(?<![A-Za-z0-9!])' . $name . '(?=[\]|&"\'\/_})?#])/',     // beside the signs of a reference or an address
+            '/(?<=\[\[|\[|\||= )' . $name . '(?=[\]|?#\n]|$)/m',                                               // in the notation only
+        ];
+        foreach ($db->all('SELECT name, slot, source, compiled FROM ' . self::TABLE . ' WHERE source LIKE ?', ['%' . addcslashes($from, '%_\\') . '%']) as $row) {
+            $slot = (int)$row['slot'];
+            if ($slot < 1 || $slot > 5) continue;
+            $stored = $db->one('SELECT content_' . $slot . ' AS c FROM resources WHERE name=? AND deleted!=1', [(string)$row['name']]);
+            if (!$stored) continue;
+            $classic = self::classic($stored['c']);
+            if ($classic === '' || $row['compiled'] === sha1($classic)) continue;        // untouched by the rename
+            foreach ($readings as $reading) {
+                $candidate = preg_replace($reading, $to, (string)$row['source']);
+                if (!is_string($candidate) || $candidate === $row['source']) continue;
+                try { $compiled = str_replace("\r\n", "\n", $conv->toClassic($candidate)); } catch (\Throwable $e) { continue; }
+                if ($compiled !== $classic) continue;
+                $db->exec('UPDATE ' . self::TABLE . ' SET source=?, compiled=? WHERE name=? AND slot=?', [$candidate, sha1($classic), (string)$row['name'], $slot]);
+                $followed++;
+                break;
+            }
+        }
+        return $followed;
+    }
+
+    /**
      * Bring the store in line with the compiled texts: derive what is missing or
      * out of date, drop what no longer has an object.
      * @return array{texts:int, derived:int, kept:int, remainder:array<int,string>}

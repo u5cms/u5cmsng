@@ -55,7 +55,7 @@ NG contains the form engine, the classic backend (`u5admin/`), mailings, account
 
 | Topic | Pages |
 | --- | --- |
-| Writing pages | [Rename a resource](renaming.md) |
+| Writing pages | [Rename an object](ng/rename.md) |
 | Forms | [`gfdf`](forms/gfdf.md) · [Calendar](calendar.md) · [DynaForm](dynaform.md) |
 | Records in pages, in the classic notation | [DAT recipes](dat/recipes.md) · [DAT parameters](dat/parameters.md) |
 | Mail | [A message to the senders of a form](ng/message-to-senders.md) · [Set up e-mail, and prove that it works](ng/mail-delivery.md) · [Authenticated messaging](authenticated-messaging.md) |

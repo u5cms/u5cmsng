@@ -722,6 +722,7 @@ final class Api
      * After Rename or Copy, which the classic transactions carry out: the NG texts of the object go
      * with it. A text is only used while its fingerprint matches what is stored, so a text that the
      * rename itself changed (the object names itself) is derived again from the stored form.
+     * The texts of other objects that referred to the old name follow in their typed form (Source::follow).
      */
     private static function carrySource(array $in): void
     {
@@ -736,7 +737,8 @@ final class Api
                 else $db->exec('UPDATE ' . Source::TABLE . ' SET name=? WHERE name=?', [$to, $from]);
             }
         }
-        self::json(['ok' => true, 'carried' => $carried]);
+        $followed = empty($in['copy']) && Source::on($app) ? Source::follow($app, $from, $to) : 0;
+        self::json(['ok' => true, 'carried' => $carried, 'followed' => $followed]);
     }
 
     private static function operator(): string
