@@ -1,5 +1,17 @@
 # u5CMS NG handbook
 
+## Which version of u5CMS are you using?
+
+| Feature | u5CMS Classic | u5CMS NG |
+| --- | --- | --- |
+| Status | Stable | Alpha |
+| Version | 12.x | 1.x |
+| Backend | `/u5admin/` | `/u5/` with live preview or `/u5admin/` |
+| Syntax | Classic u5CMS syntax | Markdown-based NG syntax |
+| Guide | **[Classic handbook](https://github.com/u5cms/u5cms/blob/main/docs/README.md)** | **[NG handbook](#summary)** |
+
+[Moving from Classic to NG?](ng/upgrade.md) Try the upgrade on a copy of your site first.
+
 ## Summary
 
 This handbook explains how to install, update, edit and maintain a website with u5CMS NG. Each page states what it was checked against.
