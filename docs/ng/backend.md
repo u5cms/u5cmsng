@@ -185,7 +185,23 @@ The check only reads: it changes nothing and does not run page PHP. It counts an
 
 ## System
 
-**System** shows the last update with its steps, checks of the installation, [how the site sends e-mail, with a test message](mail-delivery.md), [the backup](backup-restore.md), [the backend users](accounts-rights.md), [the members of the intranet](intranet-members.md) and the engine and collation of each table. One of the checks asks the web server whether the private folder `fileversions/` can be read from the web; [a red line there](security.md#the-private-folder) is for the administrator of the server. The line **Small screens** tells whether pages are responsive by stylesheet or use the classic mobile script, and switches between the two; **Edit the rules** opens the code object `cssresponsive`, and **Check all pages at phone width** lists the pages with content wider than a phone ([Small screens](responsive.md#find-content-that-does-not-fit)). Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
+**System** shows the last update with its steps, checks of the installation, [how the site sends e-mail, with a test message](mail-delivery.md), [the backup](backup-restore.md), [the backend users](accounts-rights.md), [the members of the intranet](intranet-members.md), the activity log and the engine and collation of each table. One of the checks asks the web server whether the private folder `fileversions/` can be read from the web; [a red line there](security.md#the-private-folder) is for the administrator of the server; a second one asks whether the access rules for [the files of protected pages](security.md#the-files-of-protected-pages) are applied. The line **Small screens** tells whether pages are responsive by stylesheet or use the classic mobile script, and switches between the two; **Edit the rules** opens the code object `cssresponsive`, and **Check all pages at phone width** lists the pages with content wider than a phone ([Small screens](responsive.md#find-content-that-does-not-fit)). Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
+
+### Activity
+
+**Activity** answers who did what, and when: every page saved, created, deleted or renamed, every change to records, members, users and backups, and every sign-in, with the account, the time and the address it came from. The newest entry is on top.
+
+![Activity: a filter word, the lists for account and period, five entries of one account](../images/ng/activity.png)
+
+| To find | Do this |
+|---|---|
+| What happened to an object | Type its name. Several words must all be in the entry: `deleted contact`. |
+| What one person did | Choose the account. |
+| What happened lately | Choose the last 24 hours, 7 days or 30 days. |
+| The object itself | Choose its name in the entry. A deleted object is plain text. |
+| Older entries | The list shows a hundred at a time; **Older entries** adds the next hundred. |
+
+The log needs [higher admin rights](accounts-rights.md) (`$viewtrxlistRqHIADRI`). Verified by `python3 tests/ng-backend-activity.py NG_URL`, 14 checks on each of two sites.
 
 ## If the result differs
 

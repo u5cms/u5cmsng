@@ -42,7 +42,7 @@ A click on a result opens the page with the words marked in yellow, and the page
 | Not found | Pages that are offline or closed to indexing; [notes for editors and HTML comments](hide-content.md#where-hidden-text-still-appears); the HTML of a page as such. |
 | Found though not shown | [Veiled text](hide-content.md#where-hidden-text-still-appears): words by which a page should be found. |
 | Documents | Found by their **Description** in the backend, listed with their link text; the hit delivers the file. A document without a description is not found. |
-| Pictures, albums, media, links | Not listed, as supplied. `$excludedobjecttypesinsearchresults` in `config.php` names the kinds left out, one letter each (`ifavye` as supplied: images, free images, albums, video and audio, YouTube, external links; `d` is documents, `p` pages). A picture is found by its long caption. |
+| Pictures, albums, media, links | Not listed, as supplied. `$excludedobjecttypesinsearchresults` in `config.php` names the kinds left out, one letter each (`ifavye` as supplied: images, free images, albums, video and audio, YouTube, external links; `d` is documents, `p` pages). Each is found by its title (the alt text or link text) and by its text field: a picture by its long caption, an album by the captions of its pictures, a video by its caption, a link by its description. The results mark a link `www` and a video `youtube`; the hit leads to a page that shows the object. A misspelt word is also compared with these titles. |
 
 ## Pages that ask for a login
 
@@ -56,7 +56,7 @@ There are two kinds: a page with logins of its own, and the pages of the intrane
 
 A proposal for a misspelt word never comes from behind the veil: a page whose excerpt is hidden lends the proposals the words of its title only.
 
-**A member of the intranet** searches from a page of the intranet. The search field there searches the site and the intranet together, asks for the login if there is none yet, and shows every hit with its excerpt, whatever the three settings say. From a public page the same member searches as a visitor does.
+**A member of the intranet** searches from a page of the intranet. The search field there searches the site and the intranet together, asks for the login if there is none yet, and shows every hit with its excerpt, whatever the three settings say. From a public page the same member searches as a visitor does. Once [removed from the members](intranet-members.md), the search asks for the login again.
 
 ## The index
 
@@ -71,6 +71,8 @@ The search reads an index, not the pages: for each page and language the text a 
 ## Corrected
 
 In the search of the members, words in quotation marks are a phrase again as well.
+
+A picture, document, link or video is found by its title, but a misspelt title got no proposal: the proposals knew only the indexed texts. The titles of these objects now lend their words too; a word of a text still wins a tie.
 
 A proposal for a misspelt word could be a word from the hidden excerpt of a page that asks for a login: typing near misses brought out its vocabulary word by word. Such a page now lends the proposals its title only.
 
@@ -87,6 +89,7 @@ Words in quotation marks were searched as single words in any order: the input f
 | Subject | Value |
 |---|---|
 | Verified by | `python3 tests/ng-search-browser.py NG_URL`: as a visitor through the search field, on pages saved a moment before: capitals, accents typed and not typed, a word in letters beyond the Western European ones, two words, a phrase and the same words in another order, a word with hyphens, a misspelt word and its proposal; the hit marked and in view at the end of a long page, inside an item that opens and behind a tab; the phrase and the hyphenated word marked as a whole; a word found in its language only; a page taken offline; a page that asks for a login, also against proposals; a page whose records are sorted by an answer, indexed when it is saved, found and titled. 28 checks, on the standard site |
-| The settings, verified by | `python3 tests/ng-search-settings.py NG_URL DOCROOT`: a page with logins of its own, an intranet page, a public page, a document and a picture made in the NG backend; a visitor searches with each of the three settings changed in turn and with pictures let in and documents left out; a member signs in and searches from an intranet page, with a phrase, a misspelt word and the mark on the page. 28 checks, on the standard site |
+| The settings, verified by | `python3 tests/ng-search-settings.py NG_URL DOCROOT`: a page with logins of its own, an intranet page, a public page, a document and a picture made in the NG backend; a visitor searches with each of the three settings changed in turn and with pictures let in and documents left out; a link to elsewhere, a video and an album not listed as supplied, and with nothing excluded found by description, caption and picture caption, the link text proposed for a misspelt word, the hit leading to the link; a member signs in and searches from an intranet page, with a phrase, a misspelt word and the mark on the page. 34 checks, on the standard site |
+| The members' search from invitation to mark, verified by | `python3 tests/ng-search-members.py NG_URL MAIL_DIR`: an address added in **System**, the sign-in received by e-mail and used; from an intranet page the member finds the intranet page with its excerpt and the public page, gets the proposal for a misspelt word, finds a word typed without its accent, and sees the hit marked and in view at the end of a long page; a visitor finds none of it and is asked to sign in by the address of the members' search; so is the member once removed. 14 checks, on the standard site |
 | The index, verified by | `python3 tests/ng-index-rebuild.py NG_URL DOCROOT DATABASE`: the index emptied and rebuilt by the worker as a browser drives it, every page with its text and title again, the page with sorted records in it and found; then the same with NG switched off and the two indexes compared. 7 checks on each of three sites: 61 objects with the same text on the standard site, 63 on the conference site |
-| Not verified | Albums, media and links in the results; the search of the members with a login by e-mail; NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |
+| Not verified | Free images and audio or video files in the results (they take the same path as the kinds tested); the search of a member whose address has letters beyond ASCII; NG's own phrase search, an option (`$u5ng_search='phrase'`) that has no proposals and is not the search described here |

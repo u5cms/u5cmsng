@@ -264,6 +264,8 @@ function leven($sfor) {
     $field = def('search_1','search_2','search_3','search_4','search_5');
     $sql = "SELECT ".$field." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' ".PIDVESAexcludes;
     if ($doesfindpasswordprotectedcontent != 'yes') $sql .= " AND IFNULL(logins,'') NOT LIKE '%:%'";
+    // The titles of pictures, documents, links and videos (link text, alt text) are searched but not part of the indexed text: they lend their words to the proposals too, after the texts.
+    $sql .= " UNION ALL SELECT ".def('title_1','title_2','title_3','title_4','title_5')." AS ".$field." FROM resources WHERE deleted!=1 $nointranet AND hidden=0 AND typ!='c' AND typ!='p' ".PIDVESAexcludes.($doesfindpasswordprotectedcontent != 'yes' ? " AND IFNULL(logins,'') NOT LIKE '%:%'" : '');
     $candidate = u5LegacySearchClosest($sfor, $sql, $field);
     if (!is_string($candidate) || trim($candidate) === '') {
         echo $leven;

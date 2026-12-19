@@ -123,7 +123,7 @@ final class Api
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
             'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
-            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist'), 'backup' => $app->auth()->may('backup'), 'members' => $app->auth()->may('manageintranetmembers')]]);
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist'), 'backup' => $app->auth()->may('backup'), 'members' => $app->auth()->may('manageintranetmembers'), 'log' => $app->auth()->may('viewtrxlist')]]);
     }
 
     private static function listObjects(array $in): void
@@ -602,9 +602,35 @@ final class Api
         return @file_put_contents($dir . '/u5ng-probe-' . $token . '.txt', $token) === false ? null : 'u5ng-probe-' . $token . '.txt';
     }
 
+    /**
+     * The pictures and documents of a page that asks for a login lie in folders under r/, closed by
+     * access rules the CMS writes for the web server (.htaccess). Whether the web server applies them
+     * is asked the same way: a folder with such rules, with no user who could pass them, and a file in it.
+     */
+    private static function filesProbe(bool $make): ?array
+    {
+        $dir = App::get()->root . '/r';
+        foreach (glob($dir . '/u5ng-probe-*', GLOB_ONLYDIR) ?: [] as $old) {
+            foreach (['.htaccess', '.htpasswd', 'probe.txt'] as $f) @unlink($old . '/' . $f);
+            @rmdir($old);
+        }
+        if (!$make || !is_writable($dir)) return null;
+        $token = bin2hex(random_bytes(12)); $folder = $dir . '/u5ng-probe-' . $token;
+        if (!@mkdir($folder, 0755)) return null;
+        $realm = str_replace(['"', "\r", "\n"], '', (string)($GLOBALS['u5cmsrealm'] ?? 'LOGIN'));
+        $made = @file_put_contents($folder . '/.htpasswd', '') !== false
+            && @file_put_contents($folder . '/.htaccess', 'AuthName "' . $realm . "\"\nAuthType Basic\nAuthUserFile \"" . str_replace('\\', '/', $folder) . "/.htpasswd\"\nRequire valid-user\n") !== false
+            && @file_put_contents($folder . '/probe.txt', $token) !== false;
+        if (!$made) { self::filesProbe(false); return null; }
+        $closed = 0;
+        foreach (glob($dir . '/*/.htpasswd') ?: [] as $f) if (!str_contains($f, '/u5ng-probe-')) $closed++;
+        return ['file' => 'u5ng-probe-' . $token . '/probe.txt', 'folders' => $closed];
+    }
+
     private static function probeDone(array $in): void
     {
         self::privateProbe(false);
+        self::filesProbe(false);
         self::json(['ok' => true]);
     }
 
@@ -625,14 +651,45 @@ final class Api
             ['id' => 'c_intl', 'ok' => extension_loaded('intl'), 'optional' => true],
             ['id' => 'c_short', 'ok' => CleanUrls::enabled($root), 'optional' => true, 'toggle' => true],
         ];
-        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'probe' => self::privateProbe(true), 'mail' => App::get()->auth()->isSuperAdmin() ? Post::transport() : null, 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
+        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'probe' => self::privateProbe(true), 'filesProbe' => self::filesProbe(true), 'mail' => App::get()->auth()->isSuperAdmin() ? Post::transport() : null, 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
     }
 
+    /**
+     * Who did what, and when: the transaction log, newest first, a hundred entries at a time.
+     * Narrowed by words (in the action, the user or the address), by user, by days back; "before" continues
+     * below an entry. An entry that names an object of the site carries its name, so that it can be opened.
+     */
     private static function log(array $in): void
     {
         if (!App::get()->auth()->may('viewtrxlist')) self::fail('The transaction list requires higher admin rights.', 403);
-        $rows = App::get()->db()->all('SELECT operator, trx, ts FROM trxlog ORDER BY id DESC LIMIT 200');
-        self::json(['ok' => true, 'log' => $rows]);
+        $db = App::get()->db();
+        $where = []; $args = [];
+        foreach (preg_split('/\s+/', trim((string)($in['q'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $like = '%' . addcslashes(mb_substr($word, 0, 80, 'UTF-8'), '%_\\') . '%';
+            $where[] = '(trx LIKE ? OR operator LIKE ? OR ip LIKE ?)'; array_push($args, $like, $like, $like);
+        }
+        if (($in['who'] ?? '') !== '') { $where[] = 'operator=?'; $args[] = (string)$in['who']; }
+        $days = (int)($in['days'] ?? 0);
+        if ($days > 0) { $where[] = 'ts>=?'; $args[] = time() - $days * 86400; }
+        if (($in['resets'] ?? '1') === '0') $where[] = "(trx IS NULL OR NOT (BINARY trx REGEXP '^(expired|resetrq|reseted|notreseted) '))";
+        $all = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $total = (int)$db->value('SELECT COUNT(*) FROM trxlog' . $all, $args);
+        $before = (int)($in['before'] ?? 0);
+        if ($before > 0) { $where[] = 'id<?'; $args[] = $before; }
+        $rows = $db->all('SELECT id, operator, trx, ts, ip FROM trxlog' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 101', $args);
+        $more = count($rows) > 100; $rows = array_slice($rows, 0, 100);
+        $names = [];
+        foreach ($rows as $r) if (preg_match('/^\S+ (!?[a-z0-9]{1,40})(?: |$)/', (string)$r['trx'], $m)) $names[$m[1]] = true;
+        $known = [];
+        if ($names) foreach ($db->all('SELECT name FROM resources WHERE deleted!=1 AND name IN (' . implode(',', array_fill(0, count($names), '?')) . ')', array_map('strval', array_keys($names))) as $o) $known[(string)$o['name']] = true;
+        $out = [];
+        foreach ($rows as $r) {
+            $object = preg_match('/^\S+ (!?[a-z0-9]{1,40})(?: |$)/', (string)$r['trx'], $m) && isset($known[$m[1]]) ? $m[1] : null;
+            $out[] = ['id' => (int)$r['id'], 'operator' => (string)$r['operator'], 'trx' => (string)$r['trx'], 'ts' => (int)$r['ts'], 'ip' => (string)$r['ip'], 'object' => $object];
+        }
+        $who = [];
+        foreach ($db->all("SELECT operator, MAX(id) latest FROM trxlog WHERE operator IS NOT NULL AND operator!='' GROUP BY operator ORDER BY latest DESC LIMIT 60") as $o) $who[] = (string)$o['operator'];
+        self::json(['ok' => true, 'log' => $out, 'total' => $total, 'more' => $more, 'operators' => $who]);
     }
 
     // ---------------------------------------------------------------- write

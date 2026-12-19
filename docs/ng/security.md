@@ -50,6 +50,17 @@ Classic u5CMS never removes a form record: deleting sets a status, and a correct
 
 **System** in the NG backend checks it each time it is opened: it puts a file with a random name into the folder, asks the web server for it without a session, and says whether it came back. A red line there means that the folder is open.
 
+## The files of protected pages
+
+The text of a page that asks for a login is handed out by the CMS, which checks the login. Its pictures and documents are files in folders under `r/`, and what closes those is a set of access rules the CMS writes into each folder for the web server (`.htaccess` with the users in `.htpasswd`). A web server that does not read these rules hands the files to anyone who knows their address, although the page itself asks for the login.
+
+**System** checks this as well: it makes a folder with such rules and no user who could pass them, asks for a file in it without a session, and removes the folder. The line is green when the file was refused. It is red, with the number of protected folders, when the file came back; where nothing is protected yet, it says what would happen.
+
+| Web server | What to do |
+|---|---|
+| Apache | `AllowOverride AuthConfig Limit` (or `All`) for the site, so that the rules in `r/` count. |
+| nginx and others | They do not read `.htaccess`. Keep protected pictures and documents off such a server, or express the protection in its configuration for the folders concerned. |
+
 ## Reference
 
 | Test | What it proves |
@@ -57,7 +68,7 @@ Classic u5CMS never removes a form record: deleting sets a status, and a correct
 | `python3 tests/ng-stored-input.py NG_URL MAIL_DIR` | One hostile set of answers (script, event handler, PHP, raw-HTML and record notation, formula, a header line for an e-mail) looked at in every place that shows answers, and in the e-mails. 17 checks, on the conference starting site |
 | `python3 tests/ng-reflection-scan.py NG_URL DOCROOT` | Every page requested with a marker in each parameter and cookie it reads, signed out and signed in: 331 pages, 13 240 requests, no place where the marker comes back as script. On a throwaway copy of a site, because the requests change data |
 | `python3 tests/ng-backend-origin.py NG_URL` | The address of an action typed into the address bar, clicked on a foreign page, and sent by a foreign form: refused, nothing changed; the same actions from the classic view and from the NG backend work. 7 checks |
-| `python3 tests/ng-private-folder.py NG_URL DOCROOT` | The check of the private folder in **System**: it warns on a server that hands out every file, says "closed" on a second server that refuses the folder, and leaves no file behind. 5 checks |
-| Not verified | The rules for `r/` on a server other than Apache; parameters sent by POST into pages that write them back; actions outside `u5admin/` that a signed-in visitor can start; uploads; the sign-in itself (waiting times, password rules); headers such as a content security policy, which the pages of a site with inline scripts do not yet allow |
+| `python3 tests/ng-private-folder.py NG_URL DOCROOT` | The check of the private folder in **System**: it warns on a server that hands out every file, says "closed" on a second server that refuses the folder, and leaves no file behind; the same for the access rules of protected files under `r/`, with the number of protected folders. 7 checks |
+| Not verified | The probes on Apache itself (the second server of the test is PHP's own, taught to refuse as Apache does); parameters sent by POST into pages that write them back; actions outside `u5admin/` that a signed-in visitor can start; uploads; the sign-in itself (waiting times, password rules); headers such as a content security policy, which the pages of a site with inline scripts do not yet allow |
 
 The same places exist in classic u5CMS up to the release NG is built on.

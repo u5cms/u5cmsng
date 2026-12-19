@@ -262,6 +262,9 @@ function leven($sfor) {
     // title only, which the results show anyway: the text behind the veil is not handed out word by word.
     else if ($doesshowpreviewofsuchcontent != 'yes') $sql = "SELECT ".$field.$from." AND IFNULL(logins,'') NOT LIKE '%:%' UNION ALL SELECT ".def('title_1','title_2','title_3','title_4','title_5')." AS ".$field.$from." AND logins LIKE '%:%'";
     else $sql = "SELECT ".$field.$from;
+    // A picture, a document, a link, a video is also found by its title (the link text, the alt text), which is not part of
+    // its indexed text: these titles lend their words to the proposals too. They come last, so a word of a text wins a tie.
+    $sql .= " UNION ALL SELECT ".def('title_1','title_2','title_3','title_4','title_5')." AS ".$field.$from." AND typ!='p'".($doesfindpasswordprotectedcontent != 'yes' || $doesshowpreviewofsuchcontent != 'yes' ? " AND IFNULL(logins,'') NOT LIKE '%:%'" : '');
     $candidate = u5LegacySearchClosest($sfor, $sql, $field);
     if (!is_string($candidate) || trim($candidate) === '') {
         echo $leven;

@@ -28,6 +28,9 @@ def ok(name, cond, detail=''):
 tag = str(int(time.time()))[-5:]
 letters = ''.join(chr(97 + int(d)) for d in tag)
 LOCKED, INTRA, DOC, PIC, OPEN = 'zztlocked' + tag, '!zztintra' + tag, 'zztdoc' + tag, 'zztpic' + tag, 'zztopen' + tag
+LINK, VIDEO, ALBUM = 'zztlink' + tag, 'zztvideo' + tag, 'zztalbum' + tag
+LINKWORD, LINKTEXT, VIDEOWORD, ALBUMWORD = 'Regenradar' + letters, 'Wetterdienst' + letters, 'Hauptversammlung' + letters, 'Betriebsausflug' + letters
+ADDRESS = 'https://www.example.org/wetter' + tag
 OPENWORD = 'Gartenfest' + letters
 DOCWORD, PICWORD = 'Hausordnung' + letters, 'Dachterrasse' + letters
 LOCKWORD, LOCKNEXT, LOCKTITLE = 'Tresorschluessel' + letters, 'Nebenkammer' + letters, 'Kundenportal' + letters
@@ -73,7 +76,14 @@ with sync_playwright() as p:
         upload(DOC, 'd', {'name': 'rules.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n'}, 'Description', 'Die ' + DOCWORD + ' regelt Waschküche und Velokeller.')
         import base64
         upload(PIC, 'i', {'name': 'roof.png', 'mimeType': 'image/png', 'buffer': base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')}, 'Long caption', 'Die ' + PICWORD + ' im Sommer')
-        for name in (LOCKED, INTRA, DOC, PIC, OPEN):
+        # a link to elsewhere, a video and an album: what the search finds of them is their text field and their title
+        for name, typ, fields in ((LINK, 'e', {'title_1': LINKTEXT, 'desc_1': ADDRESS, 'content_1': 'Der ' + LINKWORD + ' zeigt Schauer.'}),
+                                  (VIDEO, 'y', {'title_1': 'Vortrag', 'desc_1': 'aaaaaaaaaaa', 'content_1': 'Aufzeichnung der ' + VIDEOWORD + '.'}),
+                                  (ALBUM, 'a', {'title_1': 'Ausflug', 'desc_1': 'Bilder', 'content_1': '[ca:] Der ' + ALBUMWORD + ' am See [:ca]'})):
+            page.evaluate(post, ['create', {'name': name, 'typ': typ}])
+            made = page.evaluate(post, ['save', {'name': name, 'lastmut': page.evaluate(obj, name)['lastmut'], 'fields': fields}])
+            if not made.get('ok'): sys.exit('the object %s could not be saved: %s' % (name, made))
+        for name in (LOCKED, INTRA, DOC, PIC, OPEN, LINK, VIDEO, ALBUM):
             page.evaluate("n=>fetch('../indexer.php?n='+encodeURIComponent(n),{credentials:'same-origin'}).then(r=>r.status)", name)
         logins = page.evaluate(obj, INTRA).get('logins') or ''
         member = re.search(r'\?([^:;\s]+@[^:;\s]+):([^;\s]+);', logins)
@@ -144,6 +154,22 @@ with sync_playwright() as p:
         r = search(ap, DOCWORD)
         ok('with "d" in it the document is not listed', ap.locator('#content a[href*="%s"]' % DOC).count() == 0 and r['none'], r)
 
+        # ---- links to elsewhere, videos, albums
+        settings('yes', 'no', 'yes')
+        found = [who_has(ap, n) for q, n in ((LINKWORD, LINK), (VIDEOWORD, VIDEO), (ALBUMWORD, ALBUM)) if search(ap, q)]
+        ok('as supplied, links to elsewhere, videos and albums are not listed', found == [False, False, False], found)
+        settings('yes', 'no', 'yes', '')
+        r = search(ap, LINKWORD)
+        ok('with nothing excluded, a link to elsewhere is found by its description, marked "www"', who_has(ap, LINK) and re.search(r'www\s+' + LINKTEXT, r['text']), r)
+        r = search(ap, LINKTEXT.replace('dienst', 'dinst'))
+        ok('its link text is proposed for a misspelt word', LINKTEXT in r['text'] and who_has(ap, LINK), r)
+        ap.locator('#content a[href*="c=%s&"]' % LINK).first.click(); ap.wait_for_selector('#content', timeout=15000); ap.wait_for_timeout(600)
+        ok('and the hit leads to a page with the link, which goes to its address', ap.locator('#content a[href="%s"]' % ADDRESS).count() >= 1 and LINKTEXT in ap.locator('#content').inner_text(), ap.locator('#content').inner_html()[:300])
+        r = search(ap, VIDEOWORD)
+        ok('a video is found by its caption, marked "youtube"', who_has(ap, VIDEO) and re.search(r'youtube\s+Vortrag', r['text']), r)
+        r = search(ap, ALBUMWORD)
+        ok('an album is found by the caption of one of its pictures', who_has(ap, ALBUM) and not r['none'], r)
+
         # ---- a member, from a page of the intranet
         settings('yes', 'no', 'yes')
         mp = browser.new_context(viewport={'width': 1200, 'height': 700}, locale='de-CH').new_page()
@@ -168,7 +194,7 @@ with sync_playwright() as p:
         ok('from a public page the member searches as a visitor does: the intranet is not found', not r['intra'], r)
     finally:
         open(CONFIG, 'w', encoding='latin-1').write(original)
-        for name in (LOCKED, INTRA, DOC, PIC, OPEN): page.evaluate(post, ['delete', {'name': name}])
+        for name in (LOCKED, INTRA, DOC, PIC, OPEN, LINK, VIDEO, ALBUM): page.evaluate(post, ['delete', {'name': name}])
         if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
         browser.close()
 
