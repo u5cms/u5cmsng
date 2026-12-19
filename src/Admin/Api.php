@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'renames' => [false, 'renames'], 'settings' => [false, 'settings'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'renames' => [false, 'renames'], 'site' => [false, 'site'], 'sitesave' => [true, 'siteSave'], 'settings' => [false, 'settings'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -123,7 +123,7 @@ final class Api
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
             'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
-            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist'), 'backup' => $app->auth()->may('backup'), 'members' => $app->auth()->may('manageintranetmembers'), 'log' => $app->auth()->may('viewtrxlist')]]);
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist'), 'backup' => $app->auth()->may('backup'), 'members' => $app->auth()->may('manageintranetmembers'), 'log' => $app->auth()->may('viewtrxlist'), 'site' => in_array(true, SiteSettings::may(), true)]]);
     }
 
     private static function listObjects(array $in): void
@@ -536,6 +536,21 @@ final class Api
         self::membersGuard();
         try { self::json(Members::sendLogin((string)($in['address'] ?? ''))); }
         catch (\InvalidArgumentException | \RuntimeException $e) { self::fail($e->getMessage()); }
+    }
+
+    /** Languages with their phrases, sizes and the title suffix (see SiteSettings): read, and a change prepared for its classic transaction. */
+    private static function site(array $in): void
+    {
+        if (!in_array(true, SiteSettings::may(), true)) self::fail('The languages, sizes and title of the site require higher admin rights.', 403);
+        self::json(SiteSettings::overview());
+    }
+
+    private static function siteSave(array $in): void
+    {
+        $what = (string)($in['what'] ?? '');
+        if (empty(SiteSettings::may()[$what])) self::fail('This setting of the site requires higher admin rights.', 403);
+        try { self::json(SiteSettings::prepare($what, $in)); }
+        catch (\InvalidArgumentException $e) { self::fail($e->getMessage()); }
     }
 
     /** The settings in force, without anything that opens a door (see Settings). */

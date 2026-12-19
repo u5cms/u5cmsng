@@ -380,3 +380,11 @@ textarea.mem-all { width: min(520px, 80vw); font: 12.5px/1.4 ui-monospace, SFMon
 .set-table .set-value { white-space: normal; word-break: break-all; max-width: 260px; } .set-changed .set-value { font-weight: 600; }
 .set-about { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
 .act-tools label.check { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; } .act-tools input[type=checkbox] { width: auto; flex: 0 0 auto; }
+
+/* ---- languages, title, sizes */
+.modal.wide { width: min(1080px, 96vw); }
+#site p { margin: 5px 0; } #site p button { padding: 1px 8px; font-size: 12.5px; margin-left: 4px; }
+.site-lang { border-collapse: collapse; width: 100%; } .site-lang th { text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 2px 8px 2px 0; white-space: nowrap; }
+.site-lang td { padding: 2px 3px; } .site-lang td input { width: 100%; min-width: 110px; } .site-lang td input.site-code { width: 3.2em; min-width: 0; text-transform: lowercase; }
+.site-lang .site-sub { padding-top: 12px; color: var(--ink); } .site-lang td textarea { width: 100%; min-width: 150px; font: 12.5px/1.4 var(--mono); } .site-lang th { vertical-align: top; }
+.site-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 14px; } .site-sizes label { display: grid; gap: 2px; } .site-sizes label span { font-size: 12.5px; color: var(--muted); font-weight: 600; }

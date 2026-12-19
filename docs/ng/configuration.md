@@ -4,7 +4,7 @@
 
 ## Summary
 
-A site is configured in one file on the server, `config.php`: one line per setting, below a comment that says what it does. **System › Settings in force** shows what applies on the running site, beside the value each setting had when it was supplied, without anybody opening the file. Changing a setting is done in the file.
+A site is configured in one file on the server, `config.php`: one line per setting, below a comment that says what it does. **System › Settings in force** shows what applies on the running site, beside the value each setting had when it was supplied, without anybody opening the file. Changing a setting is done in the file. The languages of the site, what its sign-in page says, the words after every page title and the sizes of pictures are kept in the database and changed in **System**.
 
 **For** administrators. **Version** builds of `main` after NG 1.0.0-alpha.8. **You need** an account with higher admin rights to see the settings; access to the files of the site to change one.
 
@@ -35,6 +35,22 @@ A line that is not valid PHP stops the whole site. Keep a copy of the file befor
 
 `config.php` is yours: the update never replaces it. Settings that appear with a new version are in `config.php.sample`; a setting your file does not state takes the program's own default, where it has one.
 
+## What the site keeps in its database
+
+Four things are not in `config.php`: they are set in **System › Languages, title, sizes**, each with **Change…**.
+
+![The Languages dialog: codes and names of three languages, and below them the phrases the site shows in each](../images/ng/site-languages.png)
+
+| | What it is | To know |
+|---|---|---|
+| **Languages** | Up to five, each with a code of two letters and the name visitors choose it by. | The first is the language a visitor gets when a text is missing in another. Texts belong to the place (first, second, …), not to the code: changing a code or the order moves no text. |
+| The phrases, in the same dialog | What the site itself says in each language: the words of the search (its name, one or several hits, no hit), a page that is not published, the hints at pictures and albums. | A language without phrases shows those of the first. |
+| **Sign-in page** | What a visitor reads where a page asks for the sign-in: heading, the words for user name and password, the button, a text above and one below the form, per language. | The two texts are written like a page, in the notation of the site. |
+| **After every page title** | Words that follow the title of each page in the browser tab and in search engines, one set per language. | Begin with a space and a dash. Any letter can be used. |
+| **Sizes** | The widths of large and small pictures, the greatest size of an enlarged picture, the thumbnails of an album (height, square or in their proportions, crop), the players. | In pixels. A size of nought is refused. |
+
+Each needs higher admin rights unless its setting says otherwise (`$definelanguagesRqHIADRI`, also for the sign-in page; `$definetitelfixumRqHIADRI`; `$definesizesRqHIADRI`). The changes are noted in **Activity**.
+
 ## Where each group is described
 
 | Settings | Page |
@@ -53,4 +69,6 @@ A line that is not valid PHP stops the whole site. Keep a copy of the file befor
 
 `python3 tests/ng-backend-settings.py NG_URL DOCROOT`, 12 checks: with three settings added to `config.php`, the card lists the changed one with both values and the sample's comment, and the one the sample does not know; a secret, a token and the password of the database are in no answer of the server; every setting without the tick, the rights settings among them; the filter; after the file is restored the list is as before; nothing without a sign-in.
 
-**Not verified:** settings a site assigns in a file that `config.php` includes; settings that are lists or objects, which the card leaves out.
+`python3 tests/ng-backend-site.py NG_URL`, 17 checks, on a throwaway copy: the words after the title, with letters beyond the Western European ones, in the tab of a page; a size of nought refused, a new width and shape stored and nothing else changed; a code given twice, a code of one letter and a language without a name refused; a fourth language in the backend and in the visitor's menu of languages; a changed phrase where a search finds nothing; a new heading, button and text on the sign-in page, the text with its emphasis and read back as typed; the changes in the log; everything as it was at the end.
+
+**Not verified:** settings a site assigns in a file that `config.php` includes; settings that are lists or objects, which the card leaves out; pictures made anew in a changed size; a picture or a link in the texts of the sign-in page.
