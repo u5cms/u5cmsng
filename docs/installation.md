@@ -19,7 +19,7 @@ A new installation needs application files, one initial database and its own `co
    | A multilingual website with example content | [u5standard.sql](../u5standard.sql) |
    | A conference site with example submission and review workflows | [u5conference.sql](../u5conference.sql) |
 
-4. Copy [config.php.sample](../config.php.sample) to `config.php` in the CMS directory. Set `$host`, `$username`, `$password` and `$db` to that database's connection details. Set `$mymail` to the site's sender address and choose the [mail transport](email.md) for this installation. Keep this completed file private.
+4. Copy [config.php.sample](../config.php.sample) to `config.php` in the CMS directory. Set `$host`, `$username`, `$password` and `$db` to that database's connection details. Set `$mymail` to the site's sender address and choose the [mail transport](ng/mail-delivery.md) for this installation. Keep this completed file private.
 
 ## Open the site and hand it over
 

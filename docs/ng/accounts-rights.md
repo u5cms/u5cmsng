@@ -32,6 +32,8 @@ You cannot delete the account you are signed in with or withdraw its rights; ano
 | Erase records for good | no | `$formdataRqHIADRI` and `$eraseformdataRqHIADRI` |
 | Make a page the homepage | no | `$definehomepageRqHIADRI` |
 | Make a [backup](backup-restore.md), download it, remove it from the server | no | `$backupRqHIADRI` |
+| Manage the [intranet members](intranet-members.md): the list, changes, sending a sign-in | no | `$manageintranetmembersRqHIADRI` |
+| Send the [test message](mail-delivery.md) of the e-mail route | no | none: always higher admin rights |
 | See the backend users; invite; grant and withdraw rights; delete | no | `$viewbackenduserlistRqHIADRI`, `$invitebackendusersRqHIADRI`, `$upgradebackendusersRqHIADRI`, `$deletebackendusersRqHIADRI` |
 | Change the notation of the site | no | always higher admin rights |
 

@@ -4,7 +4,7 @@
     python3 tests/ng-backend-origin.py NG_URL
 
 A signed-in editor has a form record and a saved message. The address of an action that changes
-something (the status of a record, the deletion of a message, a cookie) is then opened the way
+something (the status of a record, the deletion of a message, a cookie, a backup) is then opened the way
 a prepared link would open it: typed into the address bar, and clicked on a page that is not
 the backend. Nothing may change. The same actions started from the backend itself must work.
 Needs Playwright (Chromium) and a site reached as http://127.0.0.1 or https, where the browser
@@ -67,6 +67,16 @@ with sync_playwright() as p:
         typed.set_content('<form id="f" method="post" action="%s/u5admin/notesave.php?id=%d"><input name="note" value="planted"></form>' % (BASE, rid))
         with typed.expect_navigation(): typed.evaluate("document.getElementById('f').submit()")
         ok('a form elsewhere cannot write a note into a record', page.evaluate(get, 'records&form=' + FORM)['records'][0]['notes'] == '', page.evaluate(get, 'records&form=' + FORM)['records'][0]['notes'])
+        # ---- a backup is not made by following a link
+        made = lambda: len(page.evaluate(get, 'backups').get('files') or [])
+        before = made()
+        typed.goto('about:blank')
+        typed.set_content('<a id="x" href="%s/u5admin/backup.php">a prepared link</a>' % BASE)
+        with typed.expect_navigation(): typed.click('#x')
+        typed.wait_for_load_state('networkidle'); time.sleep(2)
+        asks = typed.locator('#startbackup').count() == 1 and typed.locator('iframe').count() == 0
+        r = typed.goto(BASE + '/u5admin/backupdb.php')
+        ok('the backup page reached by a link from elsewhere asks before it starts, and the address that makes the backup, opened by itself, is refused', asks and r.status == 403 and REFUSED in typed.content() and made() == before, [asks, r.status, made(), before])
         typed.close()
 
         # ---- from the backend itself

@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'accounts' => [false, 'accounts'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -123,7 +123,7 @@ final class Api
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
             'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
-            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist'), 'backup' => $app->auth()->may('backup')]]);
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist'), 'backup' => $app->auth()->may('backup'), 'members' => $app->auth()->may('manageintranetmembers')]]);
     }
 
     private static function listObjects(array $in): void
@@ -505,6 +505,46 @@ final class Api
         self::json(['ok' => true, 'removed' => $n]);
     }
 
+    /** The members of the intranet (see Members): the list, a change of it prepared for the classic transaction, the journal, a sign-in sent. */
+    private static function membersGuard(): void
+    {
+        if (!App::get()->auth()->may('manageintranetmembers')) self::fail('Managing the intranet members requires higher admin rights.', 403);
+    }
+
+    private static function members(array $in): void
+    {
+        self::membersGuard();
+        self::json(Members::overview());
+    }
+
+    private static function membersVersion(array $in): void
+    {
+        self::membersGuard();
+        try { self::json(['ok' => true, 'members' => Members::version((int)($in['id'] ?? 0))]); }
+        catch (\InvalidArgumentException $e) { self::fail($e->getMessage(), 404); }
+    }
+
+    private static function membersSave(array $in): void
+    {
+        self::membersGuard();
+        try { self::json(Members::prepare($in)); }
+        catch (\InvalidArgumentException $e) { self::fail($e->getMessage()); }
+    }
+
+    private static function membersLogin(array $in): void
+    {
+        self::membersGuard();
+        try { self::json(Members::sendLogin((string)($in['address'] ?? ''))); }
+        catch (\InvalidArgumentException | \RuntimeException $e) { self::fail($e->getMessage()); }
+    }
+
+    /** A test message to the administrator who asks for it; the reason when it could not be handed over. */
+    private static function mailTest(array $in): void
+    {
+        if (!App::get()->auth()->isSuperAdmin()) self::fail('Testing the e-mail route requires higher admin rights.', 403);
+        self::json(Post::test());
+    }
+
     /**
      * The backend accounts: who can sign in, who has higher admin rights, when an account was last used.
      * Inviting, granting, withdrawing and deleting are the classic transactions (they also renew the
@@ -585,7 +625,7 @@ final class Api
             ['id' => 'c_intl', 'ok' => extension_loaded('intl'), 'optional' => true],
             ['id' => 'c_short', 'ok' => CleanUrls::enabled($root), 'optional' => true, 'toggle' => true],
         ];
-        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'probe' => self::privateProbe(true), 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
+        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'probe' => self::privateProbe(true), 'mail' => App::get()->auth()->isSuperAdmin() ? Post::transport() : null, 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
     }
 
     private static function log(array $in): void

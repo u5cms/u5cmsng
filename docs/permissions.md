@@ -103,7 +103,7 @@ If the site uses SAML and `$u5samlsalt` is set to a non-empty string, use the id
 
 | What happened | What to do |
 | --- | --- |
-| A new recovery email cannot yet be requested | Check the site-wide request interval, `$waitsecondsbetweenpasswordresets`. The default is 600 seconds. See [email delivery](email.md#invitations-and-recovery). |
+| A new recovery email cannot yet be requested | Check the site-wide request interval, `$waitsecondsbetweenpasswordresets`. The default is 600 seconds. See [email delivery](ng/mail-delivery.md). |
 | The page says “Too many attempts” | Ten failed link checks for the same account and client IP have used up the five-minute window. Wait for it to expire before using the current link. |
 | The page asks you to try again in a moment | Let the concurrent request finish. If the problem persists, ask the administrator to check file locking and write access to the private `fileversions` directory. |
 

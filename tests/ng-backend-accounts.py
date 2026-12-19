@@ -80,10 +80,11 @@ with sync_playwright() as p:
         o = user.evaluate(get, 'object&name=' + PAGE)
         saved = user.evaluate(post, ['save', {'name': PAGE, 'lastmut': (o.get('object') or {}).get('lastmut'), 'fields': {'content_1': '# Seite\nVon der Redaktion.'}}])
         ok('an editor creates and saves a page', made.get('ok') and saved.get('ok'), [made, saved])
-        refused = {a: user.evaluate(get, a) for a in ('forms', 'records&form=x', 'mailing&form=contact', 'accounts', 'backups')}
+        refused = {a: user.evaluate(get, a) for a in ('forms', 'records&form=x', 'mailing&form=contact', 'accounts', 'backups', 'members', 'membersversion&id=1')}
         refused.update({a: user.evaluate(post, [a, b]) for a, b in (('recordserase', {'form': 'x', 'expect': 1}), ('recordsimport', {'form': 'zzzz', 'columns': ['a'], 'rows': [['b']]}),
-                        ('recordsstatus', {'form': 'x', 'to': 5, 'expect': 1}), ('notation', {'to': 'classic'}), ('accountrun', {'do': 'invite', 'mail': 'x@example.org'}), ('homepage', {'name': PAGE}), ('backupsclear', {}))})
-        ok('form data, its import and erasing, the list of users, inviting, backups, the notation of the site and the homepage are refused to an editor',
+                        ('recordsstatus', {'form': 'x', 'to': 5, 'expect': 1}), ('notation', {'to': 'classic'}), ('accountrun', {'do': 'invite', 'mail': 'x@example.org'}), ('homepage', {'name': PAGE}), ('backupsclear', {}),
+                        ('memberssave', {'add': ['x@example.org']}), ('memberslogin', {'address': 'x@example.org'}), ('mailtest', {}))})
+        ok('form data, its import and erasing, the list of users, inviting, backups, the intranet members, the test message, the notation of the site and the homepage are refused to an editor',
            all(v.get('http') == 403 and not v.get('ok') for v in refused.values()), {k: (v.get('http'), v.get('error')) for k, v in refused.items() if v.get('http') != 403 or v.get('ok')})
         # a code object: the attempt sends the text the object has, so that a site is unchanged even if the save were let through
         code = [c['name'] for c in (admin.evaluate(get, 'list').get('objects') or []) if c['typ'] == 'c' and not c['archived']][:1]

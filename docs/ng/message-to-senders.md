@@ -1,12 +1,12 @@
 # A message to the people who sent a form
 
-[Handbook](../README.md) · [Backend](backend.md#form-data) · [Forms](forms.md) · [E-mail delivery](../email.md)
+[Handbook](../README.md) · [Backend](backend.md#form-data) · [Forms](forms.md) · [E-mail delivery](mail-delivery.md)
 
 ## Summary
 
 In **Form data**, **Message** writes to the senders of a form: one e-mail for each record, with the answers of that record in it. You write the text once with placeholders, look at it record by record, test it, and send. Nothing leaves before **Send**, and **Send** is offered only after a test of the text as it stands.
 
-**For** editors who may open **Form data** and may write to the people concerned. **Version** NG 1.0.0-alpha.7. **You need** a form with an address in each record, and a site whose e-mail works ([E-mail delivery](../email.md)).
+**For** editors who may open **Form data** and may write to the people concerned. **Version** NG 1.0.0-alpha.7. **You need** a form with an address in each record, and a site whose e-mail works ([E-mail delivery](mail-delivery.md)).
 
 ![Form data with Message open: the text with placeholders on the left, the first record's e-mail on the right](../images/ng/message-to-senders.png)
 
