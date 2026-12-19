@@ -6,7 +6,7 @@
 
 The search reads an index: for each page and language the text a visitor gets, and a title made of its first words. Saving a page updates the index for that page at once. A complete rebuild runs in the background, started and carried on by the visits of the site, and needs no scheduled job on the server.
 
-**For** administrators, and editors who wonder why a page is not found. **Version** NG 1.0.0-alpha.7.
+**For** administrators, and editors who wonder why a page is not found. **Version** NG 1.0.0-alpha.8.
 
 ## What happens when
 

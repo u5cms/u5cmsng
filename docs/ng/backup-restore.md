@@ -6,7 +6,7 @@
 
 **System › Backup** makes three files: the structure of the database, its data, and an archive of the site's files. With these three files and the package of the same NG version, the site can be set up again from nothing. This page describes both directions; the restore is what the test of this page carries out.
 
-**For** administrators. **Version** builds of `main` after NG 1.0.0-alpha.7. **You need** an account with higher admin rights (`$backupRqHIADRI`).
+**For** administrators. **Version** NG 1.0.0-alpha.8. **You need** an account with higher admin rights (`$backupRqHIADRI`).
 
 ![System, Backup: the button, and the three files of a finished backup with their sizes](../images/ng/backup.png)
 

@@ -6,7 +6,7 @@
 
 A backend user is an **editor** or has **higher admin rights**. An editor writes pages and manages pictures and documents; what touches the whole site or the data of visitors needs the higher rights. The users are listed in **System**, where an administrator invites a new one, grants or withdraws the higher rights, and deletes an account.
 
-**For** administrators. **Version** builds of `main` after NG 1.0.0-alpha.7. **You need** an account with higher admin rights, and for an invitation a site whose e-mail works.
+**For** administrators. **Version** NG 1.0.0-alpha.8. **You need** an account with higher admin rights, and for an invitation a site whose e-mail works.
 
 ![System, Backend users: the accounts with their rights and last use, and the field for an invitation](../images/ng/accounts.png)
 

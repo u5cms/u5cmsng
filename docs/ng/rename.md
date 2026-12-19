@@ -6,7 +6,7 @@
 
 The name of an object is what pages, files and addresses refer to. **More › Rename…** changes it together with everything that belongs to the object and with the references to it. This page says what follows the new name and what does not, which two settings change that, and what to do when a rename stops halfway.
 
-**For** editors and administrators. **Version** builds of `main` after NG 1.0.0-alpha.7. **You need** a backend account; for code objects, higher admin rights.
+**For** editors and administrators. **Version** NG 1.0.0-alpha.8. **You need** a backend account; for code objects, higher admin rights.
 
 ## Decide whether to rename
 

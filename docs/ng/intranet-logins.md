@@ -8,7 +8,7 @@ Two pages with fixed names let a visitor order a login for the protected pages o
 
 To let people in yourself, or to see and change who is in, use [System › Intranet members](intranet-members.md).
 
-**For** administrators. **Version** NG 1.0.0-alpha.7. **You need** a backend account, a site in the NG notation and working e-mail.
+**For** administrators. **Version** NG 1.0.0-alpha.8. **You need** a backend account, a site in the NG notation and working e-mail.
 
 ## The two pages
 

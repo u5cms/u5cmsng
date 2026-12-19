@@ -1,6 +1,6 @@
 # u5CMS NG
 
-**[Handbook →](docs/README.md)** · [What NG is](docs/ng.md) · [Install a new site](docs/ng/install.md) · [Update an existing site](docs/ng/upgrade.md) · [Release notes](docs/ng/release-1.0.0-alpha.7.md) · [Version numbers](docs/ng/versioning.md) · [Roadmap](docs/ng/roadmap.md)
+**[Handbook →](docs/README.md)** · [What NG is](docs/ng.md) · [Install a new site](docs/ng/install.md) · [Update an existing site](docs/ng/upgrade.md) · [Release notes](docs/ng/release-1.0.0-alpha.8.md) · [Version numbers](docs/ng/versioning.md) · [Roadmap](docs/ng/roadmap.md)
 
 u5CMS NG is a content management system in PHP and MariaDB or MySQL for multilingual websites with forms, form data, an intranet and mailings. Visitor pages are UTF-8 and responsive by stylesheet. Texts are written in a notation of its own: Markdown at the core, `[[name]]` for objects, forms and record lists in a few lines. Editors work in a backend with live preview, a visual editor, a check of the whole site and a check that every page fits a phone; form records are searched, summarised and exported there.
 
@@ -10,7 +10,7 @@ NG can be copied over an existing classic u5CMS installation (12.7 or later): si
 
 ## State
 
-Version **1.0.0-alpha.7**. Alpha means: verified by the test suites in this repository, not yet run on a production site. Update a copy of your site first.
+Version **1.0.0-alpha.8**. Alpha means: verified by the test suites in this repository, not yet run on a production site. Update a copy of your site first.
 
 | You want to | Read |
 | --- | --- |

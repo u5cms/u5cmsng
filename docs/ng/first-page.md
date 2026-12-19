@@ -6,7 +6,7 @@
 
 Create a page, write it, and see it as visitors do. Then link to it, give it a title for the browser, a picture and a document, put it into the menu, and make it the homepage. Each step takes a minute; do them on a copy of your site or on a new installation.
 
-**For** editors. **Version** NG 1.0.0-alpha.7. **You need** a backend account; making a page the homepage may need higher admin rights.
+**For** editors. **Version** NG 1.0.0-alpha.8. **You need** a backend account; making a page the homepage may need higher admin rights.
 
 ![The editor with the new page: the text on the left, the page as visitors will see it on the right.](../images/ng/first-page-editor.png)
 

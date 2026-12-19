@@ -6,7 +6,7 @@
 
 The look of a site is written in code objects: stylesheets, the frame of the pages, a script. They are edited in the NG backend like a page, saved with versions like a page, and written out on every save as the files a visitor's browser loads. This page shows the way with one rule for one paragraph.
 
-**For** administrators and designers. **Version** builds of `main` after NG 1.0.0-alpha.7. **You need** an account with higher admin rights (`$cssRqHIADRI`). A stylesheet is shared by every page: try a change on a copy of the site first.
+**For** administrators and designers. **Version** NG 1.0.0-alpha.8. **You need** an account with higher admin rights (`$cssRqHIADRI`). A stylesheet is shared by every page: try a change on a copy of the site first.
 
 ## The code objects of a site as supplied
 

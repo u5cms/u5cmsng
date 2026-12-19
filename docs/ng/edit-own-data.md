@@ -6,7 +6,7 @@
 
 A signed-in user can come back to a form and change the answer, or keep a list of entries to add, change and delete. For the first, end the form with `:editable[]`. For the second, show the entries with `{{dat … table="…" actions="edit,delete"}}`. Both need pages in the intranet, whose names start with `!`.
 
-**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.7. **You need** a backend account, a site in the NG notation and users who can sign in to the intranet.
+**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.8. **You need** a backend account, a site in the NG notation and users who can sign in to the intranet.
 
 ![The list page in the editor: a button to add, one line with the record command, and the table with links to change and remove in the preview.](../images/ng/records-actions.png)
 
@@ -113,5 +113,5 @@ To shape the list yourself, leave `table` and `actions` out and write the links 
 
 | Subject | Value |
 |---|---|
-| Verified by | `python3 tests/ng-tutorial-edit-own-data.py NG_URL`: both parts of this page in a browser, 14 checks, on the standard site in the NG notation, signed in with a backend account. `python3 tests/ng-handbook-shared-answer.py NG_URL MAIL_DIR`: two signed-in users on the conference starting site; the shared answer read and changed by both, its versions and authors, two saves at once, and one answer per user that the other does not see. 10 checks (1.0.0-alpha.7) |
+| Verified by | `python3 tests/ng-tutorial-edit-own-data.py NG_URL`: both parts of this page in a browser, 14 checks, on the standard site in the NG notation, signed in with a backend account. `python3 tests/ng-handbook-shared-answer.py NG_URL MAIL_DIR`: two signed-in users on the conference starting site; the shared answer read and changed by both, its versions and authors, two saves at once, and one answer per user that the other does not see. 10 checks (1.0.0-alpha.8) |
 | Not verified | Users who may only change their own entries in a list (the `SELF_` forms and the `u5onlymine` links); the settings `foreign` and `none` for saves at once; an answer chosen by a key in the address; saving without leaving the form |

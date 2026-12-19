@@ -6,7 +6,7 @@
 
 The intranet of a site is every page whose name begins with an exclamation mark, with the pictures and documents these pages use. Who may read it is one list of e-mail addresses. **System › Intranet members** shows the list and changes it: paste any text, and the addresses in it are found. A member's sign-in can be sent from there, and every change can be taken back from the journal.
 
-**For** administrators. **Version** builds of `main` after NG 1.0.0-alpha.7. **You need** an account with higher admin rights (`$manageintranetmembersRqHIADRI`), and for the sign-in to be sent, [working e-mail](mail-delivery.md).
+**For** administrators. **Version** NG 1.0.0-alpha.8. **You need** an account with higher admin rights (`$manageintranetmembersRqHIADRI`), and for the sign-in to be sent, [working e-mail](mail-delivery.md).
 
 ![Intranet members: a pasted text with two new addresses and one member, the buttons Add 2 and Remove 1, the filtered list](../images/ng/members.png)
 

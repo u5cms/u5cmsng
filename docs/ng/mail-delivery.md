@@ -6,7 +6,7 @@
 
 A site sends e-mail for forms, for logins and passwords, and for messages to the senders of a form. All of it takes one route, set in `config.php`: the mail program of the web server, or an SMTP server. **System** names the route and the sender, and **Send me a test message** hands a message to it. When the mail server refuses, the view gives the server's reason.
 
-**For** administrators. **Version** builds of `main` after NG 1.0.0-alpha.7. **You need** an account with higher admin rights, access to `config.php`, and for SMTP the details from your mail provider.
+**For** administrators. **Version** NG 1.0.0-alpha.8. **You need** an account with higher admin rights, access to `config.php`, and for SMTP the details from your mail provider.
 
 ![System, E-mail: the route, the sender, the button, and the answer after a test message was handed over](../images/ng/mail-route.png)
 

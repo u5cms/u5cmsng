@@ -6,7 +6,7 @@
 
 Each page of the survey is a form of its own whose `thanks` names the next page. Every page asks for the same e-mail address, which the browser fills in from the second page on. In the backend, **Form data** puts the answers of the pages side by side, matched by that address, and exports them as one file.
 
-**For** editors. **Version** NG 1.0.0-alpha.7. **You need** a backend account and a site in the NG notation.
+**For** editors. **Version** NG 1.0.0-alpha.8. **You need** a backend account and a site in the NG notation.
 
 ![Form data of the first page with the answers of the second page added: one row per person, empty cells for the person who stopped.](../images/ng/survey-joined.png)
 

@@ -6,7 +6,7 @@
 
 u5CMS NG must be able to do everything that classic u5CMS is documented to do, equally well or better. The measure is the documentation of classic u5CMS: its website documentation, its handbook and the documentation of its development lines. This page is the list by which that is checked. A row is closed only by evidence: a test in this repository, or a recorded exercise of the documented steps on an NG installation.
 
-**State** 1.0.0-alpha.7. The list below is by area. Reading the sources page by page, and adding one row per documented capability, is under way; an area marked *to be itemised* has not been read in full yet.
+**State** 1.0.0-alpha.8. The list below is by area. Reading the sources page by page, and adding one row per documented capability, is under way; an area marked *to be itemised* has not been read in full yet.
 
 ## How a row is closed
 

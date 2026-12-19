@@ -1,6 +1,6 @@
 # Roadmap
 
-[Handbook](../README.md) · [What NG is](../ng.md) · [Version numbers](versioning.md) · [Release notes](release-1.0.0-alpha.7.md)
+[Handbook](../README.md) · [What NG is](../ng.md) · [Version numbers](versioning.md) · [Release notes](release-1.0.0-alpha.8.md)
 
 ## Summary
 
@@ -8,11 +8,11 @@ This page lists the capabilities u5CMS NG is to have, what the current version a
 
 Besides these, NG must be able to do everything classic u5CMS is documented to do: [Parity with classic u5CMS](parity.md).
 
-**State** 1.0.0-alpha.7. The versions on the right are plans, not promises of dates.
+**State** 1.0.0-alpha.8. The versions on the right are plans, not promises of dates.
 
 ## Capabilities
 
-| Capability | In 1.0.0-alpha.7 | Planned |
+| Capability | In 1.0.0-alpha.8 | Planned |
 | --- | --- | --- |
 | Responsive pages by stylesheet, at every width, without a mobile script | Done. [Small screens](responsive.md) | 1.0 |
 | One renderer for page markup, objects and record lists | Done. [Architecture](architecture.md) | 1.0 |
@@ -21,7 +21,7 @@ Besides these, NG must be able to do everything classic u5CMS is documented to d
 | Every tutorial for classic u5CMS and the conference site played through on NG, each step easier or as easy | Listed. [Parity](parity.md#tutorials-played-through) | 1.1 |
 | Sign-in with OpenID Connect, for the backend and for protected pages | Not yet | 1.2 |
 | Sign-in with SAML, started from NG's own sign-in page | The SAML bridge of the classic backend works through `u5admin/`; NG's sign-in page does not start it | 1.2 |
-| A search of NG's own that does all the site search does, and more | The site search is the classic one, unchanged: found whatever the capitals and accents, a proposal for a misspelt word, phrases in quotation marks, the hit marked on its page and moved into view, also inside an item that opens (`tests/ng-search-browser.py`). In 1.0.0-alpha.7 its index holds the text NG shows (`tests/ng-index-rebuild.py`). NG's own phrase search (`$u5ng_search='phrase'`) is optional and has no proposals; it does not replace the site search before it does all of this, and then it folds the accents of letters beyond the Western European ones as well (`Lodz` for `Łódź`), which the index of the site search keeps as character numbers | 1.3 |
+| A search of NG's own that does all the site search does, and more | The site search is the classic one, unchanged: found whatever the capitals and accents, a proposal for a misspelt word, phrases in quotation marks, the hit marked on its page and moved into view, also inside an item that opens (`tests/ng-search-browser.py`). In 1.0.0-alpha.8 its index holds the text NG shows (`tests/ng-index-rebuild.py`). NG's own phrase search (`$u5ng_search='phrase'`) is optional and has no proposals; it does not replace the site search before it does all of this, and then it folds the accents of letters beyond the Western European ones as well (`Lodz` for `Łódź`), which the index of the site search keeps as character numbers | 1.3 |
 | Code objects with a kind (stylesheet, script, template) and exports that follow the kind | Not yet: code objects are of one kind, and the update reports an installation that has typed ones | 1.4 |
 | Site designs: standard and conference design, export of a design, reset to a supplied template | The supplied design is responsive; export and reset are not in the NG backend | 1.4 |
 | Further picture formats and correct media types on upload | The upload stores PNG, GIF, WebP, BMP and AVIF pictures as JPG; verified for PNG | 1.5 |

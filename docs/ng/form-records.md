@@ -6,7 +6,7 @@
 
 Visitors fill in a form; another page shows what they sent, as a list or as a table. You need two pages and one line: `{{dat fields="name*,town" form="orders" table="Name,Town"}}`. This page builds a small survey and its result page step by step.
 
-**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.7. **You need** a backend account and a site in the NG notation.
+**For** editors who know a little HTML. **Version** NG 1.0.0-alpha.8. **You need** a backend account and a site in the NG notation.
 
 ![The result page in the editor: one line with the record command, and the table in the live preview.](../images/ng/records-table.png)
 
