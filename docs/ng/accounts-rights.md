@@ -31,6 +31,7 @@ You cannot delete the account you are signed in with or withdraw its rights; ano
 | **Form data**: records, summary, CSV, message to the senders, import, one status for many | no | `$formdataRqHIADRI` |
 | Erase records for good | no | `$formdataRqHIADRI` and `$eraseformdataRqHIADRI` |
 | Make a page the homepage | no | `$definehomepageRqHIADRI` |
+| Make a [backup](backup-restore.md), download it, remove it from the server | no | `$backupRqHIADRI` |
 | See the backend users; invite; grant and withdraw rights; delete | no | `$viewbackenduserlistRqHIADRI`, `$invitebackendusersRqHIADRI`, `$upgradebackendusersRqHIADRI`, `$deletebackendusersRqHIADRI` |
 | Change the notation of the site | no | always higher admin rights |
 

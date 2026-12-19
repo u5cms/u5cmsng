@@ -1,6 +1,6 @@
 # Updates, backups and recovery
 
-[Documentation home](README.md)
+[Documentation home](README.md) · In the NG backend: [Back up a site, and restore it](ng/backup-restore.md)
 
 ## Summary
 

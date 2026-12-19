@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'accounts' => [false, 'accounts'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'accounts' => [false, 'accounts'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -123,7 +123,7 @@ final class Api
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
             'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
-            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist')]]);
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist'), 'backup' => $app->auth()->may('backup')]]);
     }
 
     private static function listObjects(array $in): void
@@ -469,6 +469,40 @@ final class Api
         Source::forget();
         $app->trxlog('notation ' . $to, (string)$app->auth()->backendUser());
         self::json(['ok' => true, 'notation' => $to]);
+    }
+
+    /**
+     * The backup files that lie on the server: the dumps of the database and the archive of the
+     * site's files. They are made by the classic backup (u5admin/backupdb.php, backupfiles.php),
+     * which the page calls one after the other, and are handed out by the download pages of the
+     * CMS, which ask for the sign-in. A backup left on the server is a copy of everything in one
+     * place: the page offers to remove it once it has been taken away.
+     */
+    private static function backupFiles(): array
+    {
+        $root = App::get()->root; $out = [];
+        foreach (glob($root . '/fileversions/_dbbackup/*.sql*') ?: [] as $f)
+            $out[] = ['name' => basename($f), 'kind' => str_contains(basename($f), 'structure') ? 'structure' : 'data', 'size' => filesize($f), 'time' => filemtime($f), 'url' => '../fff.php?f=' . rawurlencode(basename($f)) . '&t=' . filemtime($f), 'path' => $f];
+        foreach (glob($root . '/fileversions/*_FilesExclCMSsys.zip') ?: [] as $f)
+            $out[] = ['name' => basename($f), 'kind' => 'files', 'size' => filesize($f), 'time' => filemtime($f), 'url' => '../ff.php?f=' . rawurlencode(basename($f)) . '&t=' . filemtime($f), 'path' => $f];
+        usort($out, static fn($a, $b) => $b['time'] <=> $a['time'] ?: strcmp($a['name'], $b['name']));
+        return $out;
+    }
+
+    private static function backups(array $in): void
+    {
+        if (!App::get()->auth()->may('backup')) self::fail('Backups require higher admin rights.', 403);
+        self::json(['ok' => true, 'files' => array_map(static function ($f) { unset($f['path']); return $f; }, self::backupFiles()),
+            'writable' => is_writable(App::get()->root . '/fileversions'), 'mailed' => !empty($GLOBALS['backup_send_mail'])]);
+    }
+
+    private static function backupsClear(array $in): void
+    {
+        if (!App::get()->auth()->may('backup')) self::fail('Backups require higher admin rights.', 403);
+        $n = 0;
+        foreach (self::backupFiles() as $f) if (@unlink($f['path'])) $n++;
+        App::get()->trxlog('backups removed from the server: ' . $n);
+        self::json(['ok' => true, 'removed' => $n]);
     }
 
     /**
