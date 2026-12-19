@@ -136,6 +136,7 @@ add: submit
 | `where="~town*=Biel"` | Only records whose town is Biel. |
 | `where="~town*~=bie"` | Only records whose town contains the text, in capitals or small letters. |
 | `where="~age=19 && ~town*~=bie"` | Both conditions. |
+| `where="~age>=18"`, `where="~town*!=Biel"`, `where="~day*>=today"` | From a value on, not a value, from today on: [conditions on an answer](dates.md#conditions-on-an-answer). |
 
 A field that no record has sorts as empty, and a command the database cannot carry out shows a message in its place while the rest of the page is shown.
 

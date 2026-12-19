@@ -16,8 +16,10 @@ use U5\Text;
  * NG extensions (they cannot clash with existing sources, which would have
  * produced SQL errors or no output before):
  *   i: "~field ASC, ~other* DESC LIMIT 0,10" sorts by submitted form fields.
- *   d: "~field*=Bern" (equals) or "~field*~=ern" (contains) filters on a
- *      submitted field; several conditions joined with " && ".
+ *   d: "~field*=Bern" (equals), "~field*~=ern" (contains), "~field*!=Bern",
+ *      "~age>=18", "~day*<=2027-12-31" filter on a submitted field; several
+ *      conditions joined with " && ". "today", "today+7", "today-30" stand
+ *      for that day, so "~day*>=today" lists what is still to come.
  */
 final class Dat
 {
@@ -81,8 +83,8 @@ final class Dat
         if (str_starts_with(ltrim($notes), '~')) {
             // Outside [h:] sections the source has been entity-escaped ("&amp;&amp;").
             foreach (explode('&&', Text::decode($notes)) as $c) {
-                if (preg_match('/^\s*~\s*([^=~\s]+)\s*(~?=)\s*(.*?)\s*$/s', $c, $cm)) {
-                    $fieldFilter[] = [str_replace('*', '_mandatory', $cm[1]), $cm[2], $cm[3]];
+                if (preg_match('/^\s*~\s*([^=~\s<>!]+)\s*(~=|>=|<=|!=|=|>|<)\s*(.*?)\s*$/s', $c, $cm)) {
+                    $fieldFilter[] = [str_replace('*', '_mandatory', $cm[1]), $cm[2], self::dayWord($cm[3])];
                 }
             }
             $notes = '';
@@ -263,6 +265,14 @@ final class Dat
         return $out;
     }
 
+    /** "today", "today+7", "today-30" in a condition stand for that day, written year-month-day. */
+    private static function dayWord(string $value): string
+    {
+        if (!preg_match('/^today(?:\s*([+-])\s*([0-9]{1,4}))?$/i', trim($value), $m)) return $value;
+        $days = isset($m[2]) ? (int)$m[2] * ($m[1] === '-' ? -1 : 1) : 0;
+        return date('Y-m-d', strtotime(($days >= 0 ? '+' : '') . $days . ' days'));
+    }
+
     private static function ngSelect(array $rows, array $filters, array $sort, $limit): array
     {
         $rows = array_values(array_filter($rows, static function ($r) use ($filters) {
@@ -271,7 +281,15 @@ final class Dat
                 $val = $rec[$f] ?? null;
                 if ($val === null) return false;
                 if ($op === '=' && trim($val) !== trim($v)) return false;
+                if ($op === '!=' && trim($val) === trim($v)) return false;
                 if ($op === '~=' && mb_stripos($val, $v, 0, 'UTF-8') === false) return false;
+                if ($op === '>=' || $op === '<=' || $op === '>' || $op === '<') {
+                    // numbers as numbers, everything else as written: a date written year-month-day is in order that way
+                    $x = trim($val); $y = trim($v);
+                    if ($x === '') return false;
+                    $c = (is_numeric($x) && is_numeric($y)) ? ($x <=> $y) : strcmp($x, $y);
+                    if (($op === '>=' && $c < 0) || ($op === '<=' && $c > 0) || ($op === '>' && $c <= 0) || ($op === '<' && $c >= 0)) return false;
+                }
             }
             return true;
         }));

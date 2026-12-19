@@ -14,7 +14,5 @@ These PNGs show the actual interface and results of the handbook's practice exer
 | [15 — PHP field report](15-gfdf-report.png) | A missing field versus a present, empty answer | [`gfdf`](../../forms/gfdf.md) |
 | [16 — Staff review](16-review-note-and-status.png) | Status and Notes on the same row | [Review a record](../../dat/recipes.md#3-combine-a-staff-note-with-a-status) |
 | [17 — Reviewed result](17-reviewed-dat-result.png) | Sample A in the reviewed list | [Review a record](../../dat/recipes.md#3-combine-a-staff-note-with-a-status) |
-| [18 — Date picker](18-calendar-date-picker.png) | Date field and day 18 in February 2027 | [Calendar](../../calendar.md) |
-| [19 — Saved dates](19-calendar-saved-dates.png) | Two dates in their documented entry order | [Calendar](../../calendar.md) |
 
 The pictures were taken on the classic line. Pages written for NG have their pictures in [images/ng](../ng/), taken by the test of the page.

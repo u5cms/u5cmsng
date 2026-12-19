@@ -36,9 +36,6 @@ Use these complete page sources with their linked exercises. Each text file is t
 | `workshopevaluation` | [Page source](pages/workshopevaluation.txt) | [Instructions](../ng/questionnaires.md) |
 | `evaluationthanks` | [Page source](pages/evaluationthanks.txt) | [Instructions](../ng/questionnaires.md) |
 | `evaluationreport` | [Page source](pages/evaluationreport.txt) | [Instructions](../forms/gfdf.md) |
-| `evententry` | [Page source](pages/evententry.txt) | [Instructions](../calendar.md) |
-| `eventsaved` | [Page source](pages/eventsaved.txt) | [Instructions](../calendar.md) |
-| `events` | [Page source](pages/events.txt) | [Instructions](../calendar.md) |
 | `evaluationdat` | [Page source](pages/evaluationdat.txt) | [Instructions](../dat/recipes.md) |
 
 ## Other complete examples
