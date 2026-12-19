@@ -346,3 +346,7 @@ textarea.code.over { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .imp-row { display: grid; grid-template-columns: 180px 1fr; gap: 12px; }
 .imp-preview p { margin: 6px 0; font-size: 13px; }
 .imp-preview .tablewrap { max-height: 170px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+
+/* ---- backend users */
+#accounts td button { margin-right: 6px; padding: 2px 8px; font-size: 12.5px; }
+.acc-invite input { width: min(320px, 60vw); }

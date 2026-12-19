@@ -33,7 +33,7 @@ A page must not write a request parameter or a cookie into its own script, an ev
 
 Most actions of the classic backend carry a token that a foreign page cannot know. Some did not: a link or a form on another page could change the status of a record or write its note, delete a message or a file of an object, sort an album, or set a cookie, with the session of the signed-in editor who followed it.
 
-These actions now ask the browser where the request comes from (`Sec-Fetch-Site`, or the referring page where a browser does not say) and refuse anything that does not come from a page of the same site. The actions of the NG backend carry a token of their own.
+These actions now ask the browser where the request comes from (`Sec-Fetch-Site`, or the referring page where a browser does not say) and refuse anything that does not come from a page of the same site. The actions of the NG backend carry a token of their own, and the server checks for each what the account may do ([backend users and their rights](accounts-rights.md)).
 
 ## A person's data can be removed
 

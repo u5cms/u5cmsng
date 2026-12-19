@@ -155,7 +155,7 @@ Verified by `python3 tests/ng-records-import.py NG_URL` (16 checks: pasted cells
 
 | | |
 |---|---|
-| Who may | An account with higher admin rights. `$eraseformdataRqHIADRI = 'no';` in `config.php` lets every account that may open Form data erase. |
+| Who may | An account with [higher admin rights](accounts-rights.md). `$eraseformdataRqHIADRI = 'no';` in `config.php` lets every account that may open Form data erase. |
 | What is kept | A line in the log: the form and the numbers of records, versions and files, not their content. A backup made earlier still holds the records; so do e-mails the form sent. |
 | What cannot be erased | A record with another status: erasing always takes the two steps. |
 
@@ -185,7 +185,7 @@ The check only reads: it changes nothing and does not run page PHP. It counts an
 
 ## System
 
-**System** shows the last update with its steps, checks of the installation and the engine and collation of each table. One of the checks asks the web server whether the private folder `fileversions/` can be read from the web; [a red line there](security.md#the-private-folder) is for the administrator of the server. The line **Small screens** tells whether pages are responsive by stylesheet or use the classic mobile script, and switches between the two; **Edit the rules** opens the code object `cssresponsive`, and **Check all pages at phone width** lists the pages with content wider than a phone ([Small screens](responsive.md#find-content-that-does-not-fit)). Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
+**System** shows the last update with its steps, checks of the installation, [the backend users](accounts-rights.md) and the engine and collation of each table. One of the checks asks the web server whether the private folder `fileversions/` can be read from the web; [a red line there](security.md#the-private-folder) is for the administrator of the server. The line **Small screens** tells whether pages are responsive by stylesheet or use the classic mobile script, and switches between the two; **Edit the rules** opens the code object `cssresponsive`, and **Check all pages at phone width** lists the pages with content wider than a phone ([Small screens](responsive.md#find-content-that-does-not-fit)). Administrators can switch on **short addresses** there: `/de/workshop` then redirects to `index.php?c=workshop&l=de`. The backend writes the rule to `.htaccess`, tests it with a real request and restores the previous file if the server does not answer as expected.
 
 ## If the result differs
 

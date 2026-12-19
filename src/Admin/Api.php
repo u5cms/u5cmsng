@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'accounts' => [false, 'accounts'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -123,7 +123,7 @@ final class Api
             'user' => $app->auth()->backendUser(), 'admin' => $app->auth()->isSuperAdmin(),
             'notation' => $ng ? 'ng' : 'classic', 'languages' => $langs, 'inserts' => $inserts, 'sizes' => $site->sizes(),
             'homepage' => $site->homepage()['name'] ?? null, 'baseUrl' => $app->baseUrl(),
-            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata')]]);
+            'may' => ['css' => $app->auth()->may('css'), 'archive' => $app->auth()->may('archive'), 'formdata' => $app->auth()->may('formdata'), 'homepage' => $app->auth()->may('definehomepage'), 'erase' => $app->auth()->may('formdata') && $app->auth()->may('eraseformdata'), 'accounts' => $app->auth()->may('viewbackenduserlist')]]);
     }
 
     private static function listObjects(array $in): void
@@ -152,6 +152,7 @@ final class Api
     {
         $app = App::get();
         $row = self::row((string)($in['name'] ?? ''));
+        self::requireRights($row);         // what an account may not save, it does not read here either: code can hold more than styles
         // The editor shows characters; storage keeps &#NNN; for those Windows-1252 lacks (raw=1: as stored).
         $show = empty($in['raw']) ? [Text::class, 'fromLegacySafe'] : static fn($v) => $v;
         $fields = [];
@@ -183,6 +184,7 @@ final class Api
         $row = App::get()->db()->one('SELECT * FROM resources_log WHERE name=? AND lastmut=? AND operator=? LIMIT 1',
             [(string)($in['name'] ?? ''), (int)($in['lastmut'] ?? 0), (string)($in['operator'] ?? '')]);
         if (!$row) self::fail('This text version no longer exists.', 404);
+        if ($row['typ'] === 'c' && !App::get()->auth()->may('css')) self::fail('Code objects require higher admin rights.', 403);
         $fields = [];
         foreach (['content', 'title', 'desc', 'key'] as $f) foreach ([1, 2, 3, 4, 5] as $i) $fields[$f . '_' . $i] = Text::fromLegacySafe((string)($row[$f . '_' . $i] ?? ''));
         // Text versions are kept in the compiled form; the editor reads them in the notation it edits in.
@@ -467,6 +469,49 @@ final class Api
         Source::forget();
         $app->trxlog('notation ' . $to, (string)$app->auth()->backendUser());
         self::json(['ok' => true, 'notation' => $to]);
+    }
+
+    /**
+     * The backend accounts: who can sign in, who has higher admin rights, when an account was last used.
+     * Inviting, granting, withdrawing and deleting are the classic transactions (they also renew the
+     * access rules the web server reads); this hands out their addresses, signed as they expect.
+     */
+    private static function accounts(array $in): void
+    {
+        $auth = App::get()->auth();
+        if (!$auth->may('viewbackenduserlist')) self::fail('The list of backend users requires higher admin rights.', 403);
+        $me = (string)$auth->backendUser(); $out = [];
+        foreach (App::get()->db()->all('SELECT id, email, lastused, accadmin FROM accounts ORDER BY email') as $r)
+            $out[] = ['id' => (int)$r['id'], 'name' => Text::fromLegacySafe((string)$r['email']), 'lastUsed' => (int)$r['lastused'], 'admin' => (int)$r['accadmin'] === 1, 'me' => strcasecmp((string)$r['email'], $me) === 0];
+        self::json(['ok' => true, 'accounts' => $out, 'may' => ['invite' => $auth->may('invitebackendusers'), 'upgrade' => $auth->may('upgradebackendusers'), 'delete' => $auth->may('deletebackendusers')],
+            'sso' => (string)($GLOBALS['u5samlsalt'] ?? '') !== '']);
+    }
+
+    private static function accountRun(array $in): void
+    {
+        $auth = App::get()->auth(); $db = App::get()->db();
+        $do = (string)($in['do'] ?? '');
+        $h = sha1(date('Ymd') . ($GLOBALS['password'] ?? '') . ($GLOBALS['username'] ?? '') . ($_SERVER['PHP_AUTH_PW'] ?? '') . ($_SERVER['PHP_AUTH_USER'] ?? ''));
+        if ($do === 'invite') {
+            if (!$auth->may('invitebackendusers')) self::fail('Inviting backend users requires higher admin rights.', 403);
+            $mail = trim((string)($in['mail'] ?? ''));
+            if (!preg_match('/^[^\s@<>"\',;]+@[^\s@<>"\',;]+\.[^\s@<>"\',;]+$/u', $mail)) self::fail('That is not an e-mail address.');
+            if ($db->one('SELECT id FROM accounts WHERE email=?', [\U5\Auth::normalise($mail)])) self::fail('This address has an account already. A forgotten password is renewed on the sign-in page.');
+            self::json(['ok' => true, 'url' => '../u5admin/invite.php?e=' . rawurlencode($mail) . '&h=' . $h]);
+        }
+        $row = $db->one('SELECT id, email, accadmin FROM accounts WHERE id=?', [(int)($in['id'] ?? 0)]);
+        if (!$row) self::fail('No such account.', 404);
+        $own = strcasecmp((string)$row['email'], (string)$auth->backendUser()) === 0;
+        if ($do === 'delete') {
+            if (!$auth->may('deletebackendusers')) self::fail('Deleting backend users requires higher admin rights.', 403);
+            if ($own) self::fail('You cannot delete the account you are signed in with.');
+            $a = 2;
+        } elseif ($do === 'grant' || $do === 'withdraw') {
+            if (!$auth->may('upgradebackendusers')) self::fail('Changing admin rights requires higher admin rights.', 403);
+            if ($own && $do === 'withdraw') self::fail('You cannot withdraw your own higher admin rights; another administrator can.');
+            $a = $do === 'grant' ? 1 : 0;
+        } else self::fail('Unknown action.');
+        self::json(['ok' => true, 'url' => '../u5admin/accacc2.php?a=' . $a . '&id=' . (int)$row['id'] . '&y=' . rawurlencode((string)$row['email']) . '&h=' . $h]);
     }
 
     /**
