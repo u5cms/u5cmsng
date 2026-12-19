@@ -1,6 +1,6 @@
 # The search index
 
-[Handbook](../README.md) · [The search of the site](search.md) · [Configuration](../configuration.md)
+[Handbook](../README.md) · [The search of the site](search.md) · [The settings of a site](configuration.md)
 
 ## Summary
 

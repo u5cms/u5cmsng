@@ -11,6 +11,4 @@ The direct backend endpoint also had an incorrect relative include path (`u5admi
 
 `tests/login-host-regression.php` executes the actual four checking blocks without database or login side effects. Ten independent permitted and rejected cases per file cover ordinary domains, case differences, distinct IDN domains, the valid Unicode/Punycode pair, relative paths, protocol-relative URLs and different ports.
 
-Before the correction, 16 of 40 cases failed on the cumulative test source. The prepared source on all 16 branches passes 40 cases with PHP 8.3.6 and native intl support (640 cases and 64 syntax checks). The new dependency source also passes the 40 cases using the supplied polyfills on PHP 8.3.6 and 8.5.12. Additional HTTP checks on the cumulative branch use the real endpoints, refuse to follow redirects and contact no external domains.
-
-These are local tests in disposable installations, rather than GitHub CI or changes to a production CMS installation. The original main source remains available at commit `9d366253417822c279692767b89dcf1ff0388c5c` for the evolution comparison.
+The test is part of the suite of the classic components (`tests/run-classic-suite.sh`) and passes on this tree. It is a local test in a disposable installation.

@@ -29,7 +29,7 @@ Do step 7 before the site is reachable from the internet: the initial account is
 | Edit the first page, upload a picture | [The backend](backend.md) |
 | See the site on a phone and adjust it | [Small screens](responsive.md) |
 | Short addresses such as `/en/contact` | [The backend: System](backend.md) |
-| Sender address, languages, image sizes and other settings | [Configuration](../configuration.md) |
+| Sender address, languages, image sizes and other settings | [The settings of a site](configuration.md) |
 
 ## If it does not work
 

@@ -1,12 +1,12 @@
 # Connect u5CMS to a SAML identity provider
 
-[Documentation home](README.md) · [SAML and OIDC](federation.md)
+[Documentation home](README.md) · [Sign in through an identity provider](federation.md)
 
 ## Summary
 
 Install and register a SimpleSAMLphp service provider, arrange a trusted email-address attribute, then connect that service provider to the existing u5CMS accounts and page permissions. The CMS configuration selects an authentication source; it does not install SimpleSAMLphp or register the application with an identity provider. Start in a separate test installation and keep a recoverable copy of its database and configuration.
 
-**For** installation and federation administrators. **Version** bridge implementation reviewed on stable u5CMS 12.10.14. The maintained development lines retain SAML; use their own configuration sample. **You need** server access, a provider registration, HTTPS and a compatible SimpleSAMLphp installation.
+**For** installation and federation administrators. **Version** bridge implementation reviewed on stable u5CMS 12.10.14. **You need** server access, a provider registration, HTTPS and a compatible SimpleSAMLphp installation.
 
 ## 1. Prepare the service provider
 

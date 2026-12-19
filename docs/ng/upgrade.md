@@ -1,6 +1,6 @@
 # Update an installation to u5CMS NG
 
-[u5CMS NG](../ng.md) · [Compatibility](compatibility.md) · [Updates, backups and recovery](../updates-backups.md)
+[u5CMS NG](../ng.md) · [Compatibility](compatibility.md) · [Back up a site, and restore it](backup-restore.md)
 
 ## Summary
 

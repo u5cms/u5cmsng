@@ -369,3 +369,14 @@ textarea.mem-all { width: min(520px, 80vw); font: 12.5px/1.4 ui-monospace, SFMon
 .card .act-wrap { max-height: 262px; overflow: auto; border-bottom: 1px solid var(--line); }
 .act-wrap thead th { position: sticky; top: 0; z-index: 1; }
 .act-wrap .act-open { padding: 0; font: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; } #activity button[hidden] { display: none; }
+
+/* ---- unfinished renames */
+#renames { border-color: var(--warn); }
+.rn-list { list-style: none; margin: 0; padding: 0; } .rn-list li { padding: 3px 0; } .rn-list button { margin: 0 6px; padding: 1px 9px; }
+#renamenote button { padding: 0 8px; min-height: 22px; }
+
+/* ---- settings in force */
+.set-table td { vertical-align: top; } .set-table .mono { font: 12px var(--mono); white-space: nowrap; }
+.set-table .set-value { white-space: normal; word-break: break-all; max-width: 260px; } .set-changed .set-value { font-weight: 600; }
+.set-about { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.act-tools label.check { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; } .act-tools input[type=checkbox] { width: auto; flex: 0 0 auto; }

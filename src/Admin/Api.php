@@ -62,7 +62,7 @@ final class Api
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
-            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
+            'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'renames' => [false, 'renames'], 'settings' => [false, 'settings'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
         ];
@@ -538,6 +538,13 @@ final class Api
         catch (\InvalidArgumentException | \RuntimeException $e) { self::fail($e->getMessage()); }
     }
 
+    /** The settings in force, without anything that opens a door (see Settings). */
+    private static function settings(array $in): void
+    {
+        if (!App::get()->auth()->isSuperAdmin()) self::fail('The settings of the site require higher admin rights.', 403);
+        self::json(Settings::overview());
+    }
+
     /** A test message to the administrator who asks for it; the reason when it could not be handed over. */
     private static function mailTest(array $in): void
     {
@@ -651,7 +658,7 @@ final class Api
             ['id' => 'c_intl', 'ok' => extension_loaded('intl'), 'optional' => true],
             ['id' => 'c_short', 'ok' => CleanUrls::enabled($root), 'optional' => true, 'toggle' => true],
         ];
-        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'probe' => self::privateProbe(true), 'filesProbe' => self::filesProbe(true), 'mail' => App::get()->auth()->isSuperAdmin() ? Post::transport() : null, 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
+        self::json(['ok' => true, 'report' => $report, 'tables' => $tables, 'checks' => $checks, 'probe' => self::privateProbe(true), 'filesProbe' => self::filesProbe(true), 'renames' => self::unfinishedRenames(), 'mail' => App::get()->auth()->isSuperAdmin() ? Post::transport() : null, 'layout' => self::layoutState(), 'server' => $db->value('SELECT VERSION()')]);
     }
 
     /**
@@ -716,6 +723,40 @@ final class Api
         register_shutdown_function(static function () use ($dirty, $writeRelease, $release) {
             try { $dirty(); } finally { $writeRelease(); $release(); }
         });
+    }
+
+    /**
+     * Renames that began and did not finish. A rename keeps a record of its steps in fileversions/
+     * before it changes anything and removes it at the end; a record still there is a rename that
+     * stopped (a file could not be moved or written, the request was cut off). The classic
+     * transaction continues from the record when it is started again with the same two names.
+     * @return array{plans: array<int, array{old:string,new:string,links:bool}>, unreadable:int}
+     */
+    private static function unfinishedRenames(): array
+    {
+        $out = ['plans' => [], 'unreadable' => 0];
+        $dir = App::get()->root . '/fileversions';
+        foreach (array_merge(glob($dir . '/resource-rename-*.pending.php') ?: [], glob($dir . '/codeasset-rename-*.pending.php') ?: []) as $path) {
+            $plan = null;
+            $data = (string)@file_get_contents($path);
+            foreach (["<?php exit; __halt_compiler();\n", "<?php exit; ?>\n"] as $guard) {
+                if (!str_starts_with($data, $guard)) continue;
+                $value = @unserialize(substr($data, strlen($guard)), ['allowed_classes' => false]);
+                if (is_array($value)) $plan = $value;
+                break;
+            }
+            $o = is_array($plan) ? ($plan['old'] ?? null) : null; $n = is_array($plan) ? ($plan['new'] ?? null) : null;
+            if (!is_string($o) || !is_string($n) || !Text::isValidName($o) || !Text::isValidName($n)
+                || basename($path) !== 'resource-rename-' . sha1($o . "\0" . $n) . '.pending.php') { $out['unreadable']++; continue; }
+            $out['plans'][] = ['old' => $o, 'new' => $n, 'links' => !empty($plan['options']['links']), 'since' => (int)@filemtime($path)];
+        }
+        usort($out['plans'], static fn($a, $b) => $a['since'] <=> $b['since']);
+        return $out;
+    }
+
+    private static function renames(array $in): void
+    {
+        self::json(['ok' => true] + self::unfinishedRenames());
     }
 
     /**

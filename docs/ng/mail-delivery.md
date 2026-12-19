@@ -1,6 +1,6 @@
 # Set up e-mail, and prove that it works
 
-[Handbook](../README.md) · [Backend](backend.md#system) · [Configuration](../configuration.md) · [A message to the senders of a form](message-to-senders.md)
+[Handbook](../README.md) · [Backend](backend.md#system) · [The settings of a site](configuration.md) · [A message to the senders of a form](message-to-senders.md)
 
 ## Summary
 

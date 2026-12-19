@@ -35,6 +35,8 @@ You cannot delete the account you are signed in with or withdraw its rights; ano
 | Manage the [intranet members](intranet-members.md): the list, changes, sending a sign-in | no | `$manageintranetmembersRqHIADRI` |
 | Send the [test message](mail-delivery.md) of the e-mail route | no | none: always higher admin rights |
 | Read the [activity log](backend.md#activity) | no | `$viewtrxlistRqHIADRI` |
+| See the [settings in force](configuration.md) | no | none: always higher admin rights |
+| Continue a [rename that stopped](rename.md#if-a-rename-stops-halfway) | yes, as for renaming | — |
 | See the backend users; invite; grant and withdraw rights; delete | no | `$viewbackenduserlistRqHIADRI`, `$invitebackendusersRqHIADRI`, `$upgradebackendusersRqHIADRI`, `$deletebackendusersRqHIADRI` |
 | Change the notation of the site | no | always higher admin rights |
 

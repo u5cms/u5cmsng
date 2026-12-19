@@ -4,9 +4,9 @@
 
 ## Summary
 
-The name of an object is what pages, files and addresses refer to. **More › Rename…** changes it together with everything that belongs to the object and with the references to it. This page says what follows the new name and what does not, which two settings change that, and what to do when a rename stops halfway.
+The name of an object is what pages, files and addresses refer to. **More › Rename…** changes it together with everything that belongs to the object and with the references to it. This page says what follows the new name and what does not, which two settings change that, and how a rename that stopped halfway is continued.
 
-**For** editors and administrators. **Version** NG 1.0.0-alpha.8. **You need** a backend account; for code objects, higher admin rights.
+**For** editors and administrators. **Version** builds of `main` after NG 1.0.0-alpha.8. **You need** a backend account; for code objects, higher admin rights.
 
 ## Decide whether to rename
 
@@ -49,13 +49,22 @@ The dialog closes when the whole work is done, and the object stays open under i
 
 A rename changes the database and moves files; the two cannot be done in one step. The work therefore keeps a record of its steps in `fileversions/` before it begins, and continues from that record instead of starting over.
 
-| What you see | Do this |
-|---|---|
-| The dialog reports an error and the object still has its old name | Remove the cause it names (another editor saving, a full disk, a file that cannot be moved) and rename again. |
-| The dialog reports an error and the object is already listed under its new name | Open **Classic backend**, choose Rename for the old name again (`u5admin/rename.php?name=<old name>`) and enter the same new name: it finds the record and finishes the work. |
-| You want the old name back | Rename back. That is a new rename; it does not undo edits made in between. |
+When a rename stops (a file cannot be moved or written, the disk is full, the request is cut off), the dialog gives the reason and says that the rename has stopped. The object may by then be listed under its new name already. Nothing is lost.
 
-Do not delete the files `resource-rename-*.pending.php` in `fileversions/`: they are the record. Finish an unfinished rename before you update the installation.
+1. Remove the cause the dialog names.
+2. Open **System**. The card **Unfinished renames** lists the rename with both names.
+3. Choose **Continue**. The work goes on from its record, with the choice for the references that was made at the start.
+
+![System, Unfinished renames: the two names, the button Continue, the choice for the references and the time](../images/ng/rename-unfinished.png)
+
+Continued while the cause is still there, it stops again with the reason, and the record stays. The card disappears with the last unfinished rename.
+
+| | |
+|---|---|
+| To have the old name back | Rename back, after the rename is finished. That is a new rename; it does not undo edits made in between. |
+| The files `resource-rename-*.pending.php` in `fileversions/` | They are the record. Do not delete them. |
+| Before an update of the installation | Finish what is unfinished. |
+| The classic list | `u5admin/renaming.php` shows the same records. |
 
 ## Verified
 
@@ -63,6 +72,7 @@ Do not delete the files `resource-rename-*.pending.php` in `fileversions/`: they
 |---|---|
 | `python3 tests/ng-backend-rename-copy.py NG_URL`, 19 checks | Rename and Copy from the NG dialog on a site in the NG notation: references follow, the text stays as typed, visitors and the search get the new name, a document keeps its file, names not allowed are refused, a rename without the tick; the stylesheets and scripts of the site, which a rename writes out again, are still UTF-8. |
 | `python3 tests/ng-rename-settings.py NG_URL DOCROOT`, 10 checks | The table above for typed addresses, the bare word, the page a form leads to and form records, with the settings as supplied and with both set; a visitor follows the typed link; the referring texts are afterwards what was typed, with the new name. |
+| `python3 tests/ng-rename-resume.py NG_URL DOCROOT`, 13 checks, on a throwaway copy | A rename that stops because a code file cannot be written: the dialog says so and leads to System; the card lists it; continued with the cause still there it stops again; with the cause removed it finishes, the file is written, the referring page and form read as typed with the new name, a visitor follows the link, the log has the rename once. |
 | `tests/rename-regression.php`, `tests/rename-web-regression.py`, `tests/rename-packet-regression.py` in the suite of the classic components | The work itself: five languages, versions, files, failure and continuation from the record. |
 
-**Not verified:** continuing a stopped rename from the NG dialog (the second row of the table above is the classic form, as its own tests exercise it); renaming while a large index rebuild runs.
+**Not verified:** a rename cut off by the end of the request rather than by an error (the classic tests kill the process at each step; the card reads the same record); a code object renamed on a site with typed code objects; renaming while a large index rebuild runs.
