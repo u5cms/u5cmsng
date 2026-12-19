@@ -1,6 +1,6 @@
 # Working in this repository
 
-This repository is u5CMS NG. It is a project of its own: it has no branch, release or issue in common with any other repository, and nothing here refers to one.
+This repository is u5CMS NG. It is an independent project with its own branches, releases and issues. Keep references to other repositories out of NG, except for the link to the u5CMS Classic handbook in the version selector in `README.md` and `docs/README.md`.
 
 ## Writing
 

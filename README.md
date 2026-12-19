@@ -1,6 +1,20 @@
 # u5CMS NG
 
-**[Handbook →](docs/README.md)** · [What NG is](docs/ng.md) · [Install a new site](docs/ng/install.md) · [Update an existing site](docs/ng/upgrade.md) · [Release notes](docs/ng/release-1.0.0-alpha.8.md) · [Version numbers](docs/ng/versioning.md) · [Roadmap](docs/ng/roadmap.md)
+**[NG handbook →](docs/README.md)** · [What NG is](docs/ng.md) · [Install a new site](docs/ng/install.md) · [Update an existing site](docs/ng/upgrade.md) · [Release notes](docs/ng/release-1.0.0-alpha.8.md) · [Version numbers](docs/ng/versioning.md) · [Roadmap](docs/ng/roadmap.md)
+
+## Which version of u5CMS are you using?
+
+| Feature | u5CMS Classic | u5CMS NG |
+| --- | --- | --- |
+| Status | Stable | Alpha |
+| Version | 12.x | 1.x |
+| Backend | `/u5admin/` | `/u5/` with live preview or `/u5admin/` |
+| Syntax | Classic u5CMS syntax | Markdown-based NG syntax |
+| Guide | **[Classic handbook](https://github.com/u5cms/u5cms/blob/main/docs/README.md)** | **[NG handbook](docs/README.md)** |
+
+[Moving from Classic to NG?](docs/ng/upgrade.md) Try the upgrade on a copy of your site first.
+
+## About u5CMS NG
 
 u5CMS NG is a content management system in PHP and MariaDB or MySQL for multilingual websites with forms, form data, an intranet and mailings. Visitor pages are UTF-8 and responsive by stylesheet. Texts are written in a notation of its own: Markdown at the core, `[[name]]` for objects, forms and record lists in a few lines. Editors work in a backend with live preview, a visual editor, a check of the whole site and a check that every page fits a phone; form records are searched, summarised and exported there.
 
