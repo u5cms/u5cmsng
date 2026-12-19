@@ -55,8 +55,15 @@ function u5StylesheetExport($source,$stamp,$before,$after) {
 function u5StylesheetBytes($name,$bytes) {
     $name=(string)$name;
     if ($name==='htmltemplate' || preg_match('/!(?:html|json)$/D',$name)) return $bytes;
-    if (!preg_match('/[\x80-\xFF]/',$bytes) || strncmp($bytes,"\xEF\xBB\xBF",3)===0) return $bytes;
-    if (!function_exists('mb_convert_encoding')) return $bytes;
+    if (strncmp($bytes,"\xEF\xBB\xBF",3)===0 || !function_exists('mb_convert_encoding')) return $bytes;
+    // A letter the CMS cannot keep as one byte is kept as a character number (&#8594;). A style rule has no use for
+    // that form - content:"&#8594;" shows those seven signs - so a stylesheet gets the letter itself.
+    $numbered=(strncmp($name,'css',3)===0 || substr($name,-4)==='!css') && preg_match('/&#(?:1[6-9][0-9]|[2-9][0-9]{2}|[1-9][0-9]{3,6});/',$bytes);
+    if (!$numbered && !preg_match('/[\x80-\xFF]/',$bytes)) return $bytes;
     if (!mb_check_encoding($bytes,'UTF-8')) $bytes=mb_convert_encoding($bytes,'UTF-8','Windows-1252');
+    if ($numbered) $bytes=preg_replace_callback('/&#([1-9][0-9]{2,6});/',function($m) {
+        $code=(int)$m[1];
+        return $code<160 || $code>0x10FFFF || ($code>=0xD800 && $code<=0xDFFF) ? $m[0] : mb_convert_encoding(pack('N',$code),'UTF-8','UTF-32BE');
+    },$bytes);
     return "\xEF\xBB\xBF".$bytes;
 }

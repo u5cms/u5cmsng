@@ -111,6 +111,17 @@ with sync_playwright() as p:
         link = ap.locator('#content a', has_text='Flyer laden'); href = link.get_attribute('href') if link.count() else ''
         got = ap.request.get(BASE + '/' + href) if href else None
         ok('and the link still delivers the file', got is not None and got.status == 200 and got.body()[:4] == b'%PDF' and DOC2 in href, href)
+        # ---- the stylesheets and scripts of the site, which a rename writes out again
+        broken = []; marked = 0
+        for c in [o['name'] for o in page.evaluate("fetch('api.php?a=list',{credentials:'same-origin'}).then(r=>r.json())").get('objects', []) if o['typ'] == 'c']:
+            got = ap.request.get(BASE + '/r/' + c + '.css?' + tag)
+            if got.status != 200: continue
+            raw = got.body()
+            if any(b > 127 for b in raw):
+                marked += raw[:3] == b'\xef\xbb\xbf'
+                try: raw.decode('utf-8')
+                except UnicodeDecodeError: broken.append(c)
+        ok('after the renames the stylesheets and scripts visitors load are still UTF-8: a letter beyond ASCII in one of them is read as written', not broken, [broken, marked])
         ok('no script error and no extra window in the backend', not errors and not popups, [errors[:2], popups])
     finally:
         for name in (OLD, NEW, REF, COPY, KEPT, DOC, DOC2): page.evaluate(post, ['delete', {'name': name}])

@@ -340,6 +340,7 @@ function u5RenameSyntaxFormat($name) {
 
 function u5RenameSyntaxExport($root) {
     if (function_exists('u5CodeAssetExport')) {u5CodeAssetExport($root);return;}
+    require_once __DIR__.'/stylesheet-query.inc.php';
     // Match the established legacy exporter, including its bytes and cache-busting suffixes.
     $stamp=time();
     $extensions=array('css"','css)','jpg)','jpe)','jpeg)','gif)','htm)','html)','svg)','ttf)','woff)');
@@ -351,7 +352,9 @@ function u5RenameSyntaxExport($root) {
     $rows=u5RenameStorageRows("SELECT name,content_1 FROM resources WHERE typ='c' AND deleted!=1");
     foreach ($rows as $row) {
         if (!preg_match('/^[a-zA-Z0-9_!-]+$/D',$row['name'])) throw new RuntimeException('Unsafe legacy code export name.');
-        u5RenameSyntaxAtomicWrite($root.'/r/'.$row['name'].'.css',str_replace($before,$after,$row['content_1'].' '));
+        // The bytes of the one exporter (putcss.inc.php): where NG delivers UTF-8 pages, an export with letters beyond ASCII is UTF-8 with a mark.
+        // Written without it, every such stylesheet and script of the site was mis-read by visitors' browsers after any rename.
+        u5RenameSyntaxAtomicWrite($root.'/r/'.$row['name'].'.css',u5StylesheetBytes($row['name'],u5StylesheetExport($row['content_1'].' ',$stamp,$before,$after)));
     }
 }
 

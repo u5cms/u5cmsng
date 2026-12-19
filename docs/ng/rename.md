@@ -61,7 +61,7 @@ Do not delete the files `resource-rename-*.pending.php` in `fileversions/`: they
 
 | Test | What it shows |
 |---|---|
-| `python3 tests/ng-backend-rename-copy.py NG_URL`, 18 checks | Rename and Copy from the NG dialog on a site in the NG notation: references follow, the text stays as typed, visitors and the search get the new name, a document keeps its file, names not allowed are refused, a rename without the tick. |
+| `python3 tests/ng-backend-rename-copy.py NG_URL`, 19 checks | Rename and Copy from the NG dialog on a site in the NG notation: references follow, the text stays as typed, visitors and the search get the new name, a document keeps its file, names not allowed are refused, a rename without the tick; the stylesheets and scripts of the site, which a rename writes out again, are still UTF-8. |
 | `python3 tests/ng-rename-settings.py NG_URL DOCROOT`, 10 checks | The table above for typed addresses, the bare word, the page a form leads to and form records, with the settings as supplied and with both set; a visitor follows the typed link; the referring texts are afterwards what was typed, with the new name. |
 | `tests/rename-regression.php`, `tests/rename-web-regression.py`, `tests/rename-packet-regression.py` in the suite of the classic components | The work itself: five languages, versions, files, failure and continuation from the record. |
 
