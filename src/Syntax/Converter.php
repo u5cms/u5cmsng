@@ -31,7 +31,7 @@ final class Converter
         '[s:]' => ['share', false], '[lo:]' => ['logo', false], '[au:]' => ['auth', false], '[in:]' => ['intranetlogin', false], '[l:]' => ['url', false],
         '[#a:]' => ['anchor', false], '[#:]' => ['anchorlink', false], '[ab]' => ['abbr', false], '[ac]' => ['acronym', false], '[ca:]' => ['caption', false]];
     /** The parts of a record command, [a|b|c|...:dat], in their order. */
-    private const DAT = ['fields', 'form', 'id', 'where', 'status', 'before', 'after', 'between', 'sort', 'breaks', 'images', 'if', 'then', 'html'];
+    private const DAT = ['fields', 'form', 'id', 'where', 'status', 'before', 'after', 'between', 'sort', 'breaks', 'images', 'if', 'then', 'html', 'dates'];
     private const SINGLES = ['[mf]' => 'editable', '[mfs]' => 'editable-shared', '[_]' => 'separator'];
     private const HEADINGS = ['[[[[' => [1, ']]]]'], '[[[' => [2, ']]]'], '[[' => [3, ']]']];
     private const LAYOUTS = [1 => 'left large', 2 => 'left scroll', 3 => 'right small', 4 => 'centre small', 5 => 'centre scroll', 6 => 'right large', 7 => 'centre large'];

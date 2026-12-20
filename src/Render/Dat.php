@@ -43,7 +43,7 @@ final class Dat
     {
         $cfg = $this->app->config;
         $db = $this->app->db();
-        $dat = explode('|', $human) + array_fill(0, 14, '');
+        $dat = explode('|', $human) + array_fill(0, 15, '');
 
         $field = trim(strip_tags(str_replace('*', '_mandatory', $this->php($dat[0]))));
         $table = trim(strip_tags($this->php($dat[1])));
@@ -63,6 +63,7 @@ final class Dat
         $mode = $this->php(trim($dat[13]));
         $rhtml = $mode[0] ?? '';
         self::$linkify = $mode;
+        $dates = trim(strip_tags($this->php($dat[14])));        // NG: how answers written year-month-day are shown
 
         // ---- NG: form-field sorting and filtering
         $fieldSort = [];
@@ -181,6 +182,7 @@ final class Dat
                         if ($isSystem) $v = str_replace('&amp;#', '&#', str_replace(',.', ';', $system));
                         $return .= self::lf(self::nl2br($v));
                     } else {
+                        if ($dates !== '' && !$isSystem) $value = $this->dateText($value, $dates);
                         $return .= $this->mode($rhtml, $isSystem, $value, $system);
                     }
                 }
@@ -196,6 +198,32 @@ final class Dat
             ['<tr>', '<tr>', '</tr>', '</tr>', '<td>', '</td>'],
             $return
         );
+    }
+
+    /**
+     * An answer written year-month-day (as a date field stores it), shown as people read dates in the
+     * language of the page: "numeric" 18.02.2027 or 18/02/2027, "long" 18 February 2027, "full" with
+     * the weekday, or a pattern of letters such as "EEE d MMM". Anything else stays as it was stored.
+     */
+    private function dateText(string $value, string $style): string
+    {
+        if (!preg_match('/^\s*(\d{4})-(\d{2})-(\d{2})\s*$/', $value, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) return $value;
+        $site = $this->app->site();
+        $lang = strtolower((string)($site->codes()[$site->slot] ?? ''));
+        $locale = ['en' => 'en_GB', 'de' => 'de_CH', 'fr' => 'fr_CH', 'it' => 'it_CH', 'rm' => 'rm_CH'][$lang] ?? ($lang !== '' ? $lang : 'en_GB');
+        $day = new \DateTimeImmutable($m[1] . '-' . $m[2] . '-' . $m[3] . ' 12:00:00', new \DateTimeZone('UTC'));
+        if (!class_exists('IntlDateFormatter')) return $style === 'numeric' || $style === 'long' || $style === 'full' ? $day->format($lang === 'en' ? 'd/m/Y' : 'd.m.Y') : $value;
+        $styles = ['long' => \IntlDateFormatter::LONG, 'full' => \IntlDateFormatter::FULL];
+        if ($style === 'numeric') {
+            $f = new \IntlDateFormatter($locale, \IntlDateFormatter::SHORT, \IntlDateFormatter::NONE, 'UTC');
+            $f->setPattern(preg_replace('/(?<!y)yy(?!y)/', 'yyyy', preg_replace('/\bd\b/', 'dd', preg_replace('/\bM\b/', 'MM', $f->getPattern()))));
+        } elseif (isset($styles[$style])) {
+            $f = new \IntlDateFormatter($locale, $styles[$style], \IntlDateFormatter::NONE, 'UTC');
+        } elseif (preg_match("/^[A-Za-z .,:\/'-]{1,40}$/", $style)) {
+            $f = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', null, $style);
+        } else return $value;
+        $text = $f->format($day);
+        return is_string($text) && $text !== '' ? $text : $value;
     }
 
     /** Output modes 0-5 of position n. */

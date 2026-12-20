@@ -52,6 +52,23 @@ On a page `events`:
 
 `status="1"` lists what was sent as it comes in. To publish a date only after somebody has looked at it, list `status="4"` and release the records in **Form data** ([Show what was sent](form-records.md)).
 
+## Show a date as people read it
+
+A list shows what is stored, `2027-02-18`. With `dates="…"` it shows the date in the language of the page:
+
+| Write | German | English | French |
+|---|---|---|---|
+| `dates="numeric"` | 18.02.2027 | 18/02/2027 | 18.02.2027 |
+| `dates="long"` | 18. Februar 2027 | 18 February 2027 | 18 février 2027 |
+| `dates="full"` | Donnerstag, 18. Februar 2027 | Thursday 18 February 2027 | jeudi, 18 février 2027 |
+| `dates="EEE d MMM"` | Do., 18 Feb. | Thu 18 Feb | jeu. 18 févr. |
+
+```
+{{dat fields="eventdate*,eventtitle*,venue*" form="evententry" id="ALL" status="1" where="~eventdate*>=today" sort="~eventdate* ASC" dates="long" table="Date,Workshop,Venue"}}
+```
+
+Only answers written year-month-day change; every other answer is shown as it is. Sorting and conditions still use the stored form. A pattern is made of the letters of the Unicode date patterns (`d`, `M`, `y`, `E`). English is written the British way, German, French and Italian the Swiss way. Without the PHP extension `intl`, `numeric`, `long` and `full` all show the numeric form.
+
 ## Conditions on an answer
 
 | Write | Lists the records whose answer |
@@ -77,6 +94,6 @@ On a page `events`:
 
 ## Verified
 
-`python3 tests/ng-handbook-dates.py NG_URL`, 10 checks, in Chromium: the page with the lists read back as typed; the date field with the browser's calendar; three dates sent, not in their order, one past, one in five days, one in forty, stored as year-month-day; what is to come in the order of the dates; the next one alone; the next thirty days; the past with `<`; `!=` and `>` together.
+`python3 tests/ng-handbook-dates.py NG_URL`, 15 checks, in Chromium: the page with the lists read back as typed; the date field with the browser's calendar; three dates sent, not in their order, one past, one in five days, one in forty, stored as year-month-day; what is to come in the order of the dates; the next one alone; the next thirty days; the past with `<`; `!=` and `>` together; `dates="long"`, `"numeric"`, `"full"` and a pattern in the first language of the site, `long` in a second language, and the lists without it unchanged.
 
-**Not verified:** a site in another time zone than its server; dates shown in another form than year-month-day (the list shows what is stored). Pages that use the calendar scripts in `calendar/` from earlier versions keep their scripts; they have not been run on NG.
+**Not verified:** a site in another time zone than its server; a server without `intl`. Pages that use the calendar scripts in `calendar/` from earlier versions keep their scripts; they have not been run on NG.

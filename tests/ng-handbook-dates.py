@@ -61,6 +61,20 @@ listing = f"""# Workshop dates
 {dat('where="~eventdate*<today" sort="~eventdate* DESC"')}
 </div>
 
+## Shown as people read dates
+<div id="shown">
+{dat('where="~eventdate*>=today" sort="~eventdate* ASC LIMIT 1" dates="long"', 'between=", "')}
+</div>
+<div id="numeric">
+{dat('where="~eventdate*>=today" sort="~eventdate* ASC LIMIT 1" dates="numeric"', 'between=", "')}
+</div>
+<div id="full">
+{dat('where="~eventdate*>=today" sort="~eventdate* ASC LIMIT 1" dates="full"', 'between=", "')}
+</div>
+<div id="pattern">
+{dat('where="~eventdate*>=today" sort="~eventdate* ASC LIMIT 1" dates="EEE d MMM"', 'between=", "')}
+</div>
+
 ## Not in the library, after tomorrow
 <div id="other">
 {dat('where="~venue*!=Library && ~eventdate*>today+1" sort="~eventdate* ASC"')}
@@ -109,6 +123,23 @@ with sync_playwright() as p:
         ok('what falls into the next thirty days', cells('#month') == [[day(5), 'Map reading', 'Library']], cells('#month'))
         ok('what is past, a condition with "<" on a page', cells('#past') == [[day(-10), 'Letterpress', 'Print room']], cells('#past'))
         ok('"not" and "after" together', cells('#other') == [[day(40), 'Bookbinding', 'Studio']], cells('#other'))
+        import locale as _l
+        soon = datetime.date.today() + datetime.timedelta(days=5)
+        months = {'de': 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember', 'en': 'January February March April May June July August September October November December',
+                  'fr': 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre', 'it': 'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'}
+        month = months.get(lang, months['en']).split()[soon.month - 1]
+        long_ = {'de': f'{soon.day}. {month} {soon.year}', 'en': f'{soon.day} {month} {soon.year}'}.get(lang, f'{soon.day} {month} {soon.year}')
+        numeric = soon.strftime('%d/%m/%Y') if lang == 'en' else soon.strftime('%d.%m.%Y')
+        text = lambda sel: re.sub(r'\s+', ' ', v.locator(sel).inner_text()).strip()
+        ok('dates="long" shows the date as it is written in the language of the page', text('#shown') == f'{long_}, Map reading, Library', [text('#shown'), long_])
+        ok('dates="numeric" shows day, month and the full year', text('#numeric') == f'{numeric}, Map reading, Library', text('#numeric'))
+        ok('dates="full" adds the weekday; a pattern of letters is followed', text('#full').startswith(('Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'))
+           and re.match(r'^\S+ %d \S+, Map reading' % soon.day, text('#pattern')) is not None, [text('#full'), text('#pattern')])
+        other = [l['code'] for l in page.evaluate(get, 'boot')['languages'] if l['active'] and l['code'] != lang]
+        if other:
+            v.goto(BASE + '/index.php?c=' + LIST + '&l=' + other[0]); v.wait_for_selector('#shown', timeout=15000)
+            ok('in another language of the site the same answer reads in that language', month not in text('#shown') and str(soon.year) in text('#shown'), [other[0], text('#shown')])
+        ok('the lists without dates="…" still show the date as stored', cells('#coming')[0][0] == day(5), cells('#coming'))
         if SHOTS: v.screenshot(path=os.path.join(SHOTS, 'dates-list.png'), full_page=True)
         ok('no script error on the pages of the visitor', not verrors, verrors[:3])
     finally:
