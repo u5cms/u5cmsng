@@ -60,7 +60,7 @@ final class Api
         $map = [
             'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'],
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
-            'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
+            'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'routes' => [false, 'routes'], 'routecheck' => [true, 'routeCheck'], 'directlink' => [true, 'directLink'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
             'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'renames' => [false, 'renames'], 'site' => [false, 'site'], 'sitesave' => [true, 'siteSave'], 'settings' => [false, 'settings'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
@@ -439,6 +439,58 @@ final class Api
         exit;
     }
 
+    /** How visitors get to a page, in each language, and whether it is marked "Direct link only" (see Routes). */
+    private static function routes(array $in): void
+    {
+        $name = (string)($in['name'] ?? '');
+        if (!Text::isValidName($name)) self::fail('Invalid name.');
+        self::json(Routes::to(App::get(), $name));
+    }
+
+    /**
+     * Before a save: the pages that this save would cut off from the homepage, the navigation and the template.
+     * The request carries what the save would carry (fields in the notation of the editor, the publicity status).
+     */
+    private static function routeCheck(array $in): void
+    {
+        $app = App::get();
+        $name = (string)($in['name'] ?? '');
+        $row = $app->db()->one('SELECT typ FROM resources WHERE name=? AND deleted!=1', [$name]);
+        if (!$row) self::fail('No such object.', 404);
+        $ngOn = $row['typ'] !== 'c' && Source::on($app);
+        $asClassic = array_flip(array_filter((array)($in['classic'] ?? []), 'is_string'));
+        $o = [];
+        foreach ((array)($in['fields'] ?? []) as $field => $value) {
+            if (!preg_match('/^content_([1-5])$/D', (string)$field, $m) || !is_string($value)) continue;
+            if ($ngOn && !isset($asClassic[$field])) $value = Source::converter($app)->toClassic($value);
+            $o['content'][(int)$m[1]] = Text::toCp1252(preg_replace('/\r\n|\r|\n/', "\r\n", $value));
+        }
+        if (array_key_exists('hidden', $in)) $o['hidden'] = (int)$in['hidden'];
+        if (!$o) self::json(['ok' => true, 'lost' => []]);
+        $lost = Routes::cutOff($app, [$name => $o]);
+        // the pages whose link this save removes: the ones a "Direct link only" mark is meant for
+        $before = []; $after = [];
+        foreach (Routes::links(\U5\Text::decode((string)$app->db()->value('SELECT CONCAT_WS(\'\n\', content_1, content_2, content_3, content_4, content_5) FROM resources WHERE name=?', [$name]))) as [$t, $inc]) if (!$inc) $before[$t] = true;
+        foreach ($o['content'] ?? [] as $text) foreach (Routes::links(\U5\Text::decode($text)) as [$t, $inc]) if (!$inc) $after[$t] = true;
+        foreach ($lost as $k => $l) $lost[$k]['unlinked'] = isset($before[$l['name']]) && !isset($after[$l['name']]);
+        self::json(['ok' => true, 'lost' => $lost]);
+    }
+
+    /** Mark pages "Direct link only" (with a note), or take the mark away. */
+    private static function directLink(array $in): void
+    {
+        $app = App::get();
+        $names = array_values(array_filter((array)($in['names'] ?? [$in['name'] ?? '']), static fn($n) => is_string($n) && Text::isValidName($n)));
+        if (!$names) self::fail('Invalid name.');
+        $on = !empty($in['on']); $note = trim((string)($in['note'] ?? ''));
+        foreach ($names as $n) {
+            if ((int)$app->db()->value("SELECT COUNT(*) FROM resources WHERE name=? AND deleted!=1 AND typ='p'", [$n]) !== 1) self::fail('No such page: ' . $n, 404);
+            Routes::setDirectOnly($app, $n, $on, $note);
+            $app->trxlog(($on ? 'direct link only ' : 'not direct link only ') . $n);
+        }
+        self::json(['ok' => true, 'names' => $names, 'on' => $on]);
+    }
+
     /** The site check: what visitors or editors would stumble over (see SiteCheck). */
     private static function check(array $in): void
     {
@@ -794,6 +846,7 @@ final class Api
             }
         }
         $followed = empty($in['copy']) && Source::on($app) ? Source::follow($app, $from, $to) : 0;
+        if (empty($in['copy']) && (int)$db->value('SELECT COUNT(*) FROM resources WHERE name=? AND deleted<>1', [$to]) > 0) Routes::renamed($app, $from, $to);
         self::json(['ok' => true, 'carried' => $carried, 'followed' => $followed]);
     }
 
