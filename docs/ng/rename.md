@@ -15,7 +15,7 @@ The name of an object is what pages, files and addresses refer to. **More › Re
 | The heading or the text visitors read | Edit the page. |
 | The title in the browser tab, the description | Edit the fields of the object. |
 | The name in the address (`?c=…`, or the short address) | Rename. |
-| A link somebody bookmarked or received by e-mail | It names the old name and stops working. Renaming a page that is known outside costs these links. |
+| A link somebody bookmarked or received by e-mail | It keeps working: the old name leads to the renamed page in one step. [Old addresses](#old-addresses) |
 
 ## Rename
 
@@ -37,13 +37,39 @@ The dialog closes when the whole work is done, and the object stays open under i
 | The name as a bare word in a sentence, in a heading, in a script or a style rule | never | A word is not a reference. |
 | References in the answers of form records | no | Unless `$alsorenamelinksinformdatadatacsv='yes'`. |
 | The search | always | It leads to the new name once the page is indexed, which follows the rename. |
+| Bookmarks, links from other sites, addresses in e-mails | always | The old name leads to the new one. [Old addresses](#old-addresses) |
 
 ## Two settings
 
 | Setting in `config.php` | As supplied | Effect |
 |---|---|---|
-| `$ignoremanualfullpaths` | `'no'` | With `'yes'`, addresses typed by hand keep the old name. Use it where such addresses point somewhere else on purpose. A typed link to the renamed page then leads nowhere until it is changed. |
+| `$ignoremanualfullpaths` | `'no'` | With `'yes'`, addresses typed by hand keep the old name. Use it where such addresses point somewhere else on purpose. A typed link to the renamed page still arrives there, by the [old address](#old-addresses). |
 | `$alsorenamelinksinformdatadatacsv` | not set | With `'yes'`, references inside the answers of form records follow as well: a reference in brackets always, a typed address under the first setting. Records are what people sent; change them only where a site stores references in them on purpose. |
+
+## Old addresses
+
+Builds of `main` after NG 1.0.0-alpha.8. A rename does not break the addresses that people already have: bookmarks, links on other sites, addresses in e-mails and in search engines. The old name leads to the page under its new name.
+
+| | What happens |
+|---|---|
+| A visitor asks for the old name, `?c=walks&l=de` | One redirect to `?c=trails&l=de`. Every other part of the address stays as it was. |
+| The short address `/de/walks` | The same, in one step as well. |
+| Renamed again, `trails` → `paths` | `walks` and `trails` both lead to `paths` directly. There are no chains of redirects. |
+| Renamed back, `paths` → `walks` | `walks` is the page again, with no redirect. `trails` and `paths` lead to `walks`. There are no loops. |
+| A form sent to an old name | It is not redirected, because a redirect would lose what was sent. |
+
+The redirect is permanent (status 301), so search engines move what they know to the new name. Browsers are asked to check again each time (`Cache-Control: no-cache`) instead of remembering the redirect for good, because an old name can later belong to a new page.
+
+**The page shows its old addresses.** **Access** lists the old names that lead to the page, each with the date of the rename. **Stop** ends one of them: visitors who ask for it then get the homepage, as for any name that does not exist.
+
+![Access of a renamed page: the old address with the date of the rename and the button Stop](../images/ng/rename-old-addresses.png)
+
+**A new page under an old name.** When a page is created under a name that still leads somewhere, a bookmark of that name must not end on an empty draft.
+
+1. The new page starts **offline**, and the editor is told so. Until it is public, its address keeps leading to the renamed page. **Access** says where it leads.
+2. The page takes the address over the moment it is saved **public**, and the editor is told that too.
+
+A page that is public always wins over an old name, including one made public from the classic backend.
 
 ## If a rename stops halfway
 
@@ -73,6 +99,7 @@ Continued while the cause is still there, it stops again with the reason, and th
 | `python3 tests/ng-backend-rename-copy.py NG_URL`, 19 checks | Rename and Copy from the NG dialog on a site in the NG notation: references follow, the text stays as typed, visitors and the search get the new name, a document keeps its file, names not allowed are refused, a rename without the tick; the stylesheets and scripts of the site, which a rename writes out again, are still UTF-8. |
 | `python3 tests/ng-rename-settings.py NG_URL DOCROOT`, 10 checks | The table above for typed addresses, the bare word, the page a form leads to and form records, with the settings as supplied and with both set; a visitor follows the typed link; the referring texts are afterwards what was typed, with the new name. |
 | `python3 tests/ng-rename-resume.py NG_URL DOCROOT`, 13 checks, on a throwaway copy | A rename that stops because a code file cannot be written: the dialog says so and leads to System; the card lists it; continued with the cause still there it stops again; with the cause removed it finishes, the file is written, the referring page and form read as typed with the new name, a visitor follows the link, the log has the rename once. |
+| `python3 tests/ng-rename-old-addresses.py NG_URL`, 21 checks | Old addresses in a browser: `walks` renamed to `trails`, to `paths` and back to `walks`. After each rename, every old address is asked for without following redirects (one 301 straight to the current name, the other parameters kept, `no-cache`), and so is the short address. A form sent to an old name is not redirected, and the old addresses are listed in Access. A new `trails` starts offline and the bookmark still leads to `walks`; saved public, it takes the address over. A stopped old address leads nowhere. |
 | `tests/rename-regression.php`, `tests/rename-web-regression.py`, `tests/rename-packet-regression.py` in the suite of the classic components | The work itself: five languages, versions, files, failure and continuation from the record. |
 
-**Not verified:** a rename cut off by the end of the request rather than by an error (the classic tests kill the process at each step; the card reads the same record); a code object renamed on a site with typed code objects; renaming while a large index rebuild runs.
+**Not verified:** a rename started from the classic backend (it runs the same work and records the old address in the same step, but no test starts it from there); old addresses of the files of an object (`r/name/…`); old addresses on a server that uses the `.htaccess` block for short addresses (the redirect then comes from `index.php`, as for `?c=`); a rename cut off by the end of the request rather than by an error (the classic tests kill the process at each step; the card reads the same record); a code object renamed on a site with typed code objects; renaming while a large index rebuild runs.
