@@ -30,6 +30,7 @@ NG renders stored content as the classic release did and leaves every classic mo
 | --- | --- |
 | Pages are sent as UTF-8 with `<meta charset="UTF-8" />`. Text that the classic renderer wrote as named entities is written the same way, so the markup is equal after decoding. | One encoding for visitors and for the new backend. |
 | `<form>` elements receive `accept-charset="windows-1252"`; a short script in the head does the same for forms that page scripts create. | Classic handlers store what they always stored. A browser test confirms byte-identical records. |
+| The address a form is sent to ends in `&g=` and a number, the number of the last rename on the site when the form was drawn (`formsave.php?n=name&l=en&g=0`). | An answer follows the form its visitor filled in, also when the page was renamed or another form took its name while the form was open. The classic handler ignores the parameter. [Rename an object](rename.md#how-a-form-knows-its-page) |
 | Local `<script src>` elements receive `charset="windows-1252"`. Code exports with non-ASCII characters are written as UTF-8 with a byte order mark. | Scripts keep the encoding they were always read with; exports work on UTF-8 and Windows-1252 pages. |
 | The Flash `<embed>` fallback of audio and video objects is not written. | Flash is no longer available in browsers; the `<audio>`/`<video>` element is unchanged. |
 | A `:dat` command the database rejects prints its message in place. | On PHP 8 the classic renderer stopped the page there. |

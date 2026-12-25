@@ -61,7 +61,7 @@ final class Api
             'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'],
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
-            'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
+            'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'], 'redirectremove' => [true, 'redirectRemove'],
             'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'renames' => [false, 'renames'], 'site' => [false, 'site'], 'sitesave' => [true, 'siteSave'], 'settings' => [false, 'settings'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
@@ -169,7 +169,40 @@ final class Api
         }
         self::json(['ok' => true, 'object' => ['name' => $row['name'], 'typ' => $row['typ'], 'archived' => (int)$row['deleted'] === 2,
             'hidden' => (int)$row['hidden'], 'logins' => $show((string)$row['logins']), 'lastmut' => (int)$row['lastmut'],
-            'operator' => (string)$row['operator'], 'home' => (int)$row['ishomepage'] === 1, 'fields' => $fields, 'files' => $files, 'notation' => $ng ? 'ng' : 'classic']]);
+            'operator' => (string)$row['operator'], 'home' => (int)$row['ishomepage'] === 1, 'fields' => $fields, 'files' => $files, 'notation' => $ng ? 'ng' : 'classic',
+            'oldNames' => self::oldNames((string)$row['name']), 'forwards' => self::forwardOf((string)$row['name'])]]);
+    }
+
+    /** Old names that lead visitors to $name (u5admin/redirects.inc.php), newest first. */
+    private static function oldNames(string $name): array
+    {
+        try {
+            return array_map(static fn($r) => ['name' => (string)$r['old'], 'since' => (int)$r['since']],
+                App::get()->db()->all('SELECT old, MAX(since) AS since FROM u5ng_redirect WHERE target=? AND retired=0 AND old<>target GROUP BY old ORDER BY since DESC, old', [$name]));
+        } catch (\Throwable $e) { return []; }
+    }
+
+    /** The page a visitor asking for $name is led to while $name is not public, or null. */
+    private static function forwardOf(string $name): ?string
+    {
+        try { $t = App::get()->db()->value('SELECT target FROM u5ng_redirect WHERE old=? AND retired=0 ORDER BY id DESC LIMIT 1', [$name]); }
+        catch (\Throwable $e) { return null; }
+        return is_string($t) && $t !== '' ? $t : null;
+    }
+
+    /** An old address of an object stops leading to it. */
+    private static function redirectRemove(array $in): void
+    {
+        $old = (string)($in['old'] ?? '');
+        $target = self::forwardOf($old);
+        if ($target === null) self::fail('This old address does not lead anywhere.', 404);
+        self::beginMutation();
+        try { $snap = \u5SaveSnapshot(Text::toCp1252($target)); } catch (\RuntimeException $e) { $snap = null; }
+        if ($snap) self::requireRights($snap);
+        require_once App::get()->path('u5admin/redirects.inc.php');
+        \u5RedirectRetire($old);
+        \trxlog('old address ' . $old . ' removed from ' . $target);
+        self::json(['ok' => true]);
     }
 
     private static function versions(array $in): void
@@ -944,7 +977,15 @@ final class Api
                 foreach ($sources as $slot => $ngText) if ($now) Source::write(App::get(), $name, $slot, $ngText, (string)$now['content_' . $slot]);
             } catch (\Throwable $e) { error_log('u5CMS NG source store: ' . $e->getMessage()); }   // the text itself is saved; its NG form is derived again when read
         }
-        self::json(['ok' => true, 'lastmut' => (int)$revision, 'index' => $snap['typ'] !== 'c']);
+        // A page that is public now takes over its address from an old name that led elsewhere.
+        $took = null;
+        $hiddenNow = $changes['hidden'] ?? App::get()->db()->value('SELECT hidden FROM resources WHERE deleted!=1 AND name=?', [$name]);
+        if ((int)$hiddenNow < 1 && ($took = self::forwardOf($name)) !== null) {
+            require_once App::get()->path('u5admin/redirects.inc.php');
+            \u5RedirectRetire($name);
+            \trxlog('old address ' . $name . ' taken over from ' . $took);
+        }
+        self::json(['ok' => true, 'lastmut' => (int)$revision, 'index' => $snap['typ'] !== 'c', 'tookOver' => $took]);
     }
 
     private static function create(array $in): void
@@ -960,16 +1001,20 @@ final class Api
         if ($db->one('SELECT name FROM resources WHERE deleted!=1 AND name=?', [$name])) self::fail('An object with this name already exists.', 409);
         \u5ProvisionPrepare(App::get()->root, $name, null, $name);
         $q = static fn(string $s) => "'" . mysql_real_escape_string($s) . "'";
+        // An old address that leads to a renamed page keeps doing so: the new object starts offline
+        // and takes the address over when it is saved public.
+        $forwards = self::forwardOf($name);
+        $hidden = $forwards !== null ? 1 : 0;
         if ($db->one('SELECT name FROM resources WHERE deleted=1 AND name=?', [$name])) {
-            $ok = mysql_query('UPDATE resources SET deleted=0, typ=' . $q($typ) . ' WHERE name=' . $q($name));
+            $ok = mysql_query('UPDATE resources SET deleted=0, typ=' . $q($typ) . ($forwards !== null ? ', hidden=1' : '') . ' WHERE name=' . $q($name));
         } else {
-            $vals = $q($name) . ',' . $q(self::operator()) . ',' . $q((string)($_SERVER['REMOTE_ADDR'] ?? '')) . ",'" . time() . "',0," . $q($typ);
-            $ok = mysql_query('INSERT INTO resources (name,operator,ip,lastmut,deleted,typ) VALUES (' . $vals . ')')
-               && mysql_query('INSERT INTO resources_log (name,operator,ip,lastmut,deleted,typ) VALUES (' . $vals . ')');
+            $vals = $q($name) . ',' . $q(self::operator()) . ',' . $q((string)($_SERVER['REMOTE_ADDR'] ?? '')) . ",'" . time() . "',0," . $q($typ) . ',' . $hidden;
+            $ok = mysql_query('INSERT INTO resources (name,operator,ip,lastmut,deleted,typ,hidden) VALUES (' . $vals . ')')
+               && mysql_query('INSERT INTO resources_log (name,operator,ip,lastmut,deleted,typ,hidden) VALUES (' . $vals . ')');
         }
         if (!$ok) self::fail('The object could not be created.', 500);
         \trxlog('new ' . $name);
-        self::json(['ok' => true, 'name' => $name]);
+        self::json(['ok' => true, 'name' => $name, 'forwards' => $forwards]);
     }
 
     private static function delete(array $in): void

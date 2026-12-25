@@ -66,6 +66,7 @@ DROP = RESPONSIVE + [
     (r'<meta http-equiv="Content-Type" content="text/html; charset=WINDOWS-1252" />', '<meta charset="UTF-8" />'),
     (r'<script>/\* u5CMS NG: forms post Windows-1252 to the classic handlers \*/.*?</script>', ""),
     (r' accept-charset="windows-1252"', ""),
+    (r'(<form\b[^>]*\baction="formsave\.php\?[^"]*?)&g=\d+"', r'\1"'),   # a form says when it was drawn (the number of the last rename)
     (r'<embed src="m/mediaplayer.swf"[^>]*/>', ""),          # Flash fallback not emitted by NG
     (r"</html><!---->", "</html><!--"),                         # throttle page: mail marker depends on request order
     (r"http://127\.0\.0\.1:\d+/", "http://HOST/"),

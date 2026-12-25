@@ -181,6 +181,10 @@ final class Markup
             array_pop($t);
             $s = str_replace('[_pagename!_]', implode('!', $t), $s);
         }
+        // A form says when it was drawn (the number of the last rename), so that its answer
+        // follows its page if the page is renamed while a visitor has it open (formsave.php).
+        if (strpos($s, 'formsave.php?') !== false)
+            $s = preg_replace('~(<form\b[^>]*\baction=")(formsave\.php\?(?![^"]*[?&;]g=)[^"]*)(")~i', '$1$2&amp;g=' . \U5\Redirects::generation($this->app) . '$3', $s) ?? $s;
         return $s;
     }
 

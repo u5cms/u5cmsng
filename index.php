@@ -31,6 +31,9 @@ require __DIR__ . '/bootstrap.php';
 
 if (isset($_GET['u5classic']) && U5\App::get()->auth()->backendUser() !== null) { require __DIR__ . '/index-classic.php'; exit; }
 
+// Short addresses, and old addresses of renamed pages: one redirect (src/Redirects.php).
+U5\Redirects::visit(U5\App::get(), $GLOBALS['u5ngCleanQuery'] ?? null);
+
 // Access gate, trusted browsers, cookie refresh and background indexing (classic).
 ob_start();
 if (($_COOKIE['hp'] ?? '') == '1' && ($_GET['p'] ?? '') != '') require_once 'hilite.inc.php';

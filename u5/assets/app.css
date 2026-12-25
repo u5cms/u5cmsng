@@ -394,3 +394,10 @@ textarea.mem-all { width: min(520px, 80vw); font: 12.5px/1.4 ui-monospace, SFMon
 .site-lang td { padding: 2px 3px; } .site-lang td input { width: 100%; min-width: 110px; } .site-lang td input.site-code { width: 3.2em; min-width: 0; text-transform: lowercase; }
 .site-lang .site-sub { padding-top: 12px; color: var(--ink); } .site-lang td textarea { width: 100%; min-width: 150px; font: 12.5px/1.4 var(--mono); } .site-lang th { vertical-align: top; }
 .site-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 14px; } .site-sizes label { display: grid; gap: 2px; } .site-sizes label span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+/* old addresses of a page: one line each */
+#oldnames h3 { margin: 18px 0 2px; font-size: 14px; }
+#oldnames p { margin: 0 0 6px; }
+#oldnames .oldlist { list-style: none; margin: 0; padding: 0; }
+#oldnames .oldlist li { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-top: 1px solid var(--line, #e3e1dc); }
+#oldnames .oldlist li b { font-family: var(--mono, monospace); font-weight: 600; }
+#oldnames .oldlist li button { margin-left: auto; }

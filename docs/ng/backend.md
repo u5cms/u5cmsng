@@ -90,6 +90,8 @@ The file goes to the upload handler of the classic backend, so one set of rules 
 
 **More › Copy…** makes a second object with the same texts, settings and files under a new name and opens it. References stay with the original.
 
+Old addresses keep working: bookmarks and links with the old name lead to the renamed page in one step, and **Access** lists them. [Rename an object: old addresses](rename.md#old-addresses)
+
 The text of a renamed or copied page is the text that was typed, notes for editors included. The work itself is the classic Rename, with its record of the steps; [Rename an object](rename.md) lists what follows the new name and the two settings. A rename that stops halfway is listed in **System** and [continued there](rename.md#if-a-rename-stops-halfway).
 
 *Corrected: in earlier builds **Rename…** opened a classic window that stayed empty when it was called from the NG backend. And a form written as field lines that led to a renamed page came back as HTML in the editor after the rename; the texts of referring pages now follow in the form they were typed.*

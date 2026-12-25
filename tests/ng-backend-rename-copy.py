@@ -78,8 +78,8 @@ with sync_playwright() as p:
         link = ap.locator('#content a', has_text='Zur Zielseite'); href = link.get_attribute('href') or ''
         link.click(); ap.wait_for_selector('#content', timeout=15000)
         ok('for visitors the link leads to the renamed page', 'c=' + NEW in href and WORD in ap.locator('#content').inner_text(), href)
-        got = ap.request.get(BASE + '/index.php?c=' + OLD + '&l=de')
-        ok('the old name shows no page any more', WORD not in got.text(), got.status)
+        got = ap.request.get(BASE + '/index.php?c=' + OLD + '&l=de', max_redirects=0)
+        ok('the old name leads to the renamed page in one redirect', got.status == 301 and ('c=' + NEW + '&l=de') in got.headers.get('location', ''), [got.status, got.headers.get('location')])
         ap.goto(BASE + '/index.php?c=_search&l=de&q=' + WORD); ap.wait_for_selector('#content', timeout=15000)
         hits = [a.get_attribute('href') for a in ap.locator('#content h5 a').all()]
         ok('the search finds the page under its new name only', any('c=' + NEW + '&' in h for h in hits) and not any('c=' + OLD + '&' in h for h in hits), hits)
