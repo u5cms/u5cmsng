@@ -7,6 +7,9 @@
 <body>
 <?php
 require_once('connect.inc.php');
+// u5CMS NG: a form opened before its page was renamed is sent to the old name; its answer belongs to the renamed form.
+// Saving an answer never depends on it: without the file the name is taken as it was sent.
+if (is_file(__DIR__.'/u5admin/redirects.inc.php') && isset($_GET['n']) && is_string($_GET['n'])) { require_once __DIR__.'/u5admin/redirects.inc.php'; $_GET['n']=u5RedirectFormName($_GET['n']); }
 require_once('render.inc.php');
 require_once('loginformsave.inc.php');
 require_once __DIR__.'/formdata-version.inc.php';

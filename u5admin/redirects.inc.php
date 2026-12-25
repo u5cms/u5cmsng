@@ -51,3 +51,27 @@ function u5RedirectRetire($name) {
     if (!mysql_query("DELETE FROM u5ng_redirect WHERE BINARY old='".mysql_real_escape_string($name)."'")) return 0;
     return (int)mysql_affected_rows();
 }
+
+/*
+ * The name under which a form sent to $name is stored. A visitor who opened
+ * a form before its page was renamed still sends it to the old name: the
+ * answer belongs to the renamed form, as long as the old name leads there
+ * (no public page has taken it). Any other name is returned as it is.
+ */
+function u5RedirectFormName($name) {
+    if (!u5RedirectValid($name)) return $name;
+    try {
+        $n="'".mysql_real_escape_string($name)."'";
+        $here=mysql_query("SELECT hidden FROM resources WHERE deleted!=1 AND name=$n LIMIT 1");
+        $row=$here?mysql_fetch_array($here):false;
+        if ($row && (int)$row['hidden']<1) return $name;   // a public page under that name wins
+        $old=mysql_query("SELECT target FROM u5ng_redirect WHERE BINARY old=$n");
+        $row=$old?mysql_fetch_array($old):false;
+        if (!$row) return $name;
+        $target=(string)$row['target'];
+        $there=mysql_query("SELECT name FROM resources WHERE deleted!=1 AND name='".mysql_real_escape_string($target)."' LIMIT 1");
+        return ($there && mysql_fetch_array($there)) ? $target : $name;
+    } catch (Throwable $e) {
+        return $name;   // no table yet: no rename since the update
+    }
+}
