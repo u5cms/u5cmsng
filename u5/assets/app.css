@@ -312,6 +312,12 @@ textarea.code.over { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .records a.upload img { display: block; height: 40px; max-width: 110px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line); }
 .sum .bars li.outside .v { color: var(--muted); font-style: italic; }
 .sum .bars li.outside .bar i { background: var(--muted); }
+.sum h2 .svgbtn { float: right; margin-left: 8px; padding: 0 6px; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--muted); }
+.sum .question { margin: 0 0 3px; font-size: 12.5px; }
+.sum.time { column-span: all; }
+.sum.time .timeplot svg { display: block; max-width: 100%; height: auto; }
+.sum.time .timeplot g.col:hover path { opacity: .7; }
+.sum.time .readout { display: block; min-height: 1.3em; color: var(--muted); font-variant-numeric: tabular-nums; }
 #formmain .ed-bar { flex-wrap: nowrap; }
 #formmain .ed-bar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 #formmain .ed-bar > select { max-width: 132px; }

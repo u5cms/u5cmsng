@@ -37,7 +37,7 @@
       restore: 'Put this version into the editor', current: 'Editor', noVersions: 'No text versions yet.', identical: 'Identical to the editor content in this language.',
       visualWarnTitle: 'Visual editing will normalise this source', visualWarn: 'This source contains constructs whose spacing or closing marks the visual editor writes slightly differently. Protected code blocks stay untouched. Continue?',
       visualNoPage: 'Visual editing is available for page content.', chipEdit: 'Source of this block:',
-      formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', recStatus: 'Status', recOpen: 'Show all of it', sent: 'Sent', user: 'User', csv: 'CSV', csvTitle: 'The records shown, as a table for a spreadsheet (UTF-8, semicolons)', recFile: 'file', recSearch: 'Search the records…', recWith: 'One form', recWithTitle: 'Add the answers the same person gave in another form (a survey over several pages)', recMatched: '{n} with answers in {form} (matched by {by})', recSummary: 'Summary', recNone: 'No record matches.', recAnswered: '{n} of {m} answered', recOnScale: '{n} on the scale', recOutside: 'not part of the scale: counted among the answers, left out of the figures', recDifferent: '{n} different answers', recFigures: '{min} to {max} · mean {mean} · median {median} · deviation {dev}', exportCsv: 'Classic view…',
+      formsNone: 'No form has stored records yet.', records: 'records', notes: 'Staff notes', recStatus: 'Status', recOpen: 'Show all of it', sent: 'Sent', user: 'User', csv: 'CSV', csvTitle: 'The records shown, as a table for a spreadsheet (UTF-8, semicolons)', recFile: 'file', recSearch: 'Search the records…', recWith: 'One form', recWithTitle: 'Add the answers the same person gave in another form (a survey over several pages)', recMatched: '{n} with answers in {form} (matched by {by})', recSummary: 'Summary', recTime: 'When the records came in', recUnit_day: 'per day', recUnit_week: 'per week', recUnit_month: 'per month', recUnit_year: 'per year', recCount1: '1 record', recCountN: '{n} records', recSpan: '{count} · {a} to {b} · {unit}', recSpanOne: '{count} · {a}', recPeak: 'most: {n}', recBucket_day: '{d}: {n}', recBucket_week: 'week from {d}: {n}', recBucket_month: '{d}: {n}', recBucket_year: '{d}: {n}', recSvg: 'SVG', recSvgTitle: 'Save this chart as a picture (SVG) for a report or a slide', recNone: 'No record matches.', recAnswered: '{n} of {m} answered', recOnScale: '{n} on the scale', recOutside: 'not part of the scale: counted among the answers, left out of the figures', recDifferent: '{n} different answers', recFigures: '{min} to {max} · mean {mean} · median {median} · deviation {dev}', exportCsv: 'Classic view…',
       s1: 'new', s2: 'pending', s3: 'problem', s4: 'done', s5: 'deleted by user', s6: 'earlier version', s7: 'imported', allStatus: 'all statuses', loadMore: 'Load more',
       updatePending: 'An update package is waiting (r/runonce.php).', runUpdate: 'Run update now', updateRunning: 'Updating… do not close this page.',
       report: 'Last update', checks: 'Checks', tables: 'Database tables', shortUrls: 'Short addresses (/de/page)', smallScreens: 'Small screens', layResponsive: 'responsive by stylesheet below {bp}px (object cssresponsive)', layClassic: 'classic mobile script (jsmobilespecific)', layTemplate: 'the template brings its own responsive design', layNone: 'classic mobile script; supply r/runonce.php and sign in to prepare the responsive layout', useResponsive: 'Use the responsive layout', useClassic: 'Use the classic mobile script', editRules: 'Edit the rules', enable: 'Enable', disable: 'Disable',
@@ -77,7 +77,7 @@
       restore: 'Diese Version in den Editor übernehmen', current: 'Editor', noVersions: 'Noch keine Textversionen.', identical: 'Identisch mit dem Editorinhalt dieser Sprache.',
       visualWarnTitle: 'Visuelles Bearbeiten normalisiert diesen Quelltext', visualWarn: 'Dieser Quelltext enthält Konstrukte, deren Abstände oder Schlussmarken der visuelle Editor leicht anders schreibt. Geschützte Code-Blöcke bleiben unangetastet. Fortfahren?',
       visualNoPage: 'Visuelles Bearbeiten gibt es für Seiteninhalte.', chipEdit: 'Quelltext dieses Blocks:',
-      formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', recStatus: 'Status', recOpen: 'Ganz anzeigen', sent: 'Gesendet', user: 'Benutzer', csv: 'CSV', csvTitle: 'Die angezeigten Datensätze als Tabelle für eine Tabellenkalkulation (UTF-8, Strichpunkte)', recFile: 'Datei', recSearch: 'Datensätze durchsuchen…', recWith: 'Ein Formular', recWithTitle: 'Antworten derselben Person aus einem anderen Formular dazunehmen (Umfrage über mehrere Seiten)', recMatched: '{n} mit Antworten in {form} (verbunden über {by})', recSummary: 'Auswertung', recNone: 'Kein Datensatz passt.', recAnswered: '{n} von {m} beantwortet', recOnScale: '{n} auf der Skala', recOutside: 'nicht Teil der Skala: zählt zu den Antworten, nicht zu den Kennzahlen', recDifferent: '{n} verschiedene Antworten', recFigures: '{min} bis {max} · Mittel {mean} · Median {median} · Streuung {dev}', exportCsv: 'Klassische Ansicht…',
+      formsNone: 'Noch kein Formular hat Datensätze gespeichert.', records: 'Datensätze', notes: 'Interne Notizen', recStatus: 'Status', recOpen: 'Ganz anzeigen', sent: 'Gesendet', user: 'Benutzer', csv: 'CSV', csvTitle: 'Die angezeigten Datensätze als Tabelle für eine Tabellenkalkulation (UTF-8, Strichpunkte)', recFile: 'Datei', recSearch: 'Datensätze durchsuchen…', recWith: 'Ein Formular', recWithTitle: 'Antworten derselben Person aus einem anderen Formular dazunehmen (Umfrage über mehrere Seiten)', recMatched: '{n} mit Antworten in {form} (verbunden über {by})', recSummary: 'Auswertung', recTime: 'Wann die Datensätze eintrafen', recUnit_day: 'pro Tag', recUnit_week: 'pro Woche', recUnit_month: 'pro Monat', recUnit_year: 'pro Jahr', recCount1: '1 Datensatz', recCountN: '{n} Datensätze', recSpan: '{count} · {a} bis {b} · {unit}', recSpanOne: '{count} · {a}', recPeak: 'höchstens: {n}', recBucket_day: '{d}: {n}', recBucket_week: 'Woche ab {d}: {n}', recBucket_month: '{d}: {n}', recBucket_year: '{d}: {n}', recSvg: 'SVG', recSvgTitle: 'Dieses Diagramm als Bild (SVG) speichern, für einen Bericht oder eine Folie', recNone: 'Kein Datensatz passt.', recAnswered: '{n} von {m} beantwortet', recOnScale: '{n} auf der Skala', recOutside: 'nicht Teil der Skala: zählt zu den Antworten, nicht zu den Kennzahlen', recDifferent: '{n} verschiedene Antworten', recFigures: '{min} bis {max} · Mittel {mean} · Median {median} · Streuung {dev}', exportCsv: 'Klassische Ansicht…',
       s1: 'neu', s2: 'pendent', s3: 'Problem', s4: 'erledigt', s5: 'vom Benutzer gelöscht', s6: 'frühere Version', s7: 'importiert', allStatus: 'alle Status', loadMore: 'Mehr laden',
       updatePending: 'Ein Update-Paket wartet (r/runonce.php).', runUpdate: 'Update jetzt ausführen', updateRunning: 'Update läuft… Seite nicht schliessen.',
       report: 'Letztes Update', checks: 'Prüfungen', tables: 'Datenbanktabellen', shortUrls: 'Kurzadressen (/de/seite)', smallScreens: 'Kleine Bildschirme', layResponsive: 'responsiv per Stylesheet unter {bp}px (Objekt cssresponsive)', layClassic: 'klassisches Mobile-Skript (jsmobilespecific)', layTemplate: 'das Template bringt sein eigenes responsives Design mit', layNone: 'klassisches Mobile-Skript; r/runonce.php einspielen und anmelden, um das responsive Layout vorzubereiten', useResponsive: 'Responsives Layout verwenden', useClassic: 'Klassisches Mobile-Skript verwenden', editRules: 'Regeln bearbeiten', enable: 'Einschalten', disable: 'Ausschalten',
@@ -1021,7 +1021,7 @@
       if (typing) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
       if (M.on && !F.summary) { main.appendChild(mailView()); return; }
       if (!F.total) { main.appendChild(h('div', { class: 'empty' }, h('p', { text: t('recNone') }))); return; }
-      if (F.summary) { main.appendChild(summaryView(r.summary)); return; }
+      if (F.summary) { main.appendChild(summaryView(r.summary, r.timeline)); return; }
       var table = h('table', { class: 'records' }), head = h('tr', {}, h('th', { text: '#' }), h('th', { text: t('recStatus') }), h('th', { text: t('notes') }), h('th', { text: t('sent') }), h('th', { text: t('user') }), F.cols.map(function (c) { return h('th', { text: c.replace('_mandatory', '*') }); }));
       table.appendChild(h('thead', {}, head));
       var tb = h('tbody');
@@ -1297,18 +1297,112 @@
     buttons(); showResult(); preview();
   }
 
-  // What the records say, field by field: bars for a field with few different answers, figures for numbers.
-  function summaryView(fields) {
+  // What the records say: when they came in, then field by field, bars for a field with few different answers, figures for numbers.
+  // The charts are SVG drawn here, without a library; each can be saved as a picture that stands on its own.
+  var CHART = { light: { bg: '#ffffff', ink: '#1d2327', muted: '#667079', line: '#dcd9d1', accent: '#0b6e4f' } };
+  function xml(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function chartColours() {   // the colours of the backend as it is shown now (light or dark)
+    var cs = getComputedStyle(document.documentElement), v = function (n, d) { return (cs.getPropertyValue(n) || '').trim() || d; }, L = CHART.light;
+    return { bg: 'none', ink: v('--ink', L.ink), muted: v('--muted', L.muted), line: v('--line', L.line), accent: v('--accent', L.accent) };
+  }
+  // A scale reads from one pole to the other: its steps go from red over grey to blue, never by a colour of their own.
+  function scaleColour(i, n) {
+    var red = ['#b3403c', '#d98a84', '#e3aaa4'], blue = ['#2f6fb3', '#86aed8', '#a9c5e3'], half = Math.floor(n / 2);
+    if (n % 2 && i === half) return '#9aa0a6';
+    var low = i < half, away = low ? i : n - 1 - i;   // steps away from its pole
+    return (low ? red : blue)[Math.min(2, away)];
+  }
+  function dayText(iso, unit) {
+    var p = iso.split('-');
+    return unit === 'year' ? p[0] : unit === 'month' ? p[1] + '.' + p[0] : p[2] + '.' + p[1] + '.' + p[0];
+  }
+  function timelineSvg(tl, c, title, width) {
+    var W = width || 640, top = title ? 46 : 12, plot = 84, H = top + plot + 22, left = 8, n = tl.buckets.length, slot = (W - 2 * left) / n, bw = Math.max(1, Math.min(28, slot - 2));
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">';
+    if (c.bg !== 'none') out += '<rect width="' + W + '" height="' + H + '" fill="' + c.bg + '"/>';
+    if (title) out += '<text x="' + left + '" y="20" font-size="15" font-weight="600" fill="' + c.ink + '">' + xml(title[0]) + '</text><text x="' + left + '" y="38" fill="' + c.muted + '">' + xml(title[1]) + '</text>';
+    out += '<line x1="' + left + '" x2="' + (W - left) + '" y1="' + (top + plot + .5) + '" y2="' + (top + plot + .5) + '" stroke="' + c.line + '"/>';
+    tl.buckets.forEach(function (b, i) {
+      var hgt = b.n ? Math.max(2, Math.round(b.n / tl.max * (plot - 14))) : 0, x = left + i * slot + (slot - bw) / 2, y = top + plot - hgt, r = Math.min(3, bw / 2, hgt);
+      out += '<g class="col" data-from="' + b.from + '" data-n="' + b.n + '"><title>' + xml(t('recBucket_' + tl.unit, { d: dayText(b.from, tl.unit), n: b.n })) + '</title>'
+        + '<rect x="' + (left + i * slot).toFixed(2) + '" y="' + top + '" width="' + slot.toFixed(2) + '" height="' + plot + '" fill="transparent"/>'
+        + (hgt ? '<path d="M' + x.toFixed(2) + ' ' + (top + plot) + 'V' + (y + r) + 'q0 -' + r + ' ' + r + ' -' + r + 'h' + (bw - 2 * r).toFixed(2) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (top + plot) + 'z" fill="' + c.accent + '"/>' : '') + '</g>';
+      if (b.n === tl.max && tl.buckets.findIndex(function (z) { return z.n === tl.max; }) === i)
+        out += '<text x="' + Math.min(W - left - 12, Math.max(left + 12, x + bw / 2)).toFixed(2) + '" y="' + (y - 4) + '" text-anchor="middle" fill="' + c.ink + '">' + b.n + '</text>';
+    });
+    out += '<text x="' + left + '" y="' + (H - 6) + '" fill="' + c.muted + '">' + xml(dayText(tl.buckets[0].from, tl.unit)) + '</text>';
+    if (n > 1) out += '<text x="' + (W - left) + '" y="' + (H - 6) + '" text-anchor="end" fill="' + c.muted + '">' + xml(dayText(tl.buckets[n - 1].from, tl.unit)) + '</text>';
+    return out + '</svg>';
+  }
+  function timelineWords(tl) {
+    var count = tl.records === 1 ? t('recCount1') : t('recCountN', { n: tl.records });
+    return tl.first === tl.last ? t('recSpanOne', { count: count, a: dayText(tl.first, 'day') }) : t('recSpan', { count: count, a: dayText(tl.first, 'day'), b: dayText(tl.last, 'day'), unit: t('recUnit_' + tl.unit) });
+  }
+  function fieldWords(f) {
+    var w = t('recAnswered', { n: f.answered, m: f.records });
+    if (f.numbers) w += ' · ' + (f.numbers.n < f.answered ? t('recOnScale', { n: f.numbers.n }) + ' · ' : '') + t('recFigures', { min: f.numbers.min, max: f.numbers.max, mean: f.numbers.mean, median: f.numbers.median, dev: f.numbers.deviation });
+    return w;
+  }
+  function valueWords(v) { return v.label && v.label !== v.value ? v.label + ' (' + v.value + ')' : v.value; }
+  function valueColour(f, v, c) {
+    if (v.outside) return c.muted;
+    if (!f.scale || f.scale < 3 || f.scale > 7) return c.accent;
+    var on = f.values.filter(function (x) { return !x.outside; });
+    return scaleColour(on.indexOf(v), on.length);
+  }
+  // One field as a picture of its own: the question, how many answered, a bar per answer with its count and share.
+  function fieldSvg(f, form) {
+    var c = CHART.light, W = 720, pad = 16, labelW = 250, barX = pad + labelW + 10, barW = 300, row = 24, top = 62, H = top + f.values.length * row + pad;
+    var cut = function (x, n) { return x.length > n ? x.slice(0, n - 1) + '…' : x; };
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13">'
+      + '<rect width="' + W + '" height="' + H + '" fill="' + c.bg + '"/>'
+      + '<text x="' + pad + '" y="26" font-size="15" font-weight="600" fill="' + c.ink + '">' + xml(cut(f.question || f.field.replace('_mandatory', ''), 84)) + '</text>'
+      + '<text x="' + pad + '" y="46" font-size="12" fill="' + c.muted + '">' + xml(form + ' · ' + f.field.replace('_mandatory', '*') + ' · ' + fieldWords(f)) + '</text>';
+    f.values.forEach(function (v, i) {
+      var y = top + i * row, w = f.answered ? v.n / f.answered * barW : 0, pct = f.answered ? Math.round(v.n * 1000 / f.answered) / 10 : 0, words = valueWords(v);
+      out += '<g class="val" data-value="' + xml(v.value) + '" data-n="' + v.n + '"><title>' + xml(words + ': ' + v.n + ' · ' + pct + ' %') + '</title>'
+        + '<text x="' + (pad + labelW) + '" y="' + (y + 15) + '" text-anchor="end" fill="' + (v.outside ? c.muted : c.ink) + '"' + (v.outside ? ' font-style="italic"' : '') + '>' + xml(cut(words, 38)) + '</text>'
+        + '<rect x="' + barX + '" y="' + (y + 5) + '" width="' + barW + '" height="12" rx="4" fill="#f1efea"/>'
+        + (v.n ? '<rect x="' + barX + '" y="' + (y + 5) + '" width="' + Math.max(4, w).toFixed(1) + '" height="12" rx="4" fill="' + valueColour(f, v, c) + '"/>' : '')
+        + '<text x="' + (barX + barW + 10) + '" y="' + (y + 15) + '" fill="' + c.ink + '">' + v.n + ' · ' + pct + ' %</text></g>';
+    });
+    return out + '</svg>';
+  }
+  function saveSvg(name, svg) {
+    var a = h('a', { href: URL.createObjectURL(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml' })), download: name.replace(/[^A-Za-z0-9._-]+/g, '-') + '.svg' });
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function svgButton(make, name) {
+    return h('button', { class: 'small svgbtn', title: t('recSvgTitle'), 'aria-label': t('recSvgTitle'), text: t('recSvg'), onclick: function () { saveSvg(name, make()); } });
+  }
+  function summaryView(fields, timeline) {
     var wrap = h('div', { class: 'summary' });
+    if (timeline) {
+      // Records of a single day need no row of columns: the heading says it all.
+      var many = timeline.buckets.length > 1, plot = many ? h('div', { class: 'timeplot', 'data-unit': timeline.unit }) : null, read = many ? h('small', { class: 'readout', 'aria-live': 'polite' }) : null;
+      if (many) {
+        // drawn at the width it has on the screen, so that its figures keep the size of the text around them
+        var drawn = 0, draw = function () { var w = Math.max(280, plot.clientWidth || 640); if (w !== drawn) { drawn = w; plot.innerHTML = timelineSvg(timeline, chartColours(), null, w); } };
+        draw(); requestAnimationFrame(draw);
+        if (window.ResizeObserver) new ResizeObserver(draw).observe(plot);
+        plot.addEventListener('mouseover', function (e) { var g = e.target.closest && e.target.closest('g.col'); read.textContent = g ? g.querySelector('title').textContent : ''; });
+        plot.addEventListener('mouseleave', function () { read.textContent = ''; });
+      }
+      wrap.appendChild(h('section', { class: 'sum time', id: 'rectime' },
+        h('h2', {}, t('recTime'), h('small', { text: timelineWords(timeline) }), many ? svgButton(function () { return timelineSvg(timeline, CHART.light, [t('recTime') + ' · ' + F.form, timelineWords(timeline)]); }, F.form + '-records') : null),
+        plot, read));
+    }
     fields.forEach(function (f) {
-      var card = h('section', { class: 'sum' }, h('h2', {}, f.field.replace('_mandatory', '*'), h('small', { text: t('recAnswered', { n: f.answered, m: f.records }) })));
+      var card = h('section', { class: 'sum', 'data-field': f.field }, h('h2', {}, f.field.replace('_mandatory', '*'), h('small', { text: t('recAnswered', { n: f.answered, m: f.records }) }),
+        f.values && f.answered ? svgButton(function () { return fieldSvg(f, F.form); }, F.form + '-' + f.field.replace('_mandatory', '')) : null));
+      if (f.question) card.appendChild(h('p', { class: 'question', text: f.question }));
       if (f.numbers) card.appendChild(h('p', { class: 'figures', text: (f.numbers.n < f.answered ? t('recOnScale', { n: f.numbers.n }) + ' · ' : '') + t('recFigures', { min: f.numbers.min, max: f.numbers.max, mean: f.numbers.mean, median: f.numbers.median, dev: f.numbers.deviation }) }));
       if (f.values) {
         var list = h('ul', { class: 'bars' });
         f.values.forEach(function (v) {
           var pct = Math.round(v.n * 1000 / f.answered) / 10;
-          var words = v.label && v.label !== v.value ? v.label + ' (' + v.value + ')' : v.value;
-          list.appendChild(h('li', { class: v.outside ? 'outside' : '' }, h('span', { class: 'v', text: words, title: words + (v.outside ? ' · ' + t('recOutside') : '') }), h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), h('span', { class: 'n', text: v.n + ' · ' + pct + ' %' })));
+          var words = valueWords(v), colour = f.scale ? valueColour(f, v, chartColours()) : '';
+          list.appendChild(h('li', { class: v.outside ? 'outside' : '' }, h('span', { class: 'v', text: words, title: words + (v.outside ? ' · ' + t('recOutside') : '') }), h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' + (colour && !v.outside ? ';background:' + colour : '') })), h('span', { class: 'n', text: v.n + ' · ' + pct + ' %' })));
         });
         card.appendChild(list);
       } else if (f.answered) card.appendChild(h('p', { class: 'figures', text: t('recDifferent', { n: f.different }) }));

@@ -108,7 +108,9 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 |---|---|
 | Find records | Type into **Search the records**. The list shows the records that contain every word typed, in any answer, in the staff notes, the user or the number; capitals and small letters count as the same. |
 | See only one status | Choose it beside the search field. Search and status work together. |
-| See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. For a list or radio buttons the choices are read from the form: all of them are listed, in their order and with their words, and a scale is told from a choice that is not part of it. [A questionnaire and what its answers say](questionnaires.md) The summary describes the records found. |
+| See what the answers say | Choose **Summary**: one card per field with the number of records that answered. A field with up to twelve different answers shows how often each was given, as a bar and a share; a field of numbers also shows range, mean, median and standard deviation, and its answers in the order of the scale. For a list or radio buttons the choices are read from the form: all of them are listed, in their order and with their words, and a scale is told from a choice that is not part of it. Under the name of the field stands the question a visitor read. The steps of a scale are coloured from red over grey to blue; every bar also has its count and share. [A questionnaire and what its answers say](questionnaires.md) The summary describes the records found. |
+| See when the records came in | **Summary** begins with a row of columns: one per day from the first record to the last, also for days without a record. A longer span is counted by the week (from Monday), by the month or by the year. Point at a column to read its period and count. Records of a single day are named in words, without a row. |
+| Put a chart into a report | **SVG** on a card saves that chart as a picture: the question, the form, how many answered, each answer with its bar, count and share, on a white ground. It opens in a browser and can be placed in a text document or on a slide. The picture shows the records found, so search or choose a status first. |
 | Read two forms together | In **One form**, choose a second form: each record also shows what the same person answered there. [A survey over several pages](multipage-surveys.md#3-read-the-answers-of-all-pages-together) |
 | Write to the senders | **Message** writes one e-mail per record, with its answers in it: [A message to the people who sent a form](message-to-senders.md). |
 | Bring records in from a table | **More › Import from a table…**: [below](#import-records-from-a-spreadsheet). |
@@ -116,9 +118,15 @@ Choose **Form data**, then a form. Each record is a row: number, **Status** and 
 | Erase records for good | Set the records to **5) deleted by user**, choose that status beside the search field, and **Erase for good…**: [below](#erase-records-for-good). |
 | Take the records away | **CSV** downloads the records found as a file for a spreadsheet: [its format](form-records.md#take-the-records-to-a-spreadsheet). |
 
+![Form data, summary: when the records came in, then a card per field; the steps of a scale from red to blue, with counts and shares.](../images/ng/records-chart.png)
+
+The picture saved from the card "useful":
+
+![The saved chart: the question as its heading, the form and the figures below, one bar per step with its count and share.](../images/ng/records-chart-useful.svg)
+
 ![Form data, summary: a card per field; towns with bars and shares, ages with range, mean, median and deviation.](../images/ng/records-summary.png)
 
-Verified by `python3 tests/ng-records-browser.py NG_URL` (21 checks: search by one and two words, accents, signs, staff notes, with a status; the summary's counts, shares and figures; the CSV file of a search). The share is of the records that answered the field; the deviation is that of a sample.
+Verified by `python3 tests/ng-records-browser.py NG_URL` (21 checks: search by one and two words, accents, signs, staff notes, with a status; the summary's counts, shares and figures; the CSV file of a search), by `python3 tests/ng-records-chart.py NG_URL SITE_ROOT` (20 checks: the row of columns over ten days, the question on the card, the colours of a scale, the saved pictures read back and compared with the answers, a form written in HTML, the chart for visitors) and by `php tests/ng-records-timeline.php SITE_ROOT` (9 checks of the periods: days without a record, midnight, the day the clocks change, weeks from Monday, months, years). The share is of the records that answered the field; the deviation is that of a sample. Builds of `main` after NG 1.0.0-alpha.8. Not verified: a saved picture opened in an office program, and a question longer than the 84 characters the picture has room for (it is cut there).
 
 ![Form data: one row per record with status, time, the submitted fields and staff notes.](../images/ng/formdata.png)
 

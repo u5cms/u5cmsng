@@ -66,9 +66,17 @@ Choose **Form data**, the form, and **Summary**.
 | The deviation is that of a sample; with one answer it is shown as 0 and says nothing. | |
 | Mean and deviation of steps of agreement are figures about the numbers 1 to 5. | Whether they say something about opinions is for the reader of the survey to judge; the counts are always there. |
 
+In builds of `main` after NG 1.0.0-alpha.8, the card shows the question under the name of the field. The steps of the scale are coloured from red (the first step) over grey (the middle) to blue (the last); "I do not know" stays grey and in italics. The colours repeat what the order says: every bar has its count and share. **SVG** saves the chart of a card as a picture for a report, and the summary begins with the days on which the answers came in. [Form data](backend.md#form-data)
+
 ## 4. Look at a part of the answers
 
 The summary describes the records shown. Type `compass` into the search: one answer, 100 %. Choose the status "new": the summary leaves out records with another status. **CSV** gives the same records as a file, with the values `+1` to `+5` and `+9`, to check in a spreadsheet. [Form data](backend.md#form-data)
+
+## Show visitors the result
+
+The chart for visitors is the page `chart.php?n=NAME`, with the name of the form page. It lists every list of the form with the count and share of each choice. Visitors get it only if the text of the form contains the word `ALLOW_CHART_PUBLICATION`; in a form written in the NG notation, put it in an HTML block as a comment, `<!-- ALLOW_CHART_PUBLICATION -->`. Without the word, the page asks for a backend sign-in.
+
+This page comes unchanged from classic u5CMS and counts the records with a status below 5. Publish a chart only after reading all of it as a visitor would: a list with few answers can show who answered what.
 
 ## A scale written in HTML
 
@@ -106,4 +114,5 @@ A form written in HTML is read the same way: the summary takes the choices of a 
 |---|---|
 | Stored as | A list whose choices have the values `+1`, `+2` … and, for choices in parentheses, `+9` onward (two more than the last step if there are more than seven) |
 | Verified by | `python3 tests/ng-handbook-questionnaire.py NG_URL`: the form above, the four answers, every count, share and figure of this page; one record selected; one status; the CSV file; the scale written in HTML as a list with the answers 1, 4, 4 and 9 (mean 3, median 4, deviation 1.73) and as radio buttons. 15 checks, on the standard site in the NG notation |
-| Not verified | More than seven steps; the chart of the classic backend, which remains under **Classic view** |
+| The chart for visitors | Verified by `python3 tests/ng-records-chart.py NG_URL`: without `ALLOW_CHART_PUBLICATION` a visitor gets the sign-in; with it, in a form written in the NG notation, the counts and shares (3 of 4, 75 %) |
+| Not verified | More than seven steps. For the chart for visitors: `CHART_LOGINS_SAME_AS_[page]`, which asks for the logins of another page, and `ANONYMIZE_field_VALUES`, which hides a field's values; both are read by the same inherited page and were not exercised |

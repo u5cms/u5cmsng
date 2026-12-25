@@ -248,7 +248,7 @@ final class Api
                 }));
             }
             if ($csv) self::recordsCsv($form, array_reverse($rows), (string)($in['status'] ?? ''));
-            if ($summary) self::json(['ok' => true, 'total' => count($rows), 'summary' => self::summary($rows, $form)]);
+            if ($summary) self::json(['ok' => true, 'total' => count($rows), 'summary' => self::summary($rows, $form), 'timeline' => self::timeline($rows)]);
             $total = count($rows);
             $rows = array_slice($rows, $offset, $limit);
         }
@@ -340,6 +340,62 @@ final class Api
     }
 
     /**
+     * The question a visitor read above each field of a form, by field name:
+     * the label that names the field (for="…"), the label of a group of radio
+     * buttons, or the label that encloses the field. Read from the form as
+     * visitors get it; a field without such a label is left out.
+     */
+    private static function questionsOf(string $form): array
+    {
+        static $cache = [];
+        if (isset($cache[$form])) return $cache[$form];
+        $row = App::get()->db()->one('SELECT content_1, content_2, content_3, content_4, content_5 FROM resources WHERE name=? AND deleted!=1 ORDER BY deleted LIMIT 1', [$form]);
+        $html = '';
+        foreach ($row ?: [] as $text) if (trim((string)$text) !== '') { $html = Text::decode((string)$text); break; }
+        $words = static fn(string $x): string => trim(rtrim(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($x), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), '*'));
+        $out = [];
+        // a label that encloses its field: <label>Question <select name="…">
+        if (preg_match_all('~<label\b[^>]*>((?:(?!</label>|<select\b|<textarea\b|<input\b).)*)<(?:select|textarea|input)\b(?![^>]*\btype="(?:radio|checkbox|hidden|submit)")[^>]*\bname="([^"]+)"~si', $html, $m, PREG_SET_ORDER))
+            foreach ($m as $x) if ($words($x[1]) !== '') $out[$x[2]] ??= $words($x[1]);
+        // a label for a field: <label for="id">Question</label> … <select id="id" name="…">
+        if (preg_match_all('~<label\b[^>]*\bfor="([^"]+)"[^>]*>(.*?)</label>~si', $html, $m, PREG_SET_ORDER))
+            foreach ($m as $x) if ($words($x[2]) !== '' && preg_match('~<(?:select|textarea|input)\b(?=[^>]*\bid="' . preg_quote($x[1], '~') . '")[^>]*\bname="([^"]+)"~si', $html, $f)) $out[$f[1]] = $words($x[2]);
+        // the label of a group: <label id="x">Question</label><span aria-labelledby="x"> … name="…"
+        if (preg_match_all('~<label\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</label>~si', $html, $m, PREG_SET_ORDER))
+            foreach ($m as $x) if ($words($x[2]) !== '' && preg_match('~aria-labelledby="' . preg_quote($x[1], '~') . '"[^>]*>.*?\bname="([^"]+)"~si', $html, $f)) $out[$f[1]] = $words($x[2]);
+        return $cache[$form] = $out;
+    }
+
+    /**
+     * When the records came in: one count per day, per week (from Monday), per
+     * month or per year, whichever keeps the row of columns readable for the
+     * span between the first and the last record. Periods without a record are
+     * part of the row, with 0. Null without records.
+     */
+    private static function timeline(array $rows): ?array
+    {
+        $times = array_values(array_filter(array_map(static fn($r) => (int)($r['time'] ?? 0), $rows), static fn($t) => $t > 0));
+        if (!$times) return null;
+        sort($times);
+        $day = static fn(int $t): \DateTimeImmutable => (new \DateTimeImmutable('@' . $t))->setTimezone(new \DateTimeZone(date_default_timezone_get()))->setTime(0, 0);
+        $first = $day($times[0]); $last = $day($times[count($times) - 1]);
+        $days = (int)$first->diff($last)->days + 1;
+        $unit = $days <= 62 ? 'day' : ($days <= 62 * 7 ? 'week' : ($days <= 62 * 31 ? 'month' : 'year'));
+        $start = static fn(\DateTimeImmutable $d): \DateTimeImmutable => match ($unit) {
+            'week' => $d->modify('-' . ((int)$d->format('N') - 1) . ' days'),
+            'month' => $d->modify('first day of this month'),
+            'year' => $d->setDate((int)$d->format('Y'), 1, 1),
+            default => $d,
+        };
+        $counts = [];
+        for ($d = $start($first), $end = $start($last); $d <= $end; $d = $d->modify('+1 ' . $unit)) $counts[$d->format('Y-m-d')] = 0;
+        foreach ($times as $t) $counts[$start($day($t))->format('Y-m-d')]++;
+        $buckets = [];
+        foreach ($counts as $from => $n) $buckets[] = ['from' => $from, 'n' => $n];
+        return ['unit' => $unit, 'first' => $first->format('Y-m-d'), 'last' => $last->format('Y-m-d'), 'records' => count($times), 'max' => max($counts), 'buckets' => $buckets];
+    }
+
+    /**
      * What the records say, field by field: how many answered; for a field with
      * few different answers, or with choices the form offers, how often each
      * was given; for numbers the range, mean, median and standard deviation.
@@ -359,6 +415,11 @@ final class Api
             if (in_array($k, ['in2my', 'em2cu', 'em2me'], true)) continue;
             $v = $values[$k];
             $f = ['field' => $k, 'answered' => count($v), 'records' => count($rows)];
+            [$qForm, $qName] = strpos($k, ': ') !== false ? explode(': ', $k, 2) : [$form, $k];
+            $question = $qForm !== '' ? (self::questionsOf($qForm)[$qName] ?? '') : '';
+            // not when it only repeats the name of the field ("Town" above "town")
+            $plain = static fn(string $x): string => preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($x, 'UTF-8'));
+            if ($question !== '' && $plain($question) !== $plain(str_replace('_mandatory', '', $qName))) $f['question'] = $question;
             $counts = array_count_values($v);
             $f['different'] = count($counts);
             // the choices of the form, also for a field added from a second form ("form: field")
@@ -377,6 +438,7 @@ final class Api
                 foreach ($choices as $value => $label) $items[] = ['value' => (string)$value, 'label' => $label, 'n' => $counts[$value] ?? 0] + ($scale && !in_array((string)$value, $scale, true) ? ['outside' => true] : []);
                 foreach ($counts as $value => $n) if (!isset($choices[$value])) $items[] = ['value' => (string)$value, 'n' => $n] + ($scale ? ['outside' => true] : []);
                 $f['values'] = $items;
+                if ($scale) $f['scale'] = count($scale);
             } elseif ($v && count($counts) <= 12 && (count($counts) < count($v) || count($v) <= 3)) {
                 // a scale reads in its own order, words by how often they were given
                 if ($numeric) uksort($counts, static fn($a, $b) => (float)$a <=> (float)$b); else arsort($counts);
