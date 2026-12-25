@@ -8,9 +8,10 @@ namespace U5;
  * A request for ?c=OLD, where OLD is not a public page and the table says
  * that OLD was renamed, is answered with one redirect to the same address
  * with the current name: every other parameter, the language included,
- * stays. The redirect is permanent (301) for search engines, but marked
- * "no-cache" so browsers ask again: an old address can be taken over by a
- * new page later, and a bookmark must then reach that page.
+ * stays as it was sent, repeated parameters in their order. The redirect
+ * is permanent (301) for search engines, but marked "no-cache" so browsers
+ * ask again: an old address can be taken over by a new page later, and a
+ * bookmark must then reach that page.
  *
  * Short addresses (/de/walks on servers that pass "u5path") are resolved
  * here as well, so they too arrive in one step.
@@ -34,19 +35,42 @@ final class Redirects
         return $target;
     }
 
-    /** Called by index.php after the bootstrap; ends the request when it redirects. */
-    public static function visit(App $app, ?array $cleanQuery): void
+    /**
+     * Called by index.php after the bootstrap; ends the request when it redirects.
+     *
+     * $path holds what a short address gave (['c' => …, 'l' => …], src/clean-urls.php) or is null.
+     * The query is never parsed and built again: PHP's own reading keeps only the last of
+     * `tag=red&tag=blue` and renumbers `f[]=`, and a script in the visitor's browser would then
+     * filter by less than the bookmark said. Every pair is passed on as it was sent, in its
+     * order; only the name of the page changes. A fragment (#hill) is never sent to the server:
+     * as the redirect names none, the browser keeps the visitor's own.
+     */
+    public static function visit(App $app, ?array $path): void
     {
         $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-        // The address as the visitor sent it: index.php has adjusted $_GET for classic code by now.
-        if ($cleanQuery === null) parse_str((string)($_SERVER['QUERY_STRING'] ?? ''), $query); else $query = $cleanQuery;
-        $name = is_string($query['c'] ?? null) ? $query['c'] : '';
+        $raw = (string)($_SERVER['QUERY_STRING'] ?? '');
+        $pairs = $raw === '' ? [] : explode('&', $raw);
+        $key = static fn(string $pair): string => urldecode(explode('=', $pair, 2)[0]);
+        if ($path !== null) {
+            // What the path says wins over the same parameter in the query, as before.
+            $pairs = array_values(array_filter($pairs, static fn($p) => $key($p) !== 'u5path' && !array_key_exists($key($p), $path)));
+            $lead = [];
+            foreach (['c', 'l'] as $k) if (isset($path[$k])) $lead[] = $k . '=' . rawurlencode((string)$path[$k]);
+            $pairs = array_merge($lead, $pairs);
+        }
+        parse_str(implode('&', $pairs), $seen);   // only to learn which page PHP would serve
+        $name = is_string($seen['c'] ?? null) ? $seen['c'] : '';
         $target = ($method === 'GET' || $method === 'HEAD') && $name !== '' ? self::targetFor($app, $name) : null;
-        if ($target === null && $cleanQuery === null) return;
-        if ($target !== null) $query = ['c' => $target] + $query;
+        if ($target === null && $path === null) return;
+        if ($target !== null) {
+            foreach ($pairs as $i => $pair) {
+                $kv = explode('=', $pair, 2);
+                if (urldecode($kv[0]) === 'c' && urldecode($kv[1] ?? '') === $name) $pairs[$i] = 'c=' . rawurlencode($target);
+            }
+            header('Cache-Control: no-cache');
+        }
         $dir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/index.php'))), '/');
-        if ($target !== null) header('Cache-Control: no-cache');
-        header('Location: ' . $dir . '/index.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986), true, $target !== null ? 301 : 302);
+        header('Location: ' . $dir . '/index.php?' . implode('&', $pairs), true, $target !== null ? 301 : 302);
         exit;
     }
 }

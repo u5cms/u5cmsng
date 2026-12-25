@@ -11,12 +11,13 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) 
     $path = (string)($_GET['u5path'] ?? '');
     if ($path === '') return;
     if (!preg_match('~^([A-Za-z0-9]{1,10})(?:/([A-Za-z0-9!_\-]{0,255}))?/?$~', $path, $m)) return;
+    $fromPath = ['l' => $m[1]];
+    if (($m[2] ?? '') !== '') $fromPath = ['c' => $m[2]] + $fromPath;
+    // The redirect itself is sent by U5\Redirects::visit() after the bootstrap,
+    // so that a short address of a renamed page also arrives in one step. It
+    // passes the rest of the query on as it was sent.
+    $GLOBALS['u5ngCleanQuery'] = $fromPath;
     $query = $_GET;
     unset($query['u5path']);
-    $query = ['l' => $m[1]] + $query;
-    if (($m[2] ?? '') !== '') $query = ['c' => $m[2]] + $query;
-    // The redirect itself is sent by U5\Redirects::visit() after the bootstrap,
-    // so that a short address of a renamed page also arrives in one step.
-    $GLOBALS['u5ngCleanQuery'] = $query;
-    $_GET = $query;
+    $_GET = $fromPath + $query;
 })();

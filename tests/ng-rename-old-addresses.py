@@ -6,7 +6,9 @@
 A page `walks` is renamed to `trails`, then to `paths`, then back to `walks`. After each
 rename every old address is requested without following redirects: it must answer with one
 redirect straight to the current name, with its other parameters kept, and the current name
-must answer with the page itself. Then a new page is created under the old name `trails`:
+must answer with the page itself. A bookmark with repeated filters and a fragment
+(`?c=walks&l=de&tag=red&tag=blue#hill`) is followed in a browser: the address arrives byte
+for byte, the visitor stands at the heading, and sees the results of both filters. Then a new page is created under the old name `trails`:
 while it is offline, the bookmark still leads to `walks`; saved public, it takes the address
 over. Last, an old address is stopped in the Access panel. Works only with its own zzt…
 pages, and removes them at the end. Needs Playwright (Chromium).
@@ -64,7 +66,18 @@ with sync_playwright() as p:
 
     try:
         page.evaluate(post, ['create', {'name': WALKS, 'typ': 'p'}]); open_obj(WALKS); page.wait_for_selector('#code', timeout=15000)
-        page.fill('#code', f'# Wege\n\nDie {WORD} liegt bei.\n'); save()
+        # The page filters its list by the repeated parameter "tag" in the visitor's browser, says what
+        # the server received, and has two headings far enough apart that only one fits the window.
+        page.fill('#code', f'# Wege\n\nDie {WORD} liegt bei.\n\n' + ''':::html
+<h2 id="lake">Lake</h2>
+<div style="height:1800px"></div>
+<h2 id="hill">Hill</h2>
+<p id="srv"><?php echo htmlspecialchars(json_encode($_GET['tag'] ?? null)); ?></p>
+<ul id="res"><li data-tag="red">Red walk</li><li data-tag="blue">Blue walk</li><li data-tag="green">Green walk</li></ul>
+<script>(function(){var t=new URLSearchParams(location.search).getAll('tag');document.querySelectorAll('#res li').forEach(function(li){li.hidden=t.length>0&&t.indexOf(li.getAttribute('data-tag'))<0;});})();</script>
+<div style="height:1800px"></div>
+:::
+'''); save()
         ok('the page answers under its own name', *shows(WALKS, WORD))
 
         # ---- 1. walks -> trails
@@ -76,6 +89,32 @@ with sync_playwright() as p:
         ok('the short address /de/walks arrives at trails in one step as well', r.status == 301 and r.headers.get('location', '').endswith('/index.php?c=' + TRAILS + '&l=de'), [r.status, r.headers.get('location')])
         r = visitor.get(BASE + '/index.php?u5path=de/' + TRAILS, max_redirects=0)
         ok('a short address of a page that was not renamed still gets its one ordinary redirect', r.status == 302 and r.headers.get('location', '').endswith('/index.php?c=' + TRAILS + '&l=de'), [r.status, r.headers.get('location')])
+        # ---- 1b. filters and fragment: what the visitor sent is what arrives
+        rest = '&l=de&tag=red&tag=blue&q=a%20b+c&empty=&flag&f%5B%5D=x&f[]=y'
+        st, loc, _, _ = get(WALKS, rest)
+        ok('the redirect keeps the query byte for byte: repeated filters in their order, encodings, empty and valueless parameters', st == 301 and loc.endswith('/index.php?c=' + TRAILS + rest), [st, loc])
+        r = visitor.get(BASE + '/index.php?u5path=de/' + WALKS + '&tag=red&tag=blue', max_redirects=0)
+        ok('the short address keeps repeated filters as well', r.status == 301 and r.headers.get('location', '').endswith('/index.php?c=' + TRAILS + '&l=de&tag=red&tag=blue'), [r.status, r.headers.get('location')])
+        vctx = browser.new_context(viewport={'width': 1280, 'height': 700}, locale='de-CH'); vp = vctx.new_page()
+        hops = []
+        vp.on('response', lambda resp: hops.append(resp.status) if 300 <= resp.status < 400 else None)
+        def journey(query, fragment):
+            vp.goto('about:blank'); hops.clear(); vp.goto(BASE + '/index.php?c=' + WALKS + query + fragment); vp.wait_for_selector('#res', state='attached', timeout=15000); vp.wait_for_timeout(300)
+            seen = vp.evaluate("""() => { const inView = id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
+                return { url: location.href, hill: inView('hill'), lake: inView('lake'), server: document.getElementById('srv').textContent,
+                         results: [...document.querySelectorAll('#res li')].filter(li => !li.hidden).map(li => li.textContent) }; }""")
+            seen['hops'] = hops[:]; return seen
+        j = journey('&l=de&tag=red&tag=blue', '#hill')
+        ok('followed in a browser, the bookmark takes one redirect and arrives with both filters and the fragment in the address', j['hops'] == [301] and j['url'] == BASE + '/index.php?c=' + TRAILS + '&l=de&tag=red&tag=blue#hill', j)
+        ok('the visitor stands at the heading the bookmark named', j['hill'] and not j['lake'], j)
+        ok('and sees the results of both filters, not of one', j['results'] == ['Red walk', 'Blue walk'], j['results'])
+        j = journey('&l=de&tag=red&tag=blue', '#lake')
+        ok('another fragment reaches its own heading, with the same results', j['lake'] and not j['hill'] and j['results'] == ['Red walk', 'Blue walk'], j)
+        direct = visitor.get(BASE + '/index.php?c=' + TRAILS + '&l=de&tag[]=red&tag[]=blue').text()
+        j = journey('&l=de&tag[]=red&tag[]=blue', '')
+        ok('code on the page receives a list sent as tag[] through the old address exactly as at the new one', j['server'] == '["red","blue"]' and 'id="srv">[&quot;red&quot;,&quot;blue&quot;]' in direct, [j['server'], j['url']])
+        vctx.close()
+
         r = visitor.post(BASE + '/index.php?c=' + WALKS + '&l=de', form={'a': '1'}, max_redirects=0)
         ok('a form sent to the old address is not redirected (a redirect would lose what was sent)', r.status == 200, r.status)
         open_obj(TRAILS); page.locator('button', has_text='Access').first.click(); page.wait_for_selector('#oldnames', timeout=10000)
