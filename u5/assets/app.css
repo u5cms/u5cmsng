@@ -395,3 +395,9 @@ textarea.mem-all { width: min(520px, 80vw); font: 12.5px/1.4 ui-monospace, SFMon
 #oldnames .oldlist li { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-top: 1px solid var(--line, #e3e1dc); }
 #oldnames .oldlist li b { font-family: var(--mono, monospace); font-weight: 600; }
 #oldnames .oldlist li button { margin-left: auto; }
+/* rehearsal of a rename: a compact list in the dialog */
+#rehearsal { margin-top: 8px; border-top: 1px solid var(--line, #e3e1dc); padding-top: 6px; }
+#rehearsal p { margin: 0 0 3px; font-size: 12px; }
+#rehearsal .rehearsal { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+#rehearsal .rehearsal li.bad { color: var(--bad, #b3261e); font-weight: 600; }
+#rehearsal .rehearsal li.muted { color: var(--muted); }

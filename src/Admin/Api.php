@@ -61,7 +61,7 @@ final class Api
             'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'],
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
-            'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'], 'redirectremove' => [true, 'redirectRemove'],
+            'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'], 'redirectremove' => [true, 'redirectRemove'], 'renamerehearse' => [false, 'renameRehearse'],
             'archive' => [true, 'archive'], 'homepage' => [true, 'homepage'], 'carrysource' => [true, 'carrySource'], 'probedone' => [true, 'probeDone'], 'recordserase' => [true, 'recordsErase'], 'renames' => [false, 'renames'], 'site' => [false, 'site'], 'sitesave' => [true, 'siteSave'], 'settings' => [false, 'settings'], 'accounts' => [false, 'accounts'], 'members' => [false, 'members'], 'membersversion' => [false, 'membersVersion'], 'memberssave' => [true, 'membersSave'], 'memberslogin' => [true, 'membersLogin'], 'mailtest' => [true, 'mailTest'], 'backups' => [false, 'backups'], 'backupsclear' => [true, 'backupsClear'], 'accountrun' => [true, 'accountRun'], 'recordsimport' => [true, 'recordsImport'], 'recordsstatus' => [true, 'recordsStatus'],
             'mailing' => [false, 'mailing'], 'mailjob' => [false, 'mailJob'], 'mailsave' => [true, 'mailSave'], 'maildelete' => [true, 'mailDelete'],
             'mailpreview' => [true, 'mailPreview'], 'mailrun' => [true, 'mailRun'], 'record' => [true, 'record'], 'cleanurls' => [true, 'cleanUrls'], 'layout' => [true, 'layout'], 'retranslate' => [true, 'retranslate'],
@@ -188,6 +188,37 @@ final class Api
         try { $t = App::get()->db()->value('SELECT target FROM u5ng_redirect WHERE old=? AND retired=0 ORDER BY id DESC LIMIT 1', [$name]); }
         catch (\Throwable $e) { return null; }
         return is_string($t) && $t !== '' ? $t : null;
+    }
+
+    /**
+     * Rehearse a rename: what it would change, counted by the rename's own code, and where
+     * addresses would lead afterwards. Nothing is changed.
+     */
+    private static function renameRehearse(array $in): void
+    {
+        $old = (string)($in['name'] ?? ''); $new = (string)($in['to'] ?? ''); $links = ($in['links'] ?? 'yes') !== 'no';
+        $row = self::row($old);
+        self::requireRights($row);
+        require_once App::get()->path('u5admin/resource-rename-rehearse.inc.php');
+        $text = ''; foreach ([1, 2, 3, 4, 5] as $i) $text .= (string)($row['content_' . $i] ?? '');
+        $root = App::get()->root;
+        try {
+            $plan = \u5RenameRehearse($root, $old, $new, \u5RenameOptions($links));
+            // with links left as they are: the pages that go on naming the old name
+            $named = $links || $plan['code'] ? [] : \u5RenameRehearse($root, $old, $new, \u5RenameOptions(true))['pages'];
+        } catch (\Throwable $e) {
+            self::json(['ok' => true, 'refused' => Text::decode($e->getMessage())]);
+        }
+        $ownOld = array_column(self::oldNames($old), 'name');
+        $leads = self::forwardOf($new);
+        self::json(['ok' => true, 'refused' => null, 'code' => $plan['code'], 'links' => $links,
+            'pages' => array_map([Text::class, 'decode'], $plan['pages']), 'named' => array_map([Text::class, 'decode'], $named),
+            'records' => $plan['records'], 'recordLinks' => $plan['recordLinks'], 'files' => $plan['files'], 'history' => $plan['history'],
+            'templates' => $plan['templates'], 'signin' => $plan['signin'], 'opened' => $plan['opened'],
+            'typed' => (string)App::get()->config->get('ignoremanualfullpaths') !== 'yes',
+            'oldNames' => array_values(array_diff($ownOld, [$new])), 'takesBack' => in_array($new, $ownOld, true),
+            'leads' => $leads !== null && $leads !== $old ? $leads : null,
+            'form' => $plan['records'] > 0 || strpos($text, '[fo:]') !== false || stripos($text, 'formsave.php') !== false]);
     }
 
     /** An old address of an object stops leading to it. */
