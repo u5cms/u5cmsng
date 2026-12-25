@@ -178,14 +178,14 @@ final class Api
     {
         try {
             return array_map(static fn($r) => ['name' => (string)$r['old'], 'since' => (int)$r['since']],
-                App::get()->db()->all('SELECT old, since FROM u5ng_redirect WHERE target=? ORDER BY since DESC, old', [$name]));
+                App::get()->db()->all('SELECT old, MAX(since) AS since FROM u5ng_redirect WHERE target=? AND retired=0 AND old<>target GROUP BY old ORDER BY since DESC, old', [$name]));
         } catch (\Throwable $e) { return []; }
     }
 
     /** The page a visitor asking for $name is led to while $name is not public, or null. */
     private static function forwardOf(string $name): ?string
     {
-        try { $t = App::get()->db()->value('SELECT target FROM u5ng_redirect WHERE old=?', [$name]); }
+        try { $t = App::get()->db()->value('SELECT target FROM u5ng_redirect WHERE old=? AND retired=0 ORDER BY id DESC LIMIT 1', [$name]); }
         catch (\Throwable $e) { return null; }
         return is_string($t) && $t !== '' ? $t : null;
     }

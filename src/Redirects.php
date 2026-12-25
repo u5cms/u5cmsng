@@ -24,7 +24,7 @@ final class Redirects
         if (!preg_match('/^!?[a-z0-9]{1,60}$/D', $name)) return null;
         $db = $app->db();
         try {
-            $target = $db->value('SELECT target FROM u5ng_redirect WHERE old=?', [$name]);
+            $target = $db->value('SELECT target FROM u5ng_redirect WHERE old=? AND retired=0 ORDER BY id DESC LIMIT 1', [$name]);
         } catch (\Throwable $e) {
             return null;   // no table yet: no rename since the update
         }
@@ -33,6 +33,19 @@ final class Redirects
         if ($here && (int)$here['hidden'] < 1) return null;   // a public page under that name wins
         if (!$db->one('SELECT name FROM resources WHERE deleted!=1 AND name=? LIMIT 1', [$target])) return null;
         return $target;
+    }
+
+    /**
+     * The number of the last rename. A form is drawn with it (g= in its
+     * address, src/Render/Markup.php), so that the form handler can tell
+     * which page a visitor answered when the name has moved on since.
+     */
+    public static function generation(App $app): int
+    {
+        static $n = null;
+        if ($n !== null) return $n;
+        try { return $n = (int)$app->db()->value('SELECT MAX(id) FROM u5ng_redirect'); }
+        catch (\Throwable $e) { return $n = 0; }   // no table yet: no rename since the update
     }
 
     /**
