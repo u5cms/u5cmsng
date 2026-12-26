@@ -29,7 +29,7 @@ def ok(name, cond, detail=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
 
 tag = str(int(time.time()))[-5:]
-WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag
+WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag
 form_src = """# Walking tour
 :::form
 :::fields
@@ -76,7 +76,7 @@ with sync_playwright() as p:
         page.wait_for_function("n => !document.querySelector('.modal') && document.querySelector('.ed-bar h1') && document.querySelector('.ed-bar h1').textContent.indexOf(n) === 0", arg=new, timeout=30000)
 
     try:
-        save_as(WALKS, form_src); save_as(LINKS, f'# Where to go\n\nJoin the [[{WALKS}|walking tour]].\n'); save_as(OTHER, '# Another page\n'); save_as(MEMBERS, '# For members\n'); save_as(MAPS, '# Maps\n')
+        save_as(WALKS, form_src); save_as(LINKS, f'# Where to go\n\nJoin the [[{WALKS}|walking tour]].\n'); save_as(OTHER, '# Another page\n'); save_as(MEMBERS, '# For members\n'); save_as(MAPS, '# Maps\n'); save_as(SOON, f'# Coming soon\n\nThe [[{TRAILS}|trails]] will open in spring.\n')
         visitor = browser.new_context(locale='en-GB').request
         for person in ('Ada', 'Ben'):
             visitor.post(BASE + '/formsave.php?n=' + WALKS + '&l=en', data=urlencode({'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'person_mandatory': person}),
@@ -91,6 +91,7 @@ with sync_playwright() as p:
         ok('it says first that nothing is changed yet', 'Nothing is changed yet' in page.inner_text('#rehearsal p'), page.inner_text('#rehearsal'))
         ok('it names the page that links to it and will be rewritten', said.get('pages', '').startswith('1 page names it and will be rewritten: ' + LINKS), said)
         ok('it counts the records that move with the form, and says that an open form still saves', said.get('records', '').startswith('2 records') and 'form' in said, said)
+        ok('it names the page that already names the new name: its link, which leads nowhere today, will lead to this page', SOON in said.get('adopted', '') and said['adopted'].startswith('1 page already names'), said)
         ok('it says where a bookmark of the old name will lead', WALKS in said.get('address', '') and TRAILS in said.get('address', '') and 'one step' in said['address'], said)
         said = rehearse(TRAILS, links=False)
         ok('with links left as they are, it says that the linking page keeps the old name and arrives by the old address', LINKS in said.get('named', '') and 'old address' in said['named'] and 'pages' not in said, said)
@@ -148,12 +149,24 @@ with sync_playwright() as p:
         rename_now('zztrclub' + tag)
         opened = visitor.get(BASE + '/index.php?c=zztrclub' + tag + '&l=en').text()
         ok('and that is what happens: before, a visitor is sent to the sign-in; after, the page is shown', '_login' in closed and 'For members' not in closed and 'For members' in opened, [closed[:120], opened[:120]])
+
+        # ---- there and back: every page reads as before
+        save_as(THERE, '# There\n')
+        save_as(NAMES, f'# Names it\n\nSee [[{THERE}|the page]] and [[{THERE}]], the address index.php?c={THERE}&l=en and the word {THERE} alone.\n\n:::html\n<a href="index.php?c={THERE}">typed</a>\n<form name="u5form" method="post" action="formsave.php?n={THERE}&l=en"></form>\n:::\n')
+        before = source(NAMES)
+        dialog_for(THERE); said = rehearse(AWAY); rename_now(AWAY); between = source(NAMES)
+        dialog_for(AWAY); back = rehearse(THERE); rename_now(THERE)
+        ok('renamed and renamed back, a page that names it in a link, alone, in a typed address and in the address of a form reads exactly as before',
+           'adopted' not in said and between != before and AWAY in between and source(NAMES) == before and 'back' in back, [before, between, source(NAMES)])
         ok('no script error in the backend', not errors, errors)
     finally:
         for n in (WALKS, TRAILS, PATHS):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, 'zztrclub' + tag):
+        for n in (THERE, AWAY):
+            try: page.evaluate(post, ['redirectremove', {'old': n}])
+            except Exception: pass
+        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, 'zztrclub' + tag):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         browser.close()

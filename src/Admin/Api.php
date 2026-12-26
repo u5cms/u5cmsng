@@ -213,7 +213,7 @@ final class Api
         self::json(['ok' => true, 'refused' => null, 'code' => $plan['code'], 'links' => $links,
             'pages' => array_map([Text::class, 'decode'], $plan['pages']), 'named' => array_map([Text::class, 'decode'], $named),
             'records' => $plan['records'], 'recordLinks' => $plan['recordLinks'], 'files' => $plan['files'], 'history' => $plan['history'],
-            'templates' => $plan['templates'], 'signin' => $plan['signin'], 'opened' => $plan['opened'],
+            'templates' => $plan['templates'], 'signin' => $plan['signin'], 'opened' => $plan['opened'], 'adopted' => array_map([Text::class, 'decode'], $plan['adopted']),
             'typed' => (string)App::get()->config->get('ignoremanualfullpaths') !== 'yes',
             'oldNames' => array_values(array_diff($ownOld, [$new])), 'takesBack' => in_array($new, $ownOld, true),
             'leads' => $plan['leads'], 'mark' => \u5RenameRehearseMark($plan),

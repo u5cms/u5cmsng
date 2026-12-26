@@ -21,7 +21,25 @@ const U5_RENAME_REHEARSAL_STALE='The site has changed since this rename was rehe
  * rehearsal made under its own lock gives the same mark.
  */
 function u5RenameRehearseMark($plan) {
-    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'])));
+    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'],$plan['adopted'])));
+}
+
+/*
+ * The pages whose text names $name, found as a rename finds them: every row is passed through u5RenameRow() as if
+ * $name were renamed, and counts if its text would change. Used for the new name of a rename: a page that names it
+ * already (a link that leads nowhere today, or one that arrives by an old address) will lead to the renamed object,
+ * and a later rename back will rewrite it with the others.
+ */
+function u5RenameRehearseNaming($name,$options,$except=array()) {
+    $as='zzzz'.substr(sha1($name),0,16);   // a name no object has; never stored
+    $options['links']=true;$options['names']=array($name=>$as);$options['legacyCode']=false;
+    $columns=u5RenameStorageColumns('resources');$found=array();
+    u5RenameStorageEachRow('resources',$columns,function($before) use($name,$as,$options,$except,&$found) {
+        if ((int)$before['deleted']===1 || $before['name']===$name || in_array($before['name'],$except,true)) return;
+        if (u5RenameRow('resources',$before,$name,$as,$options)!==$before) $found[$before['name']]=true;
+    },u5RenameCandidates('resources',$columns,$name,$options));
+    $found=array_keys($found);sort($found);
+    return $found;
 }
 
 /* Old addresses: the names that lead to $old today, and the page that $new still leads visitors to (redirects.inc.php). */
@@ -43,7 +61,7 @@ function u5RenameRehearse($root,$old,$new,$options) {
     $source=u5RenameStorageRows('SELECT typ,deleted FROM resources WHERE BINARY name='.u5RenameStorageValue($old).' AND deleted!=1');
     if (!$source) throw new RuntimeException('The resource to rename does not exist.');
     $out=array('typ'=>strtolower((string)$source[0]['typ']),'code'=>false,'pages'=>array(),'history'=>0,'records'=>0,'recordLinks'=>0,'signin'=>0,
-        'files'=>0,'templates'=>array(),'opened'=>$old[0]==='!' && $new[0]!=='!');
+        'files'=>0,'templates'=>array(),'adopted'=>array(),'opened'=>$old[0]==='!' && $new[0]!=='!');
     if ($out['typ']==='c' && function_exists('u5CodeAssetsRename')) {$out['code']=true;u5RenameRehearseAddresses($out,$old,$new);return $out;}   // code objects have a rename of their own
     foreach ($source as $row) if (strcasecmp((string)$row['typ'],(string)$source[0]['typ'])!==0) throw new RuntimeException('The resource has incompatible active/archive types. Reconcile them before renaming.');
     $options['names']=array($old=>$new);$options['legacyCode']=$out['typ']==='c';
@@ -75,6 +93,7 @@ function u5RenameRehearse($root,$old,$new,$options) {
         if (u5RenameText($before,$old,$new,$options,array('content'=>true,'template'=>true,'format'=>u5RenameSyntaxFormat(basename($path,'.tpl'))))!==$before) $out['templates'][]=basename($path,'.tpl');
     }
     $out['pages']=array_keys($out['pages']);sort($out['pages']);
+    $out['adopted']=u5RenameRehearseNaming($new,$options,array($old));
     u5RenameRehearseAddresses($out,$old,$new);
     return $out;
 }
