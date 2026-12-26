@@ -57,6 +57,14 @@ try {
     $db->exec("UPDATE resources SET content_1=CONCAT(content_1, ?) WHERE name='navigation' AND deleted!=1",
         ["\n#[Check:zzcknavpage]\n#[Lost:zzckmissing]\n##[Hidden:zzckoffline]\n#[Elsewhere:https://example.org/]"]);
 
+    // forms that send to another page by an address written by hand, and where those names have gone since
+    $hadRenames = $db->tableExists('u5ng_redirect');
+    if (!$hadRenames) $db->exec("CREATE TABLE u5ng_redirect (id INT NOT NULL AUTO_INCREMENT, old VARCHAR(64) NOT NULL, target VARCHAR(64) NOT NULL, since INT NOT NULL DEFAULT 0, retired INT NOT NULL DEFAULT 0, PRIMARY KEY (id), KEY old (old), KEY target (target)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
+    $put('zzckform', 'p', ['title_1' => 'Forms', 'content_1' => '[h:]<form action="formsave.php?n=zzckform&l=en"></form><form action="formsave.php?n=zzckfnone&l=en"></form>'
+        . '<form action="formsave.php?n=zzckfold&l=en"></form><form action="formsave.php?n=zzckftaken&l=en"></form><form action="formsave.php?n=zzckfsame&l=en"></form>[:h]']);
+    foreach (['zzckfnew', 'zzckftaken', 'zzckfmoved', 'zzckfsame'] as $n) $put($n, 'p', ['title_1' => $n, 'content_1' => 'x']);
+    $db->exec('INSERT INTO u5ng_redirect (old, target, since, retired) VALUES (?,?,?,0), (?,?,?,?)', ['zzckfold', 'zzckfnew', time(), 'zzckftaken', 'zzckfmoved', time(), time()]);
+
     $r = SiteCheck::run($app);
     $mine = array_values(array_filter($r['findings'], static fn($f) => str_starts_with($f['object'], 'zzck') || str_starts_with($f['target'], 'zzck')));
     $has = static function (string $kind, string $object, string $target = '', string $ref = '') use ($mine) {
@@ -78,6 +86,11 @@ try {
     $check($has('orphan', 'zzckalone') && !$has('orphan', 'zzckhtml') && !$has('orphan', 'zzcknavpage'),
         'a page nobody mentions is reported; a page mentioned in an HTML section or in the navigation is not', array_column(array_filter($mine, fn($f) => $f['kind'] === 'orphan'), 'object'));
     $check($has('unused', 'zzckunused') && !$has('unused', 'zzckdoc'), 'a document nobody mentions is reported as unused');
+    $check($has('formgone', 'zzckform', 'zzckfnone', 'formsave.php?n=zzckfnone'), 'a form that sends its answers to a name that does not exist is reported as an error');
+    $check($has('formold', 'zzckform', 'zzckfnew', 'formsave.php?n=zzckfold'), 'a form that sends to an old name is reported with the name its page has now');
+    $check($has('formtaken', 'zzckform', 'zzckfmoved', 'formsave.php?n=zzckftaken'), 'a form that sends to a name another page has taken is reported with the page that had the name');
+    $check($count('formgone') + $count('formold') + $count('formtaken') === 3, 'a form that sends to its own page, or to another page that never moved, is not reported',
+        array_values(array_filter($mine, static fn($f) => str_starts_with($f['kind'], 'form'))));
     if ($second) {
         $check($has('fallback', 'zzcknavpage') && !$has('fallback', 'zzckalone'), 'a reachable page without text in a second language is reported once, with the languages');
     }
@@ -110,9 +123,10 @@ try {
 
     $levels = array_unique(array_map(static fn($f) => $f['level'] . ':' . $f['kind'], $mine));
     $check(!array_filter($mine, static fn($f) => SiteCheck::KINDS[$f['kind']] !== $f['level']), 'every finding carries the level of its kind', $levels);
-    $check($r['levels']['error'] === $before['levels']['error'] + 4, 'the summary counts the four new errors', [$before['levels'], $r['levels']]);
+    $check($r['levels']['error'] === $before['levels']['error'] + 5, 'the summary counts the five new errors', [$before['levels'], $r['levels']]);
 } finally {
     $clean();
+    if ($db->tableExists('u5ng_redirect')) { if (empty($hadRenames)) $db->exec('DROP TABLE u5ng_redirect'); else $db->exec("DELETE FROM u5ng_redirect WHERE old LIKE 'zzck%'"); }
     if ($nav) $db->exec("UPDATE resources SET content_1=? WHERE name='navigation' AND deleted!=1", [$nav['content_1']]);
 }
 $after = SiteCheck::run($app);

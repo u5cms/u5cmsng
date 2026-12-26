@@ -14,7 +14,8 @@
    different times, still reach their own records.
 4. A form on another page sends to the first form by an address written by hand, and the
    page is renamed with the links left as they are: drawn afresh, that form still reaches
-   the renamed form.
+   the renamed form. The site check reports the form: first as sending to an old name,
+   then, once another page has taken the name, as sending to a replaced page.
 5. The first form is deleted: a visitor who still has it open is told that the answer was
    not saved, and it is stored with no other form.
 
@@ -130,6 +131,11 @@ with sync_playwright() as p:
         ok('with the links left as they are, the form on the other page still names the old name, drawn afresh', TRAILS in map_tab.action() and '&g=' in map_tab.action(), map_tab.action())
         arrived_map = map_tab.send()
         ok('its answer reaches the renamed form, by the old address, and the visitor reaches the thanks page', arrived_map == THANKS_TOUR and names(ROUTES) == ['Before', 'During', 'From the map', 'Old tab', 'Older tab'], [arrived_map, map_tab.said, names(ROUTES)])
+        forms = lambda: sorted((f['kind'], f['target']) for f in page.evaluate("fetch('api.php?a=check',{credentials:'same-origin'}).then(r=>r.json())").get('findings', []) if f['object'] == MAPS and f['kind'].startswith('form'))
+        ok('the site check tells the editor that this form sends to an old name, and which page has it now', forms() == [('formold', ROUTES)], forms())
+        save_as(TRAILS, '# Something else\n', public=True)
+        ok('once another page has taken that name, the site check says so and names the page that had it', forms() == [('formtaken', ROUTES)], forms())
+        page.evaluate(post, ['delete', {'name': TRAILS}])
         TRAILS = ROUTES   # the first form is called this from here on
 
         # ---- 5. the first form is deleted while a visitor still has it open

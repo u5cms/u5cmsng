@@ -173,9 +173,12 @@ Choose **Site check**. NG reads every object once and lists what a visitor or an
 | error | **References to nothing** | A text in the NG notation refers with `[[name]]` or `![[name]]` to an object that does not exist. Visitors see the name in brackets. |
 | error | **Navigation without page** | A navigation entry names a page that does not exist. |
 | error | **No file** | An image, document or media object has no uploaded file. |
+| error | **Forms that send to nowhere** | A form on the page sends its answers, by an address written by hand (`formsave.php?n=name`), to a name that no page has. The answers are refused. |
 | error | **No homepage** | No object is marked as the homepage. |
 | warning | **Links to offline pages**, **Navigation to offline pages** | A public page or the navigation leads to a page that is offline or archived. Including an offline page is normal and is not reported. |
 | warning | **No alternative text** | A picture is used on a page and has no title; its title is its alternative text. |
+| warning | **Forms that send to an old name** | A form on the page sends its answers to an old name of a renamed page. They arrive while the old address lasts; the finding names the page as it is called now. |
+| warning | **Forms that send to a replaced page** | A form on the page sends its answers to a name that another page has taken since the page that had it was renamed. The finding names the page that had the name, so that the editor can decide which form the answers belong to. |
 | note | **Language missing** | A reachable page has no text in one of the site's languages; visitors there read another language. |
 | note | **No title** | A page in the navigation has no title for the browser tab and search results. |
 | note | **Not reachable** | A public page is neither in the navigation nor mentioned by any other object. |
