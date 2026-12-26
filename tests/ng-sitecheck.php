@@ -55,7 +55,7 @@ try {
     $put('zzckunused', 'd'); @mkdir($root . '/r/zzckunused'); file_put_contents($root . '/r/zzckunused/zzckunused_' . $codes[1] . '.pdf', 'x');
     $put('zzcknavpage', 'p', ['content_1' => 'in the navigation, no title']);
     $db->exec("UPDATE resources SET content_1=CONCAT(content_1, ?) WHERE name='navigation' AND deleted!=1",
-        ["\n#[Check:zzcknavpage]\n#[Lost:zzckmissing]\n##[Hidden:zzckoffline]\n#[Elsewhere:https://example.org/]"]);
+        ["\n#[Check:zzcknavpage]\n#[Checked:zzckpage]\n#[Lost:zzckmissing]\n##[Hidden:zzckoffline]\n#[Elsewhere:https://example.org/]"]);
 
     $r = SiteCheck::run($app);
     $mine = array_values(array_filter($r['findings'], static fn($f) => str_starts_with($f['object'], 'zzck') || str_starts_with($f['target'], 'zzck')));
@@ -75,8 +75,11 @@ try {
     $check($has('navgone', 'navigation', 'zzckmissing') && $has('navoffline', 'navigation', 'zzckoffline'), 'navigation entries without a page and to an offline page are reported');
     $check($count('navgone') === 1, 'navigation entries to pages and to addresses elsewhere are accepted', $count('navgone'));
     $check($has('notitle', 'zzcknavpage') && !$has('notitle', 'zzckalone'), 'a page in the navigation without a title is reported');
-    $check($has('orphan', 'zzckalone') && !$has('orphan', 'zzckhtml') && !$has('orphan', 'zzcknavpage'),
-        'a page nobody mentions is reported; a page mentioned in an HTML section or in the navigation is not', array_column(array_filter($mine, fn($f) => $f['kind'] === 'orphan'), 'object'));
+    // reachability is a route from the homepage or the navigation, per language; the navigation of the test is in the first language
+    $first = $app->site()->codes()[$slots[0]];
+    $orphanHere = fn(string $o) => (bool)array_filter($mine, fn($f) => $f['kind'] === 'orphan' && $f['object'] === $o && ($f['lang'] === '' || in_array($first, explode(', ', $f['lang']), true)));
+    $check($orphanHere('zzckalone') && !$orphanHere('zzckhtml') && !$orphanHere('zzcknavpage') && !$orphanHere('zzckpage'),
+        'a page no route leads to is reported; a page in the navigation, and a page linked from it in an HTML section, are not', array_column(array_filter($mine, fn($f) => $f['kind'] === 'orphan'), 'object'));
     $check($has('unused', 'zzckunused') && !$has('unused', 'zzckdoc'), 'a document nobody mentions is reported as unused');
     if ($second) {
         $check($has('fallback', 'zzcknavpage') && !$has('fallback', 'zzckalone'), 'a reachable page without text in a second language is reported once, with the languages');

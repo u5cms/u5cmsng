@@ -394,3 +394,8 @@ textarea.mem-all { width: min(520px, 80vw); font: 12.5px/1.4 ui-monospace, SFMon
 .site-lang td { padding: 2px 3px; } .site-lang td input { width: 100%; min-width: 110px; } .site-lang td input.site-code { width: 3.2em; min-width: 0; text-transform: lowercase; }
 .site-lang .site-sub { padding-top: 12px; color: var(--ink); } .site-lang td textarea { width: 100%; min-width: 150px; font: 12.5px/1.4 var(--mono); } .site-lang th { vertical-align: top; }
 .site-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 14px; } .site-sizes label { display: grid; gap: 2px; } .site-sizes label span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+/* ---- routes */
+.routes { margin-top: 10px; } .routes h3 { margin: 0 0 4px; font-size: 13px; } .routes ul { list-style: none; margin: 0 0 6px; padding: 0; font: 12.5px var(--mono); }
+.routes .rt-none { color: var(--bad); } .routes .rt-direct { color: var(--muted); }
+.route-lost { margin: 4px 0 8px; padding-left: 18px; } .rt-note { display: grid; gap: 2px; margin-top: 6px; } .rt-note span { font-size: 12.5px; color: var(--muted); }
