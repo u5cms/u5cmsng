@@ -77,9 +77,12 @@ function u5RedirectRetire($name) {
  * still answered the first form. If that page no longer exists, the result
  * is false: the answer must not be stored with another form.
  *
- * Without $seen (a page drawn by the classic renderer, a request made by
- * hand), the old name leads to the renamed form as long as it leads visitors
- * there: no public page has taken it. Any other name is returned as it is.
+ * A form whose name was not renamed after it was drawn belongs to the page
+ * that has the name. If there is none, or without $seen (a page drawn by the
+ * classic renderer, a request made by hand), the old name leads to the
+ * renamed form as long as it leads visitors there: a form on another page
+ * that sends to the old name by an address written by hand keeps working
+ * when the links were left as they were. Any other name is returned as it is.
  */
 function u5RedirectFormName($name,$seen=null) {
     if (!u5RedirectValid($name)) return $name;
@@ -89,12 +92,12 @@ function u5RedirectFormName($name,$seen=null) {
         if ($seen!==null) {
             $moved=mysql_query("SELECT target FROM u5ng_redirect WHERE BINARY old=$n AND id>".(int)$seen." ORDER BY id LIMIT 1");
             $row=$moved?mysql_fetch_array($moved):false;
-            if (!$row || (string)$row['target']===$name) return $name;   // not renamed since, or renamed and back
-            return $exists((string)$row['target']) ? (string)$row['target'] : false;
+            if ($row && (string)$row['target']!==$name) return $exists((string)$row['target']) ? (string)$row['target'] : false;
+            // not renamed since it was drawn, or renamed and back: the page that has the name, a draft included
         }
         $here=mysql_query("SELECT hidden FROM resources WHERE deleted!=1 AND name=$n LIMIT 1");
         $row=$here?mysql_fetch_array($here):false;
-        if ($row && (int)$row['hidden']<1) return $name;   // a public page under that name wins
+        if ($row && ((int)$row['hidden']<1 || $seen!==null)) return $name;   // a public page under that name wins; a draft only for a form drawn since
         $old=mysql_query("SELECT target FROM u5ng_redirect WHERE retired=0 AND BINARY old=$n ORDER BY id DESC LIMIT 1");
         $row=$old?mysql_fetch_array($old):false;
         if (!$row) return $name;

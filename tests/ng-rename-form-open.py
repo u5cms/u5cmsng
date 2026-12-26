@@ -12,7 +12,10 @@
    each visitor must arrive at the thanks page of that form.
 3. The second form is renamed too: tabs of both forms, opened under the same name at
    different times, still reach their own records.
-4. The first form is deleted: a visitor who still has it open is told that the answer was
+4. A form on another page sends to the first form by an address written by hand, and the
+   page is renamed with the links left as they are: drawn afresh, that form still reaches
+   the renamed form.
+5. The first form is deleted: a visitor who still has it open is told that the answer was
    not saved, and it is stored with no other form.
 
 Works only with its own zzt… pages, and removes them at the end. Needs Playwright (Chromium).
@@ -30,7 +33,7 @@ def ok(name, cond, detail=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
 
 tag = str(int(time.time()))[-5:]
-WALKS, TRAILS, HIKES, NEVER = 'zztfwalks' + tag, 'zztftrails' + tag, 'zztfhikes' + tag, 'zztfnever' + tag
+WALKS, TRAILS, HIKES, NEVER, MAPS, ROUTES = 'zztfwalks' + tag, 'zztftrails' + tag, 'zztfhikes' + tag, 'zztfnever' + tag, 'zztfmaps' + tag, 'zztfroutes' + tag
 THANKS_TOUR, THANKS_BOOKING = 'zztftour' + tag, 'zztfbooked' + tag
 form = lambda title, thanks: f"""# {title}
 :::form
@@ -58,10 +61,12 @@ with sync_playwright() as p:
         page.fill('#code', text)
         if public: page.locator('button', has_text='Access').first.click(); page.select_option('.form select', '0')
         page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
-    def rename(old, new):
+    def rename(old, new, links=True):
         page.goto(BASE + '/u5/?edit=' + old); page.wait_for_selector('.ed-bar h1', timeout=15000)
         page.locator('.menu > button').click(); page.locator('.menu-list button', has_text='Rename').first.click()
-        page.wait_for_selector('.modal #newname', timeout=10000); page.fill('#newname', new); page.locator('.modal button.primary').click()
+        page.wait_for_selector('.modal #newname', timeout=10000); page.fill('#newname', new)
+        if not links: page.uncheck('#renamelinks')
+        page.locator('.modal button.primary').click()
         page.wait_for_function("n => !document.querySelector('.modal') && document.querySelector('.ed-bar h1') && document.querySelector('.ed-bar h1').textContent.indexOf(n) === 0", arg=new, timeout=30000)
 
     class Tab:
@@ -118,17 +123,26 @@ with sync_playwright() as p:
            during.page.request.post(BASE + '/formsave.php?n=' + WALKS + '&l=en', data=urlencode({'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'person_mandatory': 'By hand'}),
                                     headers={'Referer': BASE + '/index.php?c=' + WALKS + '&l=en', 'Content-Type': 'application/x-www-form-urlencoded'}).ok and 'By hand' in names(HIKES), names(HIKES))
 
-        # ---- 4. the first form is deleted while a visitor still has it open
+        # ---- 4. a form on another page sends to the first form by a hand-written address; a rename leaves the links as they are
+        save_as(MAPS, f'# Maps\n\n:::html\n<form name="u5form" method="post" action="formsave.php?n={TRAILS}&l=en" target="fvifr">\n<input type="hidden" name="thanks" value="{THANKS_TOUR}">\n<input type="hidden" name="in2my" value="off">\n<input type="hidden" name="em2cu" value="off">\n<input type="hidden" name="em2me" value="off">\n<input type="text" name="person_mandatory">\n<input type="submit" value="Join from the map">\n</form>\n<iframe name="fvifr" style="display:none"></iframe>\n:::\n', public=True)
+        rename(TRAILS, ROUTES, links=False)
+        map_tab = Tab(MAPS, 'From the map')
+        ok('with the links left as they are, the form on the other page still names the old name, drawn afresh', TRAILS in map_tab.action() and '&g=' in map_tab.action(), map_tab.action())
+        arrived_map = map_tab.send()
+        ok('its answer reaches the renamed form, by the old address, and the visitor reaches the thanks page', arrived_map == THANKS_TOUR and names(ROUTES) == ['Before', 'During', 'From the map', 'Old tab', 'Older tab'], [arrived_map, map_tab.said, names(ROUTES)])
+        TRAILS = ROUTES   # the first form is called this from here on
+
+        # ---- 5. the first form is deleted while a visitor still has it open
         page.evaluate(post, ['delete', {'name': TRAILS}])
         before = (names(HIKES), names(WALKS))
         arrived_last = last_tab.send()
         ok('when the form a visitor filled in no longer exists, the visitor is told that the answer was not saved', arrived_last.startswith('no thanks page') and any('not saved' in x for x in last_tab.said), [arrived_last, last_tab.said])
         ok('and the answer is stored with no other form', (names(HIKES), names(WALKS)) == before and 'Last tab' not in names(TRAILS), [names(HIKES), names(WALKS), names(TRAILS)])
     finally:
-        for n in (WALKS, TRAILS, HIKES):
+        for n in (WALKS, 'zztftrails' + tag, HIKES, ROUTES):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (WALKS, TRAILS, HIKES, THANKS_TOUR, THANKS_BOOKING):
+        for n in (WALKS, 'zztftrails' + tag, HIKES, ROUTES, MAPS, THANKS_TOUR, THANKS_BOOKING):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         browser.close()
