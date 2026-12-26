@@ -401,3 +401,5 @@ textarea.mem-all { width: min(520px, 80vw); font: 12.5px/1.4 ui-monospace, SFMon
 #rehearsal .rehearsal { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
 #rehearsal .rehearsal li.bad { color: var(--bad, #b3261e); font-weight: 600; }
 #rehearsal .rehearsal li.muted { color: var(--muted); }
+#rehearsal #rehstale { color: var(--bad, #b3261e); font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+#rehearsal .rehearsal.stale { margin-bottom: 6px; }

@@ -12,6 +12,31 @@
 if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) { http_response_code(404); exit; }
 require_once __DIR__.'/resource-rename.inc.php';
 
+/* What the rename answers when the site has changed since the rehearsal its editor saw. */
+const U5_RENAME_REHEARSAL_STALE='The site has changed since this rename was rehearsed. Nothing was renamed.';
+
+/*
+ * The mark of a rehearsal: one value for everything it told the editor that
+ * the rename will do. The rename takes it along and begins only if a
+ * rehearsal made under its own lock gives the same mark.
+ */
+function u5RenameRehearseMark($plan) {
+    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'])));
+}
+
+/* Old addresses: the names that lead to $old today, and the page that $new still leads visitors to (redirects.inc.php). */
+function u5RenameRehearseAddresses(&$out,$old,$new) {
+    $out['oldNames']=array();$out['leads']=null;
+    try {
+        $o="'".mysql_real_escape_string($old)."'";$n="'".mysql_real_escape_string($new)."'";
+        $r=mysql_query("SELECT DISTINCT old FROM u5ng_redirect WHERE BINARY target=$o AND retired=0 AND old<>target ORDER BY old");
+        while ($r && ($row=mysql_fetch_array($r))) $out['oldNames'][]=(string)$row['old'];
+        $r=mysql_query("SELECT target FROM u5ng_redirect WHERE BINARY old=$n AND retired=0 ORDER BY id DESC LIMIT 1");
+        $row=$r?mysql_fetch_array($r):false;
+        if ($row && (string)$row['target']!==$old) $out['leads']=(string)$row['target'];
+    } catch (Throwable $e) {}   // no table yet: no rename since the update
+}
+
 function u5RenameRehearse($root,$old,$new,$options) {
     u5RenameName($old,true);u5RenameName($new);
     if ($old===$new) throw new RuntimeException('Choose a different valid resource name.');
@@ -19,7 +44,7 @@ function u5RenameRehearse($root,$old,$new,$options) {
     if (!$source) throw new RuntimeException('The resource to rename does not exist.');
     $out=array('typ'=>strtolower((string)$source[0]['typ']),'code'=>false,'pages'=>array(),'history'=>0,'records'=>0,'recordLinks'=>0,'signin'=>0,
         'files'=>0,'templates'=>array(),'opened'=>$old[0]==='!' && $new[0]!=='!');
-    if ($out['typ']==='c' && function_exists('u5CodeAssetsRename')) {$out['code']=true;return $out;}   // code objects have a rename of their own
+    if ($out['typ']==='c' && function_exists('u5CodeAssetsRename')) {$out['code']=true;u5RenameRehearseAddresses($out,$old,$new);return $out;}   // code objects have a rename of their own
     foreach ($source as $row) if (strcasecmp((string)$row['typ'],(string)$source[0]['typ'])!==0) throw new RuntimeException('The resource has incompatible active/archive types. Reconcile them before renaming.');
     $options['names']=array($old=>$new);$options['legacyCode']=$out['typ']==='c';
     if ($out['typ']==='v') {
@@ -50,5 +75,6 @@ function u5RenameRehearse($root,$old,$new,$options) {
         if (u5RenameText($before,$old,$new,$options,array('content'=>true,'template'=>true,'format'=>u5RenameSyntaxFormat(basename($path,'.tpl'))))!==$before) $out['templates'][]=basename($path,'.tpl');
     }
     $out['pages']=array_keys($out['pages']);sort($out['pages']);
+    u5RenameRehearseAddresses($out,$old,$new);
     return $out;
 }

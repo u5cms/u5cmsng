@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rehearse a rename: the dialog says what the rename will do before anything is changed.
 
-    python3 tests/ng-rename-rehearse.py NG_URL
+    python3 tests/ng-rename-rehearse.py NG_URL [SHOTS_DIR]
 
 A page `walks` with a form and two answers, and a page that links to it. In the rename
 dialog, typing a new name shows the rehearsal: which pages will be rewritten, how many
@@ -9,6 +9,11 @@ records move, where bookmarks will lead. The test reads it for several names (a 
 links left as they are, a taken name, a name that is an old address of another page, the
 page's own former name, a members' page losing its "!"), checks that a rehearsal has changed
 nothing, and then renames for real and compares what happened with what was said.
+
+A rehearsal can go stale: while the dialog is open, a second editor moves the only link from
+one page to another and adds a form there that sends to the page, so that the number of
+pages stays the same. Rename must then begin
+nothing, name both pages, and leave the editor free to cancel.
 Works only with its own zzt… pages, and removes them at the end. Needs Playwright (Chromium).
 """
 import sys, time
@@ -16,7 +21,7 @@ from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright
 
 if len(sys.argv) < 2: sys.exit(__doc__)
-BASE = sys.argv[1].rstrip('/')
+BASE = sys.argv[1].rstrip('/'); SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
 checks = []
 
 def ok(name, cond, detail=''):
@@ -24,7 +29,7 @@ def ok(name, cond, detail=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
 
 tag = str(int(time.time()))[-5:]
-WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag
+WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag
 form_src = """# Walking tour
 :::form
 :::fields
@@ -49,9 +54,13 @@ with sync_playwright() as p:
     obj = lambda name: page.evaluate(get, ['object', 'name=' + name.replace('!', '%21')])
     source = lambda name: (obj(name).get('object') or {}).get('fields', {}).get('content_1', '')
 
-    def save_as(name, text):
-        page.evaluate(post, ['create', {'name': name, 'typ': 'p'}]); page.goto(BASE + '/u5/?edit=' + name.replace('!', '%21')); page.wait_for_selector('#code', timeout=15000)
-        page.fill('#code', text); page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    def save_as(name, text, pg=None):
+        pg = pg or page
+        pg.evaluate(post, ['create', {'name': name, 'typ': 'p'}]); pg.goto(BASE + '/u5/?edit=' + name.replace('!', '%21')); pg.wait_for_selector('#code', timeout=15000)
+        pg.fill('#code', text); pg.keyboard.press('Control+s'); pg.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+    def state():   # everything a rename of WALKS would touch
+        plans = page.evaluate(get, ['renames', 'x=1']).get('plans', [])
+        return (source(LINKS), source(MAPS), records(WALKS), bool(obj(WALKS).get('ok')), bool(obj(TRAILS).get('ok')), (obj(WALKS).get('object') or {}).get('oldNames'), [x for x in plans if x.get('old') == WALKS])
     def dialog_for(name):
         page.goto(BASE + '/u5/?edit=' + name.replace('!', '%21')); page.wait_for_selector('.ed-bar h1', timeout=15000)
         page.locator('.menu > button').click(); page.locator('.menu-list button', has_text='Rename').first.click(); page.wait_for_selector('.modal #newname', timeout=10000)
@@ -67,7 +76,7 @@ with sync_playwright() as p:
         page.wait_for_function("n => !document.querySelector('.modal') && document.querySelector('.ed-bar h1') && document.querySelector('.ed-bar h1').textContent.indexOf(n) === 0", arg=new, timeout=30000)
 
     try:
-        save_as(WALKS, form_src); save_as(LINKS, f'# Where to go\n\nJoin the [[{WALKS}|walking tour]].\n'); save_as(OTHER, '# Another page\n'); save_as(MEMBERS, '# For members\n')
+        save_as(WALKS, form_src); save_as(LINKS, f'# Where to go\n\nJoin the [[{WALKS}|walking tour]].\n'); save_as(OTHER, '# Another page\n'); save_as(MEMBERS, '# For members\n'); save_as(MAPS, '# Maps\n')
         visitor = browser.new_context(locale='en-GB').request
         for person in ('Ada', 'Ben'):
             visitor.post(BASE + '/formsave.php?n=' + WALKS + '&l=en', data=urlencode({'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'person_mandatory': person}),
@@ -92,11 +101,34 @@ with sync_playwright() as p:
         ok('rehearsing changed nothing: the page, its records, the linking page, no old address, no rename begun',
            (source(LINKS), records(WALKS)) == before and not obj(TRAILS).get('ok') and not (obj(WALKS).get('object') or {}).get('oldNames') and not [x for x in plans if x.get('old') == WALKS], [plans, obj(WALKS).get('object', {}).get('oldNames')])
 
+        # ---- a rehearsal gone stale: a second editor moves the only link to another page while the dialog is open
+        dialog_for(WALKS); said = rehearse(TRAILS, links=True)
+        second = page.context.new_page(); second.goto(BASE + '/u5/'); second.wait_for_selector('.objects li.on', timeout=15000)   # the second editor
+        save_as(LINKS, '# Where to go\n\nNothing here any more.\n', second)
+        save_as(MAPS, f'# Maps\n\nThe [[{WALKS}|walking tour]] starts here.\n\n:::html\n<form name="u5form" method="post" action="formsave.php?n={WALKS}&l=en">\n<input type="hidden" name="thanks" value="thanks">\n<input type="text" name="person_mandatory">\n<input type="submit" value="Join from the map">\n</form>\n:::\n', second); second.close()
+        moved = state()
+        page.locator('.modal button.primary').click(); page.wait_for_selector('#rehstale', timeout=30000)
+        told = dict(page.locator('#rehearsal ul.stale li').evaluate_all("l => l.map(x => [x.getAttribute('data-is'), x.textContent])"))
+        fresh = dict(page.locator('#rehearsal ul:not(.stale) li').evaluate_all("l => l.map(x => [x.getAttribute('data-is'), x.textContent])"))
+        ok('the first rehearsal named one page; the site changed, and the count is still one', said.get('pages', '').startswith('1 page') and fresh.get('pages', '').startswith('1 page names it and will be rewritten: ' + MAPS), [said, fresh])
+        ok('Rename begins nothing and says so: the site has changed since the editor looked', page.locator('.modal').count() == 1 and 'Nothing was renamed' in page.inner_text('#rehstale'), page.inner_text('#rehearsal'))
+        ok('it names both pages: the one that names it now, and the one that no longer does', MAPS in told.get('stale-new', '') and LINKS in told.get('stale-gone', '') and 'stale-other' not in told, told)
+        ok('nothing was written: both pages, the records, the names, no old address, no rename begun', state() == moved, [state(), moved])
+        if SHOTS: page.locator('.modal').screenshot(path=SHOTS + '/rename-rehearsal-stale.png')
+        page.locator('.modal button', has_text='Cancel').click()
+        ok('the editor can cancel, and the site stays as the second editor left it', page.locator('.modal').count() == 0 and state() == moved, state())
+
+        # ---- a warning is never passed over: Rename pressed before the rehearsal is shown
+        dialog_for(MEMBERS); page.fill('#newname', 'zztrclub' + tag); page.locator('.modal button.primary').click()
+        page.wait_for_selector('#rehearsal li[data-is=opened]', timeout=15000)
+        ok('pressed before the rehearsal was there, a rename with a warning waits: the warning is shown and the editor is asked to read it', page.locator('.modal').count() == 1 and 'red' in page.inner_text('.modal .bad') and obj(MEMBERS).get('ok'), page.inner_text('.modal'))
+        page.locator('.modal button', has_text='Cancel').click()
+
         # ---- rename for real, and compare with what was said
-        dialog_for(WALKS); rehearse(TRAILS, links=True); rename_now(TRAILS)
+        dialog_for(WALKS); said = rehearse(TRAILS, links=True); rename_now(TRAILS)
         got = visitor.get(BASE + '/index.php?c=' + WALKS + '&l=en', max_redirects=0)
-        ok('what was said is what happened: the linking page is rewritten, the two records moved, the bookmark leads there in one step',
-           TRAILS in source(LINKS) and WALKS not in source(LINKS) and records(TRAILS) == 2 and records(WALKS) == 0 and got.status == 301 and ('c=' + TRAILS) in got.headers.get('location', ''), [source(LINKS), records(TRAILS), got.status])
+        ok('rehearsed again and renamed: what was said is what happened. The linking page is rewritten, also the address its own form sends to; the two records moved, the bookmark leads there in one step',
+           MAPS in said.get('pages', '') and TRAILS in source(MAPS) and ('formsave.php?n=' + TRAILS) in source(MAPS) and WALKS not in source(MAPS) and records(TRAILS) == 2 and records(WALKS) == 0 and got.status == 301 and ('c=' + TRAILS) in got.headers.get('location', ''), [said, source(MAPS), records(TRAILS), got.status])
 
         # ---- names with a history
         dialog_for(TRAILS)
@@ -121,7 +153,7 @@ with sync_playwright() as p:
         for n in (WALKS, TRAILS, PATHS):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, 'zztrclub' + tag):
+        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, 'zztrclub' + tag):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         browser.close()

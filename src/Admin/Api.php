@@ -209,15 +209,14 @@ final class Api
         } catch (\Throwable $e) {
             self::json(['ok' => true, 'refused' => Text::decode($e->getMessage())]);
         }
-        $ownOld = array_column(self::oldNames($old), 'name');
-        $leads = self::forwardOf($new);
+        $ownOld = $plan['oldNames'];
         self::json(['ok' => true, 'refused' => null, 'code' => $plan['code'], 'links' => $links,
             'pages' => array_map([Text::class, 'decode'], $plan['pages']), 'named' => array_map([Text::class, 'decode'], $named),
             'records' => $plan['records'], 'recordLinks' => $plan['recordLinks'], 'files' => $plan['files'], 'history' => $plan['history'],
             'templates' => $plan['templates'], 'signin' => $plan['signin'], 'opened' => $plan['opened'],
             'typed' => (string)App::get()->config->get('ignoremanualfullpaths') !== 'yes',
             'oldNames' => array_values(array_diff($ownOld, [$new])), 'takesBack' => in_array($new, $ownOld, true),
-            'leads' => $leads !== null && $leads !== $old ? $leads : null,
+            'leads' => $plan['leads'], 'mark' => \u5RenameRehearseMark($plan),
             'form' => $plan['records'] > 0 || strpos($text, '[fo:]') !== false || stripos($text, 'formsave.php') !== false]);
     }
 

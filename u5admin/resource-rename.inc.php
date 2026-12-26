@@ -312,6 +312,12 @@ function u5ResourceRename($root,$old,$new,$options=null) {
             if (($plan['version'] ?? '')!=='12.9.5.2' || $plan['old']!==$old || $plan['new']!==$new) throw new RuntimeException('Invalid resource rename checkpoint.');
         } else {
             if (is_file($base.'.done.php') && !u5RenameStorageRows('SELECT name FROM resources WHERE BINARY name='.u5RenameStorageValue($old).' AND deleted!=1')) return u5RenameStorageReadGuarded($base.'.done.php');
+            // u5CMS NG: the editor was shown a rehearsal of this rename. Other editors cannot save while the rename holds its
+            // lock, so the comparison here is exact: if the site has changed since, nothing is begun and nothing is written.
+            if (!empty($options['rehearsed'])) {
+                require_once __DIR__.'/resource-rename-rehearse.inc.php';
+                if (!hash_equals(u5RenameRehearseMark(u5RenameRehearse($root,$old,$new,$options)),(string)$options['rehearsed'])) throw new RuntimeException(U5_RENAME_REHEARSAL_STALE);
+            }
             $plan=u5RenameBuildPlan($root,$old,$new,$options);
             u5RenameSyntaxAtomicWrite($pending,u5RenameStorageEncodeJournal($plan));
         }
