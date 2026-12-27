@@ -15,6 +15,9 @@ Links that were there first: a page links to `walks` and to `trails` before any 
 next rename, back or onward, must show the link that was there before, as it was written, and
 say so when its wording has been changed since or when the two cannot be told apart.
 
+A rehearsal can also go stale by a number (a visitor answers the form while the dialog is
+open) or by a warning (the new name becomes an old address of another page meanwhile).
+
 A rehearsal can go stale: while the dialog is open, a second editor moves the only link from
 one page to another and adds a form there that sends to the page, so that the number of
 pages stays the same. Rename must then begin
@@ -35,7 +38,7 @@ def ok(name, cond, detail=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
 
 tag = str(int(time.time()))[-5:]
-WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag, 'zztrfirst' + tag, 'zztrlater' + tag, 'zztrboth' + tag, 'zztrsame' + tag, 'zztrthird' + tag, 'zztrmoved' + tag
+WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag, 'zztrfirst' + tag, 'zztrlater' + tag, 'zztrboth' + tag, 'zztrsame' + tag, 'zztrthird' + tag, 'zztrmoved' + tag, 'zztrstale' + tag, 'zztrfree' + tag, 'zztrelse' + tag
 form_src = """# Walking tour
 :::form
 :::fields
@@ -67,17 +70,17 @@ with sync_playwright() as p:
     def state():   # everything a rename of WALKS would touch
         plans = page.evaluate(get, ['renames', 'x=1']).get('plans', [])
         return (source(LINKS), source(MAPS), records(WALKS), bool(obj(WALKS).get('ok')), bool(obj(TRAILS).get('ok')), (obj(WALKS).get('object') or {}).get('oldNames'), [x for x in plans if x.get('old') == WALKS])
-    def dialog_for(name):
+    def dialog_for(name, page=page):
         page.goto(BASE + '/u5/?edit=' + name.replace('!', '%21')); page.wait_for_selector('.ed-bar h1', timeout=15000)
         page.locator('.menu > button').click(); page.locator('.menu-list button', has_text='Rename').first.click(); page.wait_for_selector('.modal #newname', timeout=10000)
-    def rehearse(to, links=None):
+    def rehearse(to, links=None, page=page):
         """Type the new name; the lines of the rehearsal by what they are about."""
         if links is not None and page.is_checked('#renamelinks') != links: page.click('#renamelinks')
         page.fill('#newname', to)
         page.wait_for_function("([to, l]) => { var r = document.getElementById('rehearsal'); return r && !r.hidden && r.getAttribute('data-for') === to && !!r.querySelector(l ? '[data-is=pages],[data-is=refused]' : '[data-is=named],[data-is=refused]'); }",
                                arg=[to, page.is_checked('#renamelinks')], timeout=15000)
         return dict(page.locator('#rehearsal li').evaluate_all("l => l.map(x => [x.getAttribute('data-is'), x.textContent])"))
-    def rename_now(new):
+    def rename_now(new, page=page):
         page.locator('.modal button.primary').click()
         page.wait_for_function("n => !document.querySelector('.modal') && document.querySelector('.ed-bar h1') && document.querySelector('.ed-bar h1').textContent.indexOf(n) === 0", arg=new, timeout=30000)
 
@@ -241,15 +244,41 @@ with sync_playwright() as p:
         dialog_for(FIRST); said = rehearse(THIRD)
         ok('deleted in the classic backend and made anew: the same', noted and deleted and gone.ok and 'then' not in said, [noted, deleted, gone.status, said])
         page.locator('.modal button', has_text='Cancel').click()
+
+        # ---- a rehearsal gone stale by a number: a visitor answers the form while the dialog is open
+        answer = lambda person: visitor.post(BASE + '/formsave.php?n=' + STALE + '&l=en', data=urlencode({'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'person_mandatory': person}),
+                                             headers={'Referer': BASE + '/index.php?c=' + STALE + '&l=en', 'Content-Type': 'application/x-www-form-urlencoded'})
+        stale_lines = lambda: dict(page.locator('#rehearsal ul.stale li').evaluate_all("l => l.map(x => [x.getAttribute('data-is'), x.textContent])"))
+        fresh_lines = lambda: dict(page.locator('#rehearsal ul:not(.stale) li').evaluate_all("l => l.map(x => [x.getAttribute('data-is'), x.textContent])"))
+        save_as(STALE, form_src); answer('Cy')
+        dialog_for(STALE); said = rehearse(FREE)
+        answer('Di')
+        page.locator('.modal button.primary').click(); page.wait_for_selector('#rehstale', timeout=30000)
+        told, fresh = stale_lines(), fresh_lines()
+        ok('a visitor answered the form while the dialog was open: Rename begins nothing and says that its records were 1 before and are 2 now',
+           said.get('records', '').startswith('1 ') and '1 before, 2 now' in told.get('stale-records', '') and 'stale-other' not in told and fresh.get('records', '').startswith('2 ')
+           and bool(obj(STALE).get('ok')) and not obj(FREE).get('ok') and records(STALE) == 2, [said, told, fresh])
+        page.locator('.modal button', has_text='Cancel').click()
+
+        # ---- a rehearsal gone stale by a warning: meanwhile the new name became an old address of another page
+        dialog_for(STALE); said = rehearse(FREE)
+        second = page.context.new_page(); second.goto(BASE + '/u5/'); second.wait_for_selector('.objects li.on', timeout=15000)
+        save_as(FREE, '# A page that moves on\n', second); dialog_for(FREE, second); rehearse(ELSE, page=second); rename_now(ELSE, second); second.close()
+        page.locator('.modal button.primary').click(); page.wait_for_selector('#rehstale', timeout=30000)
+        told, fresh = stale_lines(), fresh_lines()
+        ok('meanwhile the new name became an old address of another page: Rename begins nothing, says that the rehearsal has changed, and the rehearsal now carries the warning',
+           'leads' not in said and list(told) == ['stale-other'] and 'too' not in told['stale-other'] and ELSE in fresh.get('leads', '') and page.locator('#rehearsal li[data-is=leads].bad').count() == 1
+           and bool(obj(STALE).get('ok')) and not obj(FREE).get('ok'), [said, told, fresh])
+        page.locator('.modal button', has_text='Cancel').click()
         ok('no script error in the backend', not errors, errors)
     finally:
         for n in (WALKS, TRAILS, PATHS):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (THERE, AWAY, FIRST, LATER, THIRD, BOTH, MOVED):
+        for n in (THERE, AWAY, FIRST, LATER, THIRD, BOTH, MOVED, FREE, STALE):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, 'zztrclub' + tag):
+        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, 'zztrclub' + tag):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         browser.close()
