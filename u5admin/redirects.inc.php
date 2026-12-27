@@ -49,6 +49,9 @@ function u5RedirectRenamed($old,$new) {
     if (!u5RedirectValid($old) || !u5RedirectValid($new) || $old===$new) return;
     u5RedirectTable();
     $o="'".mysql_real_escape_string($old)."'";$n="'".mysql_real_escape_string($new)."'";$now=time();
+    // The links that were there before the object got the old name have been rewritten with the others now (resource-rename-rehearse.inc.php).
+    // A page that holds such links keeps its note under its new name.
+    try {mysql_query("DELETE FROM u5ng_adopted WHERE BINARY name=$o");mysql_query("UPDATE u5ng_adopted SET page=$n WHERE BINARY page=$o");} catch (Throwable $e) {}
     $last=mysql_query("SELECT target, retired FROM u5ng_redirect WHERE BINARY old=$o ORDER BY id DESC LIMIT 1");
     $last=$last?mysql_fetch_array($last):false;
     if ($last && (string)$last['target']===$new && (int)$last['retired']===0) return;   // recorded already
@@ -60,6 +63,12 @@ function u5RedirectRenamed($old,$new) {
 }
 
 /* The old address $name no longer leads visitors anywhere. Returns the number of rows retired. */
+/* An object was deleted: the notes about links that were there before it got its name end with it, and so do the notes about its own links. */
+function u5RedirectObjectGone($name) {
+    $n="'".mysql_real_escape_string($name)."'";
+    try {mysql_query("DELETE FROM u5ng_adopted WHERE BINARY name=$n OR BINARY page=$n");} catch (Throwable $e) {}   // no table yet: nothing was noted
+}
+
 function u5RedirectRetire($name) {
     if (!u5RedirectValid($name)) return 0;
     if (!mysql_query("UPDATE u5ng_redirect SET retired=".time()." WHERE retired=0 AND BINARY old='".mysql_real_escape_string($name)."'")) return 0;

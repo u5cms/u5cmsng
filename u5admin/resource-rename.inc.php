@@ -319,6 +319,8 @@ function u5ResourceRename($root,$old,$new,$options=null) {
                 if (!hash_equals(u5RenameRehearseMark(u5RenameRehearse($root,$old,$new,$options)),(string)$options['rehearsed'])) throw new RuntimeException(U5_RENAME_REHEARSAL_STALE);
             }
             $plan=u5RenameBuildPlan($root,$old,$new,$options);
+            // u5CMS NG: note which pages link to the new name already, before the rename makes those links look like the others.
+            if (is_file(__DIR__.'/resource-rename-rehearse.inc.php')) {require_once __DIR__.'/resource-rename-rehearse.inc.php';u5RenameRehearseRemember($old,$new,$options);}
             u5RenameSyntaxAtomicWrite($pending,u5RenameStorageEncodeJournal($plan));
         }
         u5RenameStorageValidateChanges($root,$plan['updates']);

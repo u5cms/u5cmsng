@@ -10,12 +10,18 @@ links left as they are, a taken name, a name that is an old address of another p
 page's own former name, a members' page losing its "!"), checks that a rehearsal has changed
 nothing, and then renames for real and compares what happened with what was said.
 
+Links that were there first: a page links to `walks` and to `trails` before any page is called
+`trails`. After `walks` is renamed to `trails`, the two links look alike. The rehearsal of the
+next rename, back or onward, must show the link that was there before, as it was written, and
+say so when its wording has been changed since or when the two cannot be told apart.
+
 A rehearsal can go stale: while the dialog is open, a second editor moves the only link from
 one page to another and adds a form there that sends to the page, so that the number of
 pages stays the same. Rename must then begin
 nothing, name both pages, and leave the editor free to cancel.
 Works only with its own zzt… pages, and removes them at the end. Needs Playwright (Chromium).
 """
+import hashlib, re
 import sys, time
 from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright
@@ -29,7 +35,7 @@ def ok(name, cond, detail=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
 
 tag = str(int(time.time()))[-5:]
-WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag
+WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag, 'zztrfirst' + tag, 'zztrlater' + tag, 'zztrboth' + tag, 'zztrsame' + tag, 'zztrthird' + tag, 'zztrmoved' + tag
 form_src = """# Walking tour
 :::form
 :::fields
@@ -158,15 +164,92 @@ with sync_playwright() as p:
         dialog_for(AWAY); back = rehearse(THERE); rename_now(THERE)
         ok('renamed and renamed back, a page that names it in a link, alone, in a typed address and in the address of a form reads exactly as before',
            'adopted' not in said and between != before and AWAY in between and source(NAMES) == before and 'back' in back, [before, between, source(NAMES)])
+
+        # ---- links that were there first
+        save_as(FIRST, '# First\n')
+        save_as(BOTH, f'# Both\n\nTake the [[{FIRST}|walk]] today. The [[{LATER}|new trail]] opens in spring.\n')
+        save_as(SAME, f'# Same\n\n[[{FIRST}]] and [[{LATER}]]\n')
+        dialog_for(FIRST); said = rehearse(LATER)
+        ok('before the rename, the rehearsal names the two pages that already link to the new name', BOTH in said.get('adopted', '') and SAME in said.get('adopted', '') and 'then' not in said, said)
+        rename_now(LATER)
+        ok('after the rename the two links on each page look alike', source(BOTH).count('[[' + LATER + '|') == 2 and source(SAME).count('[[' + LATER + ']]') == 2, [source(BOTH), source(SAME)])
+        dialog_for(LATER); rehearse(FIRST)
+        then = page.locator('#rehearsal li[data-is=then]').all_inner_texts()
+        both = next((x for x in then if '“' + BOTH + '”' in x), ''); same = next((x for x in then if '“' + SAME + '”' in x), '')
+        ok('before the rename back, the rehearsal shows the link that was there first, as it was written, and that the page has two links now',
+           len(then) == 2 and ('[[' + LATER + '|new trail]]') in both and '2 links' in both and 'still there in those words' in both and 'no longer on the page' not in both and page.locator('#rehearsal li[data-is=then].bad').count() == 2, then)
+        answer = page.evaluate(get, ['renamerehearse', 'name=' + LATER + '&to=' + FIRST])
+        ok('the answer of the rehearsal still says that links are rewritten, and counts the twins: none on the first page, two on the second',
+           answer.get('links') is True and sorted((x['twins'], x['same'], x['found']) for x in answer.get('adoptedThen', [])) == [(0, 0, 1), (2, 2, 1)], answer)
+        ok('every word of the rehearsal is filled in: no placeholder is left in it', '{' not in page.inner_text('#rehearsal') and '2 links to it now' in both, page.inner_text('#rehearsal'))
+        ok('where the two links became identical, it shows the one written then and says that two came to read alike and that nothing tells them apart',
+           ('[[' + LATER + ']]') in same and '2 links to it now' in same and 'came to read exactly like that (now: 2)' in same and 'Nothing in the text' in same and 'still there' not in same, same)
+        page.locator('.modal button', has_text='Cancel').click()
+        second = page.context.new_page(); second.goto(BASE + '/u5/'); second.wait_for_selector('.objects li.on', timeout=15000)   # an editor changes just one label
+        save_as(BOTH, f'# Both\n\nTake the [[{LATER}|walk]] today. The [[{LATER}|trail, from April]] opens in spring.\n', second)
+        save_as(SAME, f'# Same\n\n[[{LATER}]] and [[{LATER}|the trail]]\n', second); second.close()
+        dialog_for(LATER); rehearse(FIRST)
+        both = next((x for x in page.locator('#rehearsal li[data-is=then]').all_inner_texts() if '“' + BOTH + '”' in x), '')
+        if SHOTS: page.locator('.modal').screenshot(path=SHOTS + '/rename-rehearsal-first.png')
+        ok('after an editor changed just that label: it still shows the link as it was written then, and says that it is no longer on the page in those words',
+           ('[[' + LATER + '|new trail]]') in both and 'no longer on the page' in both and '2 links' in both, both)
+        same = next((x for x in page.locator('#rehearsal li[data-is=then]').all_inner_texts() if '“' + SAME + '”' in x), '')
+        ok('two links became identical and an editor changed the label of just one: it says that two read alike at the rename and one does now, and does not claim that the one left is the older',
+           ('[[' + LATER + ']]') in same and 'came to read exactly like that (now: 1)' in same and 'Nothing in the text' in same and 'still there' not in same and 'no longer on the page' not in same, same)
+        rename_now(FIRST)
+        dialog_for(FIRST); said = rehearse(LATER)
+        ok('renamed back, all four links name the old name again, and the note is spent: a new rehearsal has nothing to show from then',
+           source(BOTH).count('[[' + FIRST + '|') == 2 and source(SAME).count('[[' + FIRST + ']]') == 1 and source(SAME).count('[[' + FIRST + '|the trail]]') == 1 and 'then' not in said and 'adopted' not in said, [source(BOTH), source(SAME), said])
+        page.locator('.modal button', has_text='Cancel').click()
+
+        # ---- the page that holds the earlier link is renamed in between; then the object is renamed onward, to a third name
+        save_as(BOTH, f'# Both\n\nTake the [[{FIRST}|walk]] today. The [[{LATER}|new trail]] opens in spring.\n')
+        dialog_for(FIRST); rehearse(LATER); rename_now(LATER)
+        dialog_for(BOTH); rehearse(MOVED); rename_now(MOVED)
+        dialog_for(LATER); rehearse(THIRD)
+        then = page.locator('#rehearsal li[data-is=then]').all_inner_texts()
+        moved = next((x for x in then if '“' + MOVED + '”' in x), '')
+        ok('the page that held the earlier link was renamed in between: the rehearsal names it by its present name',
+           ('[[' + LATER + '|new trail]]') in moved and '2 links' in moved and not any('“' + BOTH + '”' in x for x in then), then)
+        rename_now(THIRD)
+        ok('renamed onward to a third name, every link of the page names the third name', source(MOVED).count('[[' + THIRD + '|') == 2, source(MOVED))
+        dialog_for(THIRD); said = rehearse(FIRST)
+        ok('and the note is spent: the next rehearsal has nothing to show from then', 'then' not in said and '{' not in page.inner_text('#rehearsal'), said)
+        page.locator('.modal button', has_text='Cancel').click()
+
+        # ---- the object is deleted and its name used again: the note ended with the object
+        save_as(BOTH, f'# Both again\n\nThe [[{LATER}|new trail]] opens in spring.\n')
+        dialog_for(THIRD); rehearse(LATER); rename_now(LATER)
+        dialog_for(LATER); said = rehearse(FIRST); page.locator('.modal button', has_text='Cancel').click()
+        noted = 'then' in said
+        page.evaluate(post, ['delete', {'name': LATER}])
+        save_as(LATER, '# A new page of that name\n')
+        dialog_for(LATER); said = rehearse(FIRST)
+        ok('a page is deleted and a new one made under its name: the rehearsal of the new page says nothing about links from before a rename that it never had', noted and 'then' not in said, said)
+        page.locator('.modal button', has_text='Cancel').click()
+        # the same, deleted in the classic backend
+        save_as(BOTH, f'# Both again\n\nThe [[{FIRST}|first walk]] comes back.\n')
+        dialog_for(LATER); rehearse(FIRST); rename_now(FIRST)
+        dialog_for(FIRST); said = rehearse(THIRD); page.locator('.modal button', has_text='Cancel').click()
+        noted = 'then' in said
+        key = hashlib.md5(FIRST.encode()).hexdigest()
+        form = page.request.get(BASE + '/u5admin/deleteanitem.php?name=' + key).text()
+        token = re.search(r'name="u5scrtytknfrfrms"[^>]*value="([0-9a-f]+)"', form)
+        gone = page.request.post(BASE + '/u5admin/delete2.php?name=' + key, form={'name': FIRST, 'dfiles': 'no', 'u5scrtytknfrfrms': token.group(1) if token else ''})
+        deleted = not obj(FIRST).get('ok')
+        save_as(FIRST, '# A new page of that name\n')
+        dialog_for(FIRST); said = rehearse(THIRD)
+        ok('deleted in the classic backend and made anew: the same', noted and deleted and gone.ok and 'then' not in said, [noted, deleted, gone.status, said])
+        page.locator('.modal button', has_text='Cancel').click()
         ok('no script error in the backend', not errors, errors)
     finally:
         for n in (WALKS, TRAILS, PATHS):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (THERE, AWAY):
+        for n in (THERE, AWAY, FIRST, LATER, THIRD, BOTH, MOVED):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, 'zztrclub' + tag):
+        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, 'zztrclub' + tag):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         browser.close()

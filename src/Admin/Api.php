@@ -210,10 +210,17 @@ final class Api
             self::json(['ok' => true, 'refused' => Text::decode($e->getMessage())]);
         }
         $ownOld = $plan['oldNames'];
+        // links that were there before the object got its name, shown as the editor writes them
+        $conv = \U5\Syntax\Source::on(App::get()) ? \U5\Syntax\Source::converter(App::get()) : null;
+        $then = [];
+        foreach ($plan['adoptedThen'] as $x) {
+            $written = array_map(static fn($l) => $conv ? trim($conv->toNg(Text::decode($l))) : Text::decode($l), $x['links']);
+            $then[] = ['page' => Text::decode($x['page']), 'links' => $written, 'since' => $x['since'], 'now' => $x['now'], 'found' => $x['found'], 'twins' => $x['twins'], 'same' => $x['same']];
+        }
         self::json(['ok' => true, 'refused' => null, 'code' => $plan['code'], 'links' => $links,
             'pages' => array_map([Text::class, 'decode'], $plan['pages']), 'named' => array_map([Text::class, 'decode'], $named),
             'records' => $plan['records'], 'recordLinks' => $plan['recordLinks'], 'files' => $plan['files'], 'history' => $plan['history'],
-            'templates' => $plan['templates'], 'signin' => $plan['signin'], 'opened' => $plan['opened'], 'adopted' => array_map([Text::class, 'decode'], $plan['adopted']),
+            'templates' => $plan['templates'], 'signin' => $plan['signin'], 'opened' => $plan['opened'], 'adopted' => array_map([Text::class, 'decode'], $plan['adopted']), 'adoptedThen' => $then,
             'typed' => (string)App::get()->config->get('ignoremanualfullpaths') !== 'yes',
             'oldNames' => array_values(array_diff($ownOld, [$new])), 'takesBack' => in_array($new, $ownOld, true),
             'leads' => $plan['leads'], 'mark' => \u5RenameRehearseMark($plan),
@@ -1000,6 +1007,8 @@ final class Api
         // (name, deleted) is the key: an older deleted row of the same name gives way.
         mysql_query("DELETE FROM resources WHERE deleted=1 AND name='" . mysql_real_escape_string($cp) . "'");
         if (!mysql_query("UPDATE resources SET deleted=1 WHERE deleted!=1 AND name='" . mysql_real_escape_string($cp) . "'")) self::fail('The object could not be deleted.', 500);
+        require_once App::get()->path('u5admin/redirects.inc.php');
+        \u5RedirectObjectGone($cp);   // what was noted about this name at a rename ends with the object
         \trxlog('deleted ' . $cp);
         self::json(['ok' => true]);
     }

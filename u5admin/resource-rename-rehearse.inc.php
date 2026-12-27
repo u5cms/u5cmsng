@@ -21,7 +21,7 @@ const U5_RENAME_REHEARSAL_STALE='The site has changed since this rename was rehe
  * rehearsal made under its own lock gives the same mark.
  */
 function u5RenameRehearseMark($plan) {
-    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'],$plan['adopted'])));
+    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'],$plan['adopted'],array_map(static function($x) {return array($x['page'],array_map('bin2hex',$x['links']),$x['now'],$x['found'],$x['twins'],$x['same']);},$plan['adoptedThen']))));
 }
 
 /*
@@ -40,6 +40,87 @@ function u5RenameRehearseNaming($name,$options,$except=array()) {
     },u5RenameCandidates('resources',$columns,$name,$options));
     $found=array_keys($found);sort($found);
     return $found;
+}
+
+/*
+ * Links that were there first.
+ *
+ * A page can link to a name before any object has it. When an object is renamed onto that name, such a link
+ * leads to it, and from then on nothing in the text tells it from the links the rename rewrote: a rename away
+ * from the name, back or onward, rewrites them all. So the rename notes them before it rewrites anything
+ * (u5RenameRehearseRemember, called under its lock): one row in u5ng_adopted per link, as it was written. The
+ * rehearsal of the next rename of that object shows them, with what the page holds now. The rows are dropped
+ * when the object leaves the name (u5RedirectRenamed), because their links exist no longer.
+ */
+function u5RenameRehearseLinks($text,$name) {   // the bracket references to $name in a classic text, as they are written
+    $found=array();
+    if (preg_match_all('/\[([^\[\]\n]*)\]/',(string)$text,$m)) foreach ($m[0] as $k=>$piece) {
+        $inner=$m[1][$k];$pos=strrpos($inner,':');
+        $target=preg_split('/[?#]/',$pos===false?$inner:substr($inner,$pos+1),2)[0];
+        if ($target===$name) $found[]=$piece;
+    }
+    return $found;
+}
+
+function u5RenameRehearsePagesLinking($name,$except) {   // page => its links to $name, in all languages
+    $like="'".mysql_real_escape_string($name)."'";$terms=array();$out=array();
+    foreach (range(1,5) as $i) $terms[]="INSTR(content_$i,$like)>0";
+    $r=mysql_query("SELECT name,content_1,content_2,content_3,content_4,content_5 FROM resources WHERE deleted!=1 AND typ!='c' AND (".implode(' OR ',$terms).") ORDER BY name");
+    while ($r && ($row=mysql_fetch_array($r))) {
+        if (in_array($row['name'],$except,true)) continue;
+        $links=array();foreach (range(1,5) as $i) $links=array_merge($links,u5RenameRehearseLinks($row['content_'.$i],$name));
+        if ($links) $out[(string)$row['name']]=$links;
+    }
+    return $out;
+}
+
+/*
+ * Before a rename of $old to $new rewrites anything: the links to $new that pages hold already, each as it is written,
+ * and for each how many links of its page will read exactly like it once the rename has rewritten the page (alike).
+ * More than one of a kind means that the rename makes the older link and a rewritten one identical.
+ */
+function u5RenameRehearseRemember($old,$new,$options=array()) {
+    try {
+        mysql_query("CREATE TABLE IF NOT EXISTS u5ng_adopted (id INT NOT NULL AUTO_INCREMENT, name VARCHAR(64) NOT NULL, page VARCHAR(64) NOT NULL, link BLOB NOT NULL, alike INT NOT NULL DEFAULT 0, since INT NOT NULL DEFAULT 0, PRIMARY KEY (id), KEY name (name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
+        $n="'".mysql_real_escape_string($new)."'";$now=time();
+        mysql_query("DELETE FROM u5ng_adopted WHERE BINARY name=$n");   // notes of an earlier object under that name
+        foreach (u5RenameRehearsePagesLinking($new,array($old,$new)) as $page=>$links) {
+            $after=array();
+            if (!empty($options['links'])) {
+                $r=mysql_query("SELECT * FROM resources WHERE deleted!=1 AND BINARY name='".mysql_real_escape_string($page)."' ORDER BY deleted LIMIT 1");
+                $row=$r?mysql_fetch_assoc($r):false;
+                if ($row) {$row=u5RenameRow('resources',$row,$old,$new,$options+array('names'=>array($old=>$new)));foreach (range(1,5) as $i) $after=array_merge($after,u5RenameRehearseLinks($row['content_'.$i] ?? '',$new));}
+            }
+            $after=array_count_values($after);
+            foreach ($links as $link)
+                mysql_query("INSERT INTO u5ng_adopted (name,page,link,alike,since) VALUES ($n,'".mysql_real_escape_string($page)."','".mysql_real_escape_string($link)."',".(int)($after[$link] ?? 0).",$now)");
+        }
+    } catch (Throwable $e) {
+        error_log('u5CMS NG links before a rename '.$old.' -> '.$new.': '.$e->getMessage());   // a note; it never stops a rename
+    }
+}
+
+/* For the rehearsal of a rename of $old: the links that were there before $old got its name, per page, and what the page holds now. */
+function u5RenameRehearseAdoptedThen($old) {
+    $out=array();
+    try {
+        $r=mysql_query("SELECT page,link,alike,since FROM u5ng_adopted WHERE BINARY name='".mysql_real_escape_string($old)."' ORDER BY page,id");
+        $then=array();while ($r && ($row=mysql_fetch_array($r))) {
+            $p=(string)$row['page'];$then[$p]['links'][]=(string)$row['link'];$then[$p]['since']=(int)$row['since'];$then[$p]['alike'][(string)$row['link']]=(int)$row['alike'];
+        }
+        if (!$then) return $out;
+        $now=u5RenameRehearsePagesLinking($old,array($old));
+        foreach ($then as $page=>$was) {
+            if (!isset($now[$page])) continue;   // the page is gone, or links there no more: nothing the rename could mix up
+            $left=$now[$page];$found=0;
+            foreach ($was['links'] as $link) {$k=array_search($link,$left,true);if ($k!==false) {$found++;unset($left[$k]);}}
+            // twins: a link written before the rename and one the rename rewrote came to read exactly alike; so many did then, so many do now
+            $twins=0;$same=0;$older=array_count_values($was['links']);$reads=array_count_values($now[$page]);
+            foreach ($older as $link=>$count) if ($was['alike'][$link]>$count && $was['alike'][$link]>$twins) {$twins=$was['alike'][$link];$same=(int)($reads[$link] ?? 0);}
+            $out[]=array('page'=>$page,'links'=>$was['links'],'since'=>$was['since'],'now'=>count($now[$page]),'found'=>$found,'twins'=>$twins,'same'=>$same);
+        }
+    } catch (Throwable $e) {}   // no table yet: no object was renamed onto a name that pages linked to
+    return $out;
 }
 
 /* Old addresses: the names that lead to $old today, and the page that $new still leads visitors to (redirects.inc.php). */
@@ -61,7 +142,7 @@ function u5RenameRehearse($root,$old,$new,$options) {
     $source=u5RenameStorageRows('SELECT typ,deleted FROM resources WHERE BINARY name='.u5RenameStorageValue($old).' AND deleted!=1');
     if (!$source) throw new RuntimeException('The resource to rename does not exist.');
     $out=array('typ'=>strtolower((string)$source[0]['typ']),'code'=>false,'pages'=>array(),'history'=>0,'records'=>0,'recordLinks'=>0,'signin'=>0,
-        'files'=>0,'templates'=>array(),'adopted'=>array(),'opened'=>$old[0]==='!' && $new[0]!=='!');
+        'files'=>0,'templates'=>array(),'adopted'=>array(),'adoptedThen'=>array(),'opened'=>$old[0]==='!' && $new[0]!=='!');
     if ($out['typ']==='c' && function_exists('u5CodeAssetsRename')) {$out['code']=true;u5RenameRehearseAddresses($out,$old,$new);return $out;}   // code objects have a rename of their own
     foreach ($source as $row) if (strcasecmp((string)$row['typ'],(string)$source[0]['typ'])!==0) throw new RuntimeException('The resource has incompatible active/archive types. Reconcile them before renaming.');
     $options['names']=array($old=>$new);$options['legacyCode']=$out['typ']==='c';
@@ -94,6 +175,7 @@ function u5RenameRehearse($root,$old,$new,$options) {
     }
     $out['pages']=array_keys($out['pages']);sort($out['pages']);
     $out['adopted']=u5RenameRehearseNaming($new,$options,array($old));
+    $out['adoptedThen']=$options['links'] ? u5RenameRehearseAdoptedThen($old) : array();   // with links left as they are, nothing is mixed up
     u5RenameRehearseAddresses($out,$old,$new);
     return $out;
 }

@@ -40,6 +40,7 @@ $result_a=mysql_query($sql_a);
 if ($result_a==false) {
 die('SQL_a-Query failed!...!<p>');
 }
+if (is_file(__DIR__.'/redirects.inc.php')) {require_once __DIR__.'/redirects.inc.php';u5RedirectObjectGone($_POST['name']);}   // NG: what was noted about this name at a rename ends with the object
 
 ////////////////////////////////////////////////////////
 if ($_POST['dfiles']=='yes') {
