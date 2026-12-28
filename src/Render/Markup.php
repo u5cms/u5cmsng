@@ -97,6 +97,7 @@ final class Markup
             $s = 'Semantic navigation preview (without layout, e. g. for checking links):<br><br>' . $s;
         }
         $s = $this->placeholders($s);
+        $s = Chart::draw($this, $s);     // {{chart form="…"}}: the answers of a form, counted where the command stands
         $s = str_replace('\\<p class="clearing"></p><br />', '', $s);
         $s = str_replace(['</tr><br />', '</table><br />'], ['</tr>', '</table>'], $s);
         $s = str_replace('[/]', '</span>', $s);

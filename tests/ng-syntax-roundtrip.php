@@ -102,10 +102,18 @@ $cases = [
     'an open HTML section stays classic' => ["a\n[h:]<p>", ":::classic\na\n[h:]<p>\n:::"],
     'classic text with a line of colons' => ["[b]open\n:::\nand never closed", "::::classic\n[b]open\n:::\nand never closed\n::::"],
     'table followed by spaces'           => ["[t:]\n||a|b||;\n[:t]  \nnext", "|a|b|  \nnext"],
+    'a chart of the answers of a form'   => ["Results\n[h:]<!--u5ng-chart|walks|-->[:h]\nMore", "Results\n{{chart form=\"walks\"}}\nMore"],
+    'a chart with its options'           => ['[h:]<!--u5ng-chart|!poll|fields=slot,day_mandatory;status=4;from=10-->[:h]', '{{chart form="!poll" fields="slot,day_mandatory" status="4" from="10"}}'],
+    'a chart inside a line'              => ['See [h:]<!--u5ng-chart|walks|from=3-->[:h] here', 'See {{chart form="walks" from="3"}} here'],
 ];
 foreach ($cases as $what => [$classic, $ng]) {
     $got = $c->toNg($classic);
     $check($got === $ng && $c->toClassic($got) === $classic, $what, ['ng' => $got, 'back' => $c->toClassic($got)]);
+}
+// A chart mark that the converter would not write itself stays the HTML it is: nothing is read into it.
+foreach (['[h:]<!--u5ng-chart|walks|from=1-->[:h]', '[h:]<!--u5ng-chart|walks|status=4;fields=slot-->[:h]', '[h:]<!--u5ng-chart|walks|colour=red-->[:h]', '[h:]<!--u5ng-chart|walks-->[:h]'] as $k => $odd) {
+    $got = $c->toNg($odd);
+    $check(!str_contains($got, '{{chart') && $c->toClassic($got) === $odd, 'a chart mark written another way stays HTML (' . ($k + 1) . ')', ['ng' => $got, 'back' => $c->toClassic($got)]);
 }
 // What an author types in the NG notation reads as intended.
 $typed = [
@@ -160,6 +168,14 @@ $typed = [
     'counted text'                             => [":::fields\nAbstract*: textarea 500..2500\n:::", null],
     'a line that is not a field leaves the block as text' => [":::fields\nName*: text\njust some words\n:::", ":::fields\nName*: text\njust some words\n:::"],
     'an unknown part of a record command'      => ['{{dat form="orders" colour="red"}}', '{{dat form="orders" colour="red"}}'],
+    'a form that lets its chart be shown'      => [":::fields\nchart: public\nSession: select Morning | Afternoon\n:::", null],
+    'chart options in another order'           => ['{{chart from="5" fields="slot" form="walks"}}', '[h:]<!--u5ng-chart|walks|fields=slot;from=5-->[:h]'],
+    'a chart from the first answer on'         => ['{{chart form="walks" from="1"}}', '[h:]<!--u5ng-chart|walks|-->[:h]'],
+    'a chart without a form is text'           => ['{{chart fields="slot"}}', '{{chart fields="slot"}}'],
+    'a chart with an unknown option is text'   => ['{{chart form="walks" colour="red"}}', '{{chart form="walks" colour="red"}}'],
+    'a chart with a status that is none is text' => ['{{chart form="walks" status="done"}}', '{{chart form="walks" status="done"}}'],
+    'a chart with a field that is no name is text' => ['{{chart form="walks" fields="slot|day"}}', '{{chart form="walks" fields="slot|day"}}'],
+    'a chart of a name that is none is text'   => ['{{chart form="two words"}}', '{{chart form="two words"}}'],
     'brackets that would be a token are text'  => ['A [b] in the text', 'A (¨b¨) in the text'],
     'a name in brackets is not a reference'    => ['Call [contact] now', 'Call (¨contact¨) now'],
     'a lone asterisk is an asterisk'           => ['5 * 3', '5 * 3'],
@@ -169,6 +185,7 @@ foreach ($typed as $what => [$ng, $classic]) {
     $got = $c->toClassic($ng);
     if ($classic === null && $what === 'counted text') $check(str_contains($got, '<textarea id="u5f-abstract_mandatory" name="abstract_mandatory" rows="8" data-min="500" data-max="2500"') && str_contains($got, 'name="abstractlength_mandatory" id="u5f-abstract_mandatory-ok"')
         && !preg_match('/[\[\]]/', substr($got, 4, -4)), $what, $got);
+    elseif ($classic === null && $what === 'a form that lets its chart be shown') $check(str_starts_with($got, "[h:]\n<!-- ALLOW_CHART_PUBLICATION -->\n<label") && str_contains($got, '<option>Morning</option>'), $what, $got);
     elseif ($classic === null) $check(str_starts_with($got, '[h:]<button type="button" class="u5expandall"') && str_contains($got, 'data-open="Open all" data-shut="Close all"') && str_ends_with($got, '>Open all</button>[:h]'), $what, $got);
     else $check($got === $classic, $what, $got);
 }

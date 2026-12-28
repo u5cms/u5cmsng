@@ -78,6 +78,7 @@ In a record command a mandatory field is written with `*`: `fields="name*,userup
 | `E-mail*: email as youremail` | The address of the visitor; the confirmation goes to it. |
 | `ouremail = office@example.org` | The address of the organiser: the sender of the message to the visitor, and the receiver of a copy. |
 | `mail: visitor` | Who gets a message when the form is sent: [messages a sent form causes](#messages-a-sent-form-causes). |
+| `chart: public` | Pages may show how often each choice of this form was given: [show visitors the result](questionnaires.md#show-visitors-the-result). |
 | `firstsaverwins =` | In a form that changes a record: the first of two people who save at once keeps the change. |
 
 ## Articles with a limited stock
