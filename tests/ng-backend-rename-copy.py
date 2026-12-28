@@ -125,6 +125,9 @@ with sync_playwright() as p:
         ok('no script error and no extra window in the backend', not errors and not popups, [errors[:2], popups])
     finally:
         for name in (OLD, NEW, REF, COPY, KEPT, DOC, DOC2): page.evaluate(post, ['delete', {'name': name}])
+        for name in (OLD, NEW, REF, COPY, KEPT, DOC, DOC2):   # the old addresses of the test objects go with them
+            try: page.evaluate(post, ['redirectremove', {'old': name}])
+            except Exception: pass
         if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
         browser.close()
 

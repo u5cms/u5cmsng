@@ -13,7 +13,9 @@ nothing, and then renames for real and compares what happened with what was said
 Links that were there first: a page links to `walks` and to `trails` before any page is called
 `trails`. After `walks` is renamed to `trails`, the two links look alike. The rehearsal of the
 next rename, back or onward, must show the link that was there before, as it was written, and
-say so when its wording has been changed since or when the two cannot be told apart.
+say so when its wording has been changed since or when the two cannot be told apart. The notes
+are kept language by language, because an editor reads one language at a time; a link written
+since that reads like the older one is named too; and the same holds for an image.
 
 A rehearsal can also go stale by a number (a visitor answers the form while the dialog is
 open) or by a warning (the new name becomes an old address of another page meanwhile).
@@ -38,7 +40,7 @@ def ok(name, cond, detail=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
 
 tag = str(int(time.time()))[-5:]
-WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag, 'zztrfirst' + tag, 'zztrlater' + tag, 'zztrboth' + tag, 'zztrsame' + tag, 'zztrthird' + tag, 'zztrmoved' + tag, 'zztrstale' + tag, 'zztrfree' + tag, 'zztrelse' + tag
+WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, LA, LB, L1, L2, L3, IA, IB, IP = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag, 'zztrfirst' + tag, 'zztrlater' + tag, 'zztrboth' + tag, 'zztrsame' + tag, 'zztrthird' + tag, 'zztrmoved' + tag, 'zztrstale' + tag, 'zztrfree' + tag, 'zztrelse' + tag, 'zztrla' + tag, 'zztrlb' + tag, 'zztrl1' + tag, 'zztrl2' + tag, 'zztrl3' + tag, 'zztria' + tag, 'zztrib' + tag, 'zztrip' + tag
 form_src = """# Walking tour
 :::form
 :::fields
@@ -180,13 +182,16 @@ with sync_playwright() as p:
         then = page.locator('#rehearsal li[data-is=then]').all_inner_texts()
         both = next((x for x in then if '“' + BOTH + '”' in x), ''); same = next((x for x in then if '“' + SAME + '”' in x), '')
         ok('before the rename back, the rehearsal shows the link that was there first, as it was written, and that the page has two links now',
-           len(then) == 2 and ('[[' + LATER + '|new trail]]') in both and '2 links' in both and 'still there in those words' in both and 'no longer on the page' not in both and page.locator('#rehearsal li[data-is=then].bad').count() == 2, then)
+           len(then) == 2 and ('[[' + LATER + '|new trail]]') in both and 'now: 2' in both and 'Still there in those words' in both and 'No longer there' not in both and page.locator('#rehearsal li[data-is=then].bad').count() == 2, then)
+        langs_first = [l for l in page.evaluate("fetch('api.php?a=boot',{credentials:'same-origin'}).then(r=>r.json()).then(j=>j.languages)") if l.get('active')][0]['slot']
         answer = page.evaluate(get, ['renamerehearse', 'name=' + LATER + '&to=' + FIRST])
         ok('the answer of the rehearsal still says that links are rewritten, and counts the twins: none on the first page, two on the second',
-           answer.get('links') is True and sorted((x['twins'], x['same'], x['found']) for x in answer.get('adoptedThen', [])) == [(0, 0, 1), (2, 2, 1)], answer)
-        ok('every word of the rehearsal is filled in: no placeholder is left in it', '{' not in page.inner_text('#rehearsal') and '2 links to it now' in both, page.inner_text('#rehearsal'))
+           answer.get('links') is True and sorted((x['twins'], x['same'], x['found']) for x in answer.get('adoptedThen', [])) == [(0, 0, 1), (2, 2, 1)] and all(x['later'] == 0 and x['lang'] == langs_first for x in answer.get('adoptedThen', [])), answer)
+        head = page.locator('#rehearsal li[data-is=thenhead]').all_inner_texts()
+        ok('one heading for these lines names the page and the day of the rename', len(head) == 1 and '“' + LATER + '”' in head[0] and re.search(r'\(\d\d\.\d\d\.\d{4}\)', head[0]) is not None, head)
+        ok('every word of the rehearsal is filled in: no placeholder is left in it', '{' not in page.inner_text('#rehearsal') and 'Links to it there now: 2' in both, page.inner_text('#rehearsal'))
         ok('where the two links became identical, it shows the one written then and says that two came to read alike and that nothing tells them apart',
-           ('[[' + LATER + ']]') in same and '2 links to it now' in same and 'came to read exactly like that (now: 2)' in same and 'Nothing in the text' in same and 'still there' not in same, same)
+           ('[[' + LATER + ']]') in same and 'Links to it there now: 2' in same and 'came to read exactly like that (now: 2)' in same and 'Nothing in the text' in same and 'Still there' not in same, same)
         page.locator('.modal button', has_text='Cancel').click()
         second = page.context.new_page(); second.goto(BASE + '/u5/'); second.wait_for_selector('.objects li.on', timeout=15000)   # an editor changes just one label
         save_as(BOTH, f'# Both\n\nTake the [[{LATER}|walk]] today. The [[{LATER}|trail, from April]] opens in spring.\n', second)
@@ -195,10 +200,10 @@ with sync_playwright() as p:
         both = next((x for x in page.locator('#rehearsal li[data-is=then]').all_inner_texts() if '“' + BOTH + '”' in x), '')
         if SHOTS: page.locator('.modal').screenshot(path=SHOTS + '/rename-rehearsal-first.png')
         ok('after an editor changed just that label: it still shows the link as it was written then, and says that it is no longer on the page in those words',
-           ('[[' + LATER + '|new trail]]') in both and 'no longer on the page' in both and '2 links' in both, both)
+           ('[[' + LATER + '|new trail]]') in both and 'No longer there' in both and 'now: 2' in both, both)
         same = next((x for x in page.locator('#rehearsal li[data-is=then]').all_inner_texts() if '“' + SAME + '”' in x), '')
         ok('two links became identical and an editor changed the label of just one: it says that two read alike at the rename and one does now, and does not claim that the one left is the older',
-           ('[[' + LATER + ']]') in same and 'came to read exactly like that (now: 1)' in same and 'Nothing in the text' in same and 'still there' not in same and 'no longer on the page' not in same, same)
+           ('[[' + LATER + ']]') in same and 'came to read exactly like that (now: 1)' in same and 'Nothing in the text' in same and 'Still there' not in same and 'No longer there' not in same, same)
         rename_now(FIRST)
         dialog_for(FIRST); said = rehearse(LATER)
         ok('renamed back, all four links name the old name again, and the note is spent: a new rehearsal has nothing to show from then',
@@ -213,7 +218,7 @@ with sync_playwright() as p:
         then = page.locator('#rehearsal li[data-is=then]').all_inner_texts()
         moved = next((x for x in then if '“' + MOVED + '”' in x), '')
         ok('the page that held the earlier link was renamed in between: the rehearsal names it by its present name',
-           ('[[' + LATER + '|new trail]]') in moved and '2 links' in moved and not any('“' + BOTH + '”' in x for x in then), then)
+           ('[[' + LATER + '|new trail]]') in moved and 'now: 2' in moved and not any('“' + BOTH + '”' in x for x in then), then)
         rename_now(THIRD)
         ok('renamed onward to a third name, every link of the page names the third name', source(MOVED).count('[[' + THIRD + '|') == 2, source(MOVED))
         dialog_for(THIRD); said = rehearse(FIRST)
@@ -243,6 +248,64 @@ with sync_playwright() as p:
         save_as(FIRST, '# A new page of that name\n')
         dialog_for(FIRST); said = rehearse(THIRD)
         ok('deleted in the classic backend and made anew: the same', noted and deleted and gone.ok and 'then' not in said, [noted, deleted, gone.status, said])
+        page.locator('.modal button', has_text='Cancel').click()
+
+        # ---- links that were there first, language by language; and a link written since that reads like the older one
+        langs = [l for l in page.evaluate("fetch('api.php?a=boot',{credentials:'same-origin'}).then(r=>r.json()).then(j=>j.languages)") if l.get('active')]
+        label = lambda l: l.get('name') or l.get('code')
+        def save_langs(name, texts):   # texts: one per language of the site, in its order
+            page.evaluate(post, ['create', {'name': name, 'typ': 'p'}]); page.goto(BASE + '/u5/?edit=' + name); page.wait_for_selector('#code', timeout=15000)
+            for l, text in zip(langs, texts):
+                page.locator('.ed-tabs button.lang').nth(langs.index(l)).click(); page.wait_for_selector('#code', timeout=15000); page.fill('#code', text)
+            page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+        fields = lambda name: (obj(name).get('object') or {}).get('fields', {})
+        lines = lambda name: [x for x in page.locator('#rehearsal li[data-is=then]').all_inner_texts() if '“' + name + '”' in x]
+        many = len(langs) > 1
+        save_as(LA, '# The page that is renamed\n')
+        save_as(L3, f'# One language\n\n[[{LA}|Summer walks]]\n\n[[{LB}|Winter walks]]\n')
+        if many:
+            save_langs(L1, [f'# Two languages\n\n[[{LA}]]\n', f'# Two languages\n\n[[{LB}]]\n'])
+            save_langs(L2, [f'# Twice the same\n\n[[{LB}|Winter walks]]\n', f'# Twice the same\n\n[[{LB}|Winter walks]]\n'])
+            a, b = 'content_' + str(langs[0]['slot']), 'content_' + str(langs[1]['slot'])
+            ok('the test pages hold their two languages', LA in fields(L1).get(a, '') and LB in fields(L1).get(b, '') and LB in fields(L2).get(a, '') and LB in fields(L2).get(b, ''), [fields(L1), fields(L2)])
+        dialog_for(LA); rehearse(LB); rename_now(LB)
+        dialog_for(LB); rehearse(LA)
+        if many:
+            one, two = lines(L1), lines(L2)
+            ok('a link in one language and an older link in another came to read alike: they are not twins, because no editor sees them side by side. One line, for the language of the older link, and it is still there',
+               len(one) == 1 and ', ' + label(langs[1]) + ' text:' in one[0] and 'Links to it there now: 1' in one[0] and 'Still there in those words' in one[0] and 'came to read exactly' not in one[0], one)
+            ok('the same older link in two languages: a line for each language', len(two) == 2 and ', ' + label(langs[0]) + ' text:' in two[0] + two[1] and ', ' + label(langs[1]) + ' text:' in two[0] + two[1] and all('Still there in those words' in x for x in two), two)
+        page.locator('.modal button', has_text='Cancel').click()
+        if many:
+            save_langs(L2, [f'# Twice the same\n\n[[{LB}|Winter walks]]\n', f'# Twice the same\n\n[[{LB}|Winter paths]]\n'])   # only the label in the second language changes
+        save_as(L3, f'# One language\n\n[[{LB}|Autumn walks]]\n\n[[{LB}|Summer walks]]\n\n[[{LB}|Winter walks]]\n')                       # a third link, above the other two
+        dialog_for(LB); rehearse(LA)
+        if many:
+            two = lines(L2); first = next((x for x in two if ', ' + label(langs[0]) + ' text:' in x), ''); second = next((x for x in two if ', ' + label(langs[1]) + ' text:' in x), '')
+            ok('only the label in the second language was changed: the line of the first language says that the link is still there, the line of the second that it is no longer there',
+               len(two) == 2 and 'Still there in those words' in first and 'No longer there' not in first and 'No longer there' in second and 'Still there' not in second, two)
+        three = lines(L3)
+        ok('a third link was written above the other two: three links now, and the older one is still there in those words',
+           len(three) == 1 and 'Links to it there now: 3' in three[0] and '|Winter walks]]' in three[0] and 'Still there in those words' in three[0], three)
+        page.locator('.modal button', has_text='Cancel').click()
+        save_as(L3, f'# One language\n\n[[{LB}|Winter walks]]\n\n[[{LB}|Summer walks]]\n\n[[{LB}|Winter walks]]\n')                       # the new link is given the words of the older one
+        dialog_for(LB); rehearse(LA)
+        three = lines(L3)
+        ok('the new link is given the words of the older one: it says that another link has come to read the same since (now: 2), and does not claim that the older one is still there',
+           len(three) == 1 and 'Since then another link there has come to read exactly like that (now: 2)' in three[0] and 'Nothing in the text' in three[0] and 'Still there' not in three[0], three)
+        if SHOTS: page.locator('.modal').screenshot(path=SHOTS + '/rename-rehearsal-first-languages.png')
+        ok('every word of these lines is filled in', '{' not in page.inner_text('#rehearsal'), page.inner_text('#rehearsal'))
+        page.locator('.modal button', has_text='Cancel').click()
+
+        # ---- the same for an object that is not a page: an image, included and linked before it had the name
+        page.evaluate(post, ['create', {'name': IA, 'typ': 'i'}])
+        save_as(IP, f'# Pictures\n\n![[{IA}]]\n\n![[{IB}]]\n\n[[{IB}|the picture]]\n')
+        dialog_for(IA); said = rehearse(IB); rename_now(IB)
+        dialog_for(IB); rehearse(IA)
+        pictures = lines(IP)
+        ok('an image is renamed onto a name that a page already included and linked: the rehearsal of the next rename shows both older references, and that the inclusion has a twin',
+           IP in said.get('adopted', '') and len(pictures) == 1 and ('![[' + IB + ']]') in pictures[0] and ('[[' + IB + '|the picture]]') in pictures[0]
+           and 'came to read exactly like that (now: 2)' in pictures[0] and 'Links to it there now: 3' in pictures[0], [said, pictures])
         page.locator('.modal button', has_text='Cancel').click()
 
         # ---- a rehearsal gone stale by a number: a visitor answers the form while the dialog is open
@@ -275,10 +338,10 @@ with sync_playwright() as p:
         for n in (WALKS, TRAILS, PATHS):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (THERE, AWAY, FIRST, LATER, THIRD, BOTH, MOVED, FREE, STALE):
+        for n in (THERE, AWAY, FIRST, LATER, THIRD, BOTH, MOVED, FREE, STALE, LA, LB, IA, IB):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, 'zztrclub' + tag):
+        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, LA, LB, L1, L2, L3, IA, IB, IP, 'zztrclub' + tag):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         browser.close()

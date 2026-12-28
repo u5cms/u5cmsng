@@ -21,7 +21,7 @@ const U5_RENAME_REHEARSAL_STALE='The site has changed since this rename was rehe
  * rehearsal made under its own lock gives the same mark.
  */
 function u5RenameRehearseMark($plan) {
-    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'],$plan['adopted'],array_map(static function($x) {return array($x['page'],array_map('bin2hex',$x['links']),$x['now'],$x['found'],$x['twins'],$x['same']);},$plan['adoptedThen']))));
+    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'],$plan['adopted'],array_map(static function($x) {return array($x['page'],array_map('bin2hex',$x['links']),$x['lang'],$x['now'],$x['found'],$x['twins'],$x['same'],$x['later']);},$plan['adoptedThen']))));
 }
 
 /*
@@ -62,62 +62,84 @@ function u5RenameRehearseLinks($text,$name) {   // the bracket references to $na
     return $found;
 }
 
-function u5RenameRehearsePagesLinking($name,$except) {   // page => its links to $name, in all languages
+function u5RenameRehearsePagesLinking($name,$except) {   // page => language (1 to 5) => its links to $name in the text of that language
     $like="'".mysql_real_escape_string($name)."'";$terms=array();$out=array();
     foreach (range(1,5) as $i) $terms[]="INSTR(content_$i,$like)>0";
     $r=mysql_query("SELECT name,content_1,content_2,content_3,content_4,content_5 FROM resources WHERE deleted!=1 AND typ!='c' AND (".implode(' OR ',$terms).") ORDER BY name");
     while ($r && ($row=mysql_fetch_array($r))) {
         if (in_array($row['name'],$except,true)) continue;
-        $links=array();foreach (range(1,5) as $i) $links=array_merge($links,u5RenameRehearseLinks($row['content_'.$i],$name));
-        if ($links) $out[(string)$row['name']]=$links;
+        foreach (range(1,5) as $i) {$links=u5RenameRehearseLinks($row['content_'.$i],$name);if ($links) $out[(string)$row['name']][$i]=$links;}
     }
     return $out;
 }
 
+function u5RenameRehearseAdoptedTable() {
+    mysql_query("CREATE TABLE IF NOT EXISTS u5ng_adopted (id INT NOT NULL AUTO_INCREMENT, name VARCHAR(64) NOT NULL, page VARCHAR(64) NOT NULL, lang TINYINT NOT NULL DEFAULT 0, link BLOB NOT NULL, alike INT NOT NULL DEFAULT 0, since INT NOT NULL DEFAULT 0, PRIMARY KEY (id), KEY name (name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
+    $r=mysql_query("SHOW COLUMNS FROM u5ng_adopted LIKE 'lang'");   // a table from before the notes were kept language by language
+    if ($r && !mysql_fetch_array($r)) mysql_query("ALTER TABLE u5ng_adopted ADD COLUMN lang TINYINT NOT NULL DEFAULT 0 AFTER page");
+}
+
 /*
- * Before a rename of $old to $new rewrites anything: the links to $new that pages hold already, each as it is written,
- * and for each how many links of its page will read exactly like it once the rename has rewritten the page (alike).
- * More than one of a kind means that the rename makes the older link and a rewritten one identical.
+ * Before a rename of $old to $new rewrites anything: the links to $new that pages hold already, each as it is written and in
+ * the language it is written in, and for each how many links of that text will read exactly like it once the rename has
+ * rewritten the page (alike). More than one of a kind means that the rename makes the older link and a rewritten one identical.
+ * Languages are kept apart because an editor reads and changes one language at a time: a link in the French text is no twin
+ * of one in the English text.
  */
 function u5RenameRehearseRemember($old,$new,$options=array()) {
     try {
-        mysql_query("CREATE TABLE IF NOT EXISTS u5ng_adopted (id INT NOT NULL AUTO_INCREMENT, name VARCHAR(64) NOT NULL, page VARCHAR(64) NOT NULL, link BLOB NOT NULL, alike INT NOT NULL DEFAULT 0, since INT NOT NULL DEFAULT 0, PRIMARY KEY (id), KEY name (name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin");
+        u5RenameRehearseAdoptedTable();
         $n="'".mysql_real_escape_string($new)."'";$now=time();
         mysql_query("DELETE FROM u5ng_adopted WHERE BINARY name=$n");   // notes of an earlier object under that name
-        foreach (u5RenameRehearsePagesLinking($new,array($old,$new)) as $page=>$links) {
-            $after=array();
+        foreach (u5RenameRehearsePagesLinking($new,array($old,$new)) as $page=>$texts) {
+            $row=false;
             if (!empty($options['links'])) {
                 $r=mysql_query("SELECT * FROM resources WHERE deleted!=1 AND BINARY name='".mysql_real_escape_string($page)."' ORDER BY deleted LIMIT 1");
                 $row=$r?mysql_fetch_assoc($r):false;
-                if ($row) {$row=u5RenameRow('resources',$row,$old,$new,$options+array('names'=>array($old=>$new)));foreach (range(1,5) as $i) $after=array_merge($after,u5RenameRehearseLinks($row['content_'.$i] ?? '',$new));}
+                if ($row) $row=u5RenameRow('resources',$row,$old,$new,$options+array('names'=>array($old=>$new)));
             }
-            $after=array_count_values($after);
-            foreach ($links as $link)
-                mysql_query("INSERT INTO u5ng_adopted (name,page,link,alike,since) VALUES ($n,'".mysql_real_escape_string($page)."','".mysql_real_escape_string($link)."',".(int)($after[$link] ?? 0).",$now)");
+            foreach ($texts as $i=>$links) {
+                $after=$row?array_count_values(u5RenameRehearseLinks($row['content_'.$i] ?? '',$new)):array();
+                foreach ($links as $link)
+                    mysql_query("INSERT INTO u5ng_adopted (name,page,lang,link,alike,since) VALUES ($n,'".mysql_real_escape_string($page)."',".(int)$i.",'".mysql_real_escape_string($link)."',".(int)($after[$link] ?? 0).",$now)");
+            }
         }
     } catch (Throwable $e) {
         error_log('u5CMS NG links before a rename '.$old.' -> '.$new.': '.$e->getMessage());   // a note; it never stops a rename
     }
 }
 
-/* For the rehearsal of a rename of $old: the links that were there before $old got its name, per page, and what the page holds now. */
+/*
+ * For the rehearsal of a rename of $old: the links that were there before $old got its name, per page and language, and what
+ * that text holds now.
+ *   found  so many of the noted links are still there as they were written
+ *   twins  so many links came to read exactly like a noted one at the rename (0: none did); same: so many read so now
+ *   later  so many links read exactly like a noted one now, although only the noted ones did at the rename (0: no more than then)
+ * A note from before the languages were kept apart (lang 0) is read against all languages together.
+ */
 function u5RenameRehearseAdoptedThen($old) {
     $out=array();
     try {
-        $r=mysql_query("SELECT page,link,alike,since FROM u5ng_adopted WHERE BINARY name='".mysql_real_escape_string($old)."' ORDER BY page,id");
+        $r=mysql_query("SELECT page,lang,link,alike,since FROM u5ng_adopted WHERE BINARY name='".mysql_real_escape_string($old)."' ORDER BY page,lang,id");
         $then=array();while ($r && ($row=mysql_fetch_array($r))) {
-            $p=(string)$row['page'];$then[$p]['links'][]=(string)$row['link'];$then[$p]['since']=(int)$row['since'];$then[$p]['alike'][(string)$row['link']]=(int)$row['alike'];
+            $p=(string)$row['page'];$l=(int)$row['lang'];$then[$p][$l]['links'][]=(string)$row['link'];$then[$p][$l]['since']=(int)$row['since'];$then[$p][$l]['alike'][(string)$row['link']]=(int)$row['alike'];
         }
         if (!$then) return $out;
         $now=u5RenameRehearsePagesLinking($old,array($old));
-        foreach ($then as $page=>$was) {
+        foreach ($then as $page=>$texts) foreach ($texts as $lang=>$was) {
+            $page=(string)$page;
             if (!isset($now[$page])) continue;   // the page is gone, or links there no more: nothing the rename could mix up
-            $left=$now[$page];$found=0;
+            $there=$lang ? ($now[$page][$lang] ?? array()) : array_merge(...array_values($now[$page]));
+            if (!$there) continue;               // that text links there no more
+            $left=$there;$found=0;
             foreach ($was['links'] as $link) {$k=array_search($link,$left,true);if ($k!==false) {$found++;unset($left[$k]);}}
-            // twins: a link written before the rename and one the rename rewrote came to read exactly alike; so many did then, so many do now
-            $twins=0;$same=0;$older=array_count_values($was['links']);$reads=array_count_values($now[$page]);
-            foreach ($older as $link=>$count) if ($was['alike'][$link]>$count && $was['alike'][$link]>$twins) {$twins=$was['alike'][$link];$same=(int)($reads[$link] ?? 0);}
-            $out[]=array('page'=>$page,'links'=>$was['links'],'since'=>$was['since'],'now'=>count($now[$page]),'found'=>$found,'twins'=>$twins,'same'=>$same);
+            $twins=0;$same=0;$later=0;$older=array_count_values($was['links']);$reads=array_count_values($there);
+            foreach ($older as $link=>$count) {
+                $link=(string)$link;$m=(int)($reads[$link] ?? 0);
+                if ($was['alike'][$link]>$count) {if ($was['alike'][$link]>$twins) {$twins=$was['alike'][$link];$same=$m;}}
+                elseif ($m>$count && $m>$later) $later=$m;
+            }
+            $out[]=array('page'=>$page,'lang'=>$lang,'links'=>$was['links'],'since'=>$was['since'],'now'=>count($there),'found'=>$found,'twins'=>$twins,'same'=>$same,'later'=>$later);
         }
     } catch (Throwable $e) {}   // no table yet: no object was renamed onto a name that pages linked to
     return $out;

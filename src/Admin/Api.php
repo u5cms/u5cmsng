@@ -215,7 +215,7 @@ final class Api
         $then = [];
         foreach ($plan['adoptedThen'] as $x) {
             $written = array_map(static fn($l) => $conv ? trim($conv->toNg(Text::decode($l))) : Text::decode($l), $x['links']);
-            $then[] = ['page' => Text::decode($x['page']), 'links' => $written, 'since' => $x['since'], 'now' => $x['now'], 'found' => $x['found'], 'twins' => $x['twins'], 'same' => $x['same']];
+            $then[] = ['page' => Text::decode($x['page']), 'links' => $written, 'since' => $x['since'], 'lang' => $x['lang'], 'now' => $x['now'], 'found' => $x['found'], 'twins' => $x['twins'], 'same' => $x['same'], 'later' => $x['later']];
         }
         self::json(['ok' => true, 'refused' => null, 'code' => $plan['code'], 'links' => $links,
             'pages' => array_map([Text::class, 'decode'], $plan['pages']), 'named' => array_map([Text::class, 'decode'], $named),
