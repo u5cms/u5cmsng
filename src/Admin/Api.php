@@ -214,8 +214,8 @@ final class Api
         $conv = \U5\Syntax\Source::on(App::get()) ? \U5\Syntax\Source::converter(App::get()) : null;
         $then = [];
         foreach ($plan['adoptedThen'] as $x) {
-            $written = array_map(static fn($l) => $conv ? trim($conv->toNg(Text::decode($l))) : Text::decode($l), $x['links']);
-            $then[] = ['page' => Text::decode($x['page']), 'links' => $written, 'since' => $x['since'], 'lang' => $x['lang'], 'now' => $x['now'], 'found' => $x['found'], 'twins' => $x['twins'], 'same' => $x['same'], 'later' => $x['later']];
+            $items = array_map(static fn($i) => ['link' => $conv ? trim($conv->toNg(Text::decode($i['link']))) : Text::decode($i['link']), 'noted' => $i['noted'], 'then' => $i['then'], 'now' => $i['now']], $x['items']);
+            $then[] = ['page' => Text::decode($x['page']), 'lang' => $x['lang'], 'since' => $x['since'], 'now' => $x['now'], 'items' => $items];
         }
         self::json(['ok' => true, 'refused' => null, 'code' => $plan['code'], 'links' => $links,
             'pages' => array_map([Text::class, 'decode'], $plan['pages']), 'named' => array_map([Text::class, 'decode'], $named),

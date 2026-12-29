@@ -21,7 +21,7 @@ const U5_RENAME_REHEARSAL_STALE='The site has changed since this rename was rehe
  * rehearsal made under its own lock gives the same mark.
  */
 function u5RenameRehearseMark($plan) {
-    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'],$plan['adopted'],array_map(static function($x) {return array($x['page'],array_map('bin2hex',$x['links']),$x['lang'],$x['now'],$x['found'],$x['twins'],$x['same'],$x['later']);},$plan['adoptedThen']))));
+    return sha1(json_encode(array($plan['typ'],$plan['code'],$plan['pages'],$plan['records'],$plan['recordLinks'],$plan['files'],$plan['templates'],$plan['signin'],$plan['opened'],$plan['oldNames'],$plan['leads'],$plan['adopted'],array_map(static function($x) {return array($x['page'],$x['lang'],$x['now'],array_map(static function($i) {return array(bin2hex($i['link']),$i['noted'],$i['then'],$i['now']);},$x['items']));},$plan['adoptedThen']))));
 }
 
 /*
@@ -112,9 +112,11 @@ function u5RenameRehearseRemember($old,$new,$options=array()) {
 /*
  * For the rehearsal of a rename of $old: the links that were there before $old got its name, per page and language, and what
  * that text holds now.
- *   found  so many of the noted links are still there as they were written
- *   twins  so many links came to read exactly like a noted one at the rename (0: none did); same: so many read so now
- *   later  so many links read exactly like a noted one now, although only the noted ones did at the rename (0: no more than then)
+ * One item for each wording that was noted, so that two things that happened to one text can both be said:
+ *   link   the wording;  noted: so often it was noted
+ *   then   so many read exactly like it once the rename had rewritten the text (more than noted: the rename made twins)
+ *   now    so many read exactly like it today
+ * and for the text as a whole: now, the number of its references to the name today.
  * A note from before the languages were kept apart (lang 0) is read against all languages together.
  */
 function u5RenameRehearseAdoptedThen($old) {
@@ -131,15 +133,12 @@ function u5RenameRehearseAdoptedThen($old) {
             if (!isset($now[$page])) continue;   // the page is gone, or links there no more: nothing the rename could mix up
             $there=$lang ? ($now[$page][$lang] ?? array()) : array_merge(...array_values($now[$page]));
             if (!$there) continue;               // that text links there no more
-            $left=$there;$found=0;
-            foreach ($was['links'] as $link) {$k=array_search($link,$left,true);if ($k!==false) {$found++;unset($left[$k]);}}
-            $twins=0;$same=0;$later=0;$older=array_count_values($was['links']);$reads=array_count_values($there);
-            foreach ($older as $link=>$count) {
-                $link=(string)$link;$m=(int)($reads[$link] ?? 0);
-                if ($was['alike'][$link]>$count) {if ($was['alike'][$link]>$twins) {$twins=$was['alike'][$link];$same=$m;}}
-                elseif ($m>$count && $m>$later) $later=$m;
+            $items=array();$reads=array_count_values($there);
+            foreach (array_count_values($was['links']) as $link=>$count) {
+                $link=(string)$link;
+                $items[]=array('link'=>$link,'noted'=>$count,'then'=>max($count,(int)$was['alike'][$link]),'now'=>(int)($reads[$link] ?? 0));
             }
-            $out[]=array('page'=>$page,'lang'=>$lang,'links'=>$was['links'],'since'=>$was['since'],'now'=>count($there),'found'=>$found,'twins'=>$twins,'same'=>$same,'later'=>$later);
+            $out[]=array('page'=>$page,'lang'=>$lang,'since'=>$was['since'],'now'=>count($there),'items'=>$items);
         }
     } catch (Throwable $e) {}   // no table yet: no object was renamed onto a name that pages linked to
     return $out;
