@@ -13,7 +13,9 @@ command in several ways, and a visitor without a session reads them:
 - only the fields asked for, only the records of one status, only from a number of answers on;
 - nothing for a form that does not allow it or does not exist, while the editor's preview
   says why;
-- after the form is renamed, the chart follows it.
+- after the form is renamed, the chart follows it;
+- for a form written in HTML with radio buttons and a list, in two languages: the questions
+  and choices in the words of the visitor's language, with the same counts.
 
 Last, the same page on a narrow screen, and a rule of the site's own stylesheet against the
 chart's built-in look.
@@ -63,7 +65,7 @@ def charts_of(html):
     p = Charts(); p.feed(html); return p.charts
 
 tag = str(int(time.time()))[-5:]
-FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED = ('zztcp' + x + tag for x in ('form', 'closed', 'all', 'some', 'shut', 'none', 'moved'))
+FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED, LUNCH, TWO = ('zztcp' + x + tag for x in ('form', 'closed', 'all', 'some', 'shut', 'none', 'moved', 'lunch', 'two'))
 form_src = """# Workshop evaluation
 :::form
 :::fields
@@ -158,6 +160,30 @@ with sync_playwright() as p:
         ok('the form is renamed: the command on the page names the new name, and the visitor still gets the chart of the five records',
            '{{chart form="' + MOVED + '"}}' in source(ALL) and 'status="4"' in source(SOME) and MOVED in source(SOME) and len(found) == 1 and found[0]['form'] == MOVED and found[0]['records'] == '5', [source(ALL), found])
 
+        # ---- a form written in HTML, with radio buttons and a list, in two languages
+        langs = [l for l in page.evaluate("fetch('api.php?a=boot',{credentials:'same-origin'}).then(r=>r.json()).then(j=>j.languages)") if l.get('active')]
+        def save_langs(name, texts):   # one text per language of the site, in its order
+            page.evaluate(post, ['create', {'name': name, 'typ': 'p'}]); page.goto(BASE + '/u5/?edit=' + name); page.wait_for_selector('#code', timeout=15000)
+            for k, text in enumerate(texts[:len(langs)]):
+                page.locator('.ed-tabs button.lang').nth(k).click(); page.wait_for_selector('#code', timeout=15000); page.fill('#code', text)
+            page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+        lunch = lambda q1, veg, fish, q2, am, pm: (f'# Lunch\n:::form\n:::html\n<!-- ALLOW_CHART_PUBLICATION -->\n<label id="zzq1">{q1}</label><span aria-labelledby="zzq1"><input type="radio" name="lunch" value="veg"> {veg} '
+            f'<input type="radio" name="lunch" value="fish"> {fish}</span>\n<label>{q2} <select name="slot"><option value="am">{am}</option><option value="pm">{pm}</option></select></label>\n<input type="hidden" name="thanks" value="thanks"><input type="hidden" name="in2my" value="off"><input type="hidden" name="em2cu" value="off"><input type="hidden" name="em2me" value="off">\n<input type="submit" value="OK">\n:::\n:::\n')
+        words = [('Which lunch?', 'Vegetarian', 'Fish', 'When?', 'Morning', 'Afternoon'), ('Welches Mittagessen?', 'Vegetarisch', 'Fisch', 'Wann?', 'Vormittag', 'Nachmittag')]
+        save_langs(LUNCH, [lunch(*w) for w in words])
+        save_langs(TWO, [f'# Lunch, counted\n\n{{{{chart form="{LUNCH}"}}}}\n'] * 2)
+        for meal, slot in (('veg', 'am'), ('veg', 'pm'), ('fish', 'am')):
+            anon.request.post(BASE + '/formsave.php?n=' + LUNCH + '&l=' + langs[0]['code'], form={'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'lunch': meal, 'slot': slot},
+                              headers={'Referer': BASE + '/index.php?c=' + LUNCH + '&l=' + langs[0]['code']})
+        seen = [charts_of(anon.request.get(BASE + '/index.php?c=' + TWO + '&l=' + l['code']).text()) for l in langs[:2]]
+        rows = lambda w: [[w[0], [[w[1], '2', '67%', '67'], [w[2], '1', '33%', '33']]], [w[3], [[w[4], '2', '67%', '67'], [w[5], '1', '33%', '33']]]]
+        got = lambda found: [[re.sub(r'\s*n\s*=\s*\d+$', '', re.sub(r'\s+', ' ', q['caption'].replace('\xa0', ' ')).strip()), q['rows']] for q in (found[0]['questions'] if found else [])]
+        ok('a form written in HTML: a group of radio buttons and a list, each with its question, its choices in their words and the counts of three answers (2 and 1, 67% and 33%)',
+           len(seen[0]) == 1 and seen[0][0]['records'] == '3' and got(seen[0]) == rows(words[0]), [got(seen[0]), rows(words[0]), re.findall(r'u5chartnote.{0,300}', preview(TWO))])
+        if len(langs) > 1:
+            ok('the same page in the second language of the site: the questions and choices in the words of that language, the same counts',
+               len(seen[1]) == 1 and got(seen[1]) == rows(words[1]), [got(seen[1]), rows(words[1])])
+
         # ---- as a visitor sees it: wide, narrow, and against a rule of the site
         ap.goto(BASE + '/index.php?c=' + ALL + '&l=en'); ap.wait_for_selector('.u5chart table', timeout=15000)
         bars = ap.eval_on_selector_all('.u5chart table[data-field=session_mandatory] .u5chartb span', "l => l.map(x => { var c = getComputedStyle(x.parentElement); return Math.round(100 * x.getBoundingClientRect().width / (x.parentElement.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight))); })")
@@ -172,11 +198,11 @@ with sync_playwright() as p:
         if SHOTS: ap.locator('.u5chart').screenshot(path=SHOTS + '/chart-page-narrow.png')
         ok('no script error in the backend', not errors, errors)
     finally:
-        for n in (FORM, CLOSED, MOVED):
+        for n in (FORM, CLOSED, MOVED, LUNCH):
             try:
                 for r in (page.evaluate(get, 'records&form=' + n).get('records') or []): page.evaluate(post, ['record', {'id': r['id'], 'status': 9}])
             except Exception: pass
-        for n in (FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED):
+        for n in (FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED, LUNCH, TWO):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         if notation0 != 'ng':

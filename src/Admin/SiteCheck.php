@@ -25,6 +25,12 @@ final class SiteCheck
         'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'info', 'unused' => 'info', 'classicpart' => 'info',
     ];
 
+    /** Kinds for charts on pages: the form of a chart is missing, or does not allow it. A list of its own; kinds() joins the two. */
+    public const CHART_KINDS = ['chartgone' => 'error', 'chartshut' => 'warning'];
+
+    /** Every kind with its level. */
+    public static function kinds(): array { return self::KINDS + self::CHART_KINDS; }
+
     public static function run(App $app): array
     {
         $t0 = microtime(true);
@@ -58,7 +64,7 @@ final class SiteCheck
         $add = static function (string $kind, string $object, string $lang = '', string $ref = '', string $target = '') use (&$find, $by) {
             $key = $kind . '|' . $object . '|' . $lang . '|' . $ref;
             if (isset($find[$key])) return;
-            $find[$key] = ['level' => self::KINDS[$kind], 'kind' => $kind, 'object' => $object, 'typ' => (string)($by[$object]['typ'] ?? ''),
+            $find[$key] = ['level' => self::kinds()[$kind], 'kind' => $kind, 'object' => $object, 'typ' => (string)($by[$object]['typ'] ?? ''),
                 'lang' => $lang, 'ref' => $ref, 'target' => $target];
         };
 
@@ -109,6 +115,25 @@ final class SiteCheck
                         $add(isset($gone[$target]) ? 'gone' : 'missing', $name, $codes[$i], $ref, $target);
                         $told[$name . '|' . $codes[$i] . '|' . $target] = true;
                     }
+                }
+            }
+        }
+
+        // ---- charts on pages: {{chart form="…"}} shows visitors nothing if the form is missing or does not allow it
+        foreach ($rows as $r) {
+            if ($r['typ'] === 'c' || !$live($r)) continue;
+            foreach ($slots as $i) {
+                $src = $text($r, $i);
+                if (!str_contains($src, \U5\Render\Chart::MARK) || !preg_match_all('/' . preg_quote(\U5\Render\Chart::MARK, '/') . '[^<>]*-->/', $src, $cm)) continue;
+                foreach (array_unique($cm[0]) as $mark) {
+                    $chart = \U5\Render\Chart::read($mark);
+                    if ($chart === null) continue;                                   // not a chart command: HTML as any other
+                    $form = $by[$chart['form']] ?? null;
+                    $ref = $ngOn ? trim(\U5\Syntax\Source::converter($app)->toNg('[h:]' . $mark . '[:h]')) : $mark;
+                    if (!$form || !$live($form)) { $add('chartgone', (string)$r['name'], $codes[$i], $ref, $chart['form']); continue; }
+                    $all = '';
+                    for ($k = 1; $k <= 5; $k++) $all .= "\n" . (string)($form['content_' . $k] ?? '');
+                    if (!str_contains($all, \U5\Render\Chart::WORD)) $add('chartshut', (string)$r['name'], $codes[$i], $ref, $chart['form']);
                 }
             }
         }
@@ -197,10 +222,11 @@ final class SiteCheck
                 elseif ($f['kind'] === 'gone' && $f['ref'] !== '' && !str_contains($f['ref'], '[[')) $find[$key]['ref'] = $conv->toNg($f['ref']);
             }
         }
-        $order = array_flip(array_keys(self::KINDS));
+        $order = array_flip(array_keys(self::kinds()));
         $list = array_values($find);
-        usort($list, static fn($a, $b) => [$order[$a['kind']], $a['object'], $a['lang']] <=> [$order[$b['kind']], $b['object'], $b['lang']]);
-        $summary = array_fill_keys(array_keys(self::KINDS), 0);
+        $rank = ['error' => 0, 'warning' => 1, 'info' => 2];     // errors first, whatever line of KINDS a kind stands on
+        usort($list, static fn($a, $b) => [$rank[$a['level']], $order[$a['kind']], $a['object'], $a['lang']] <=> [$rank[$b['level']], $order[$b['kind']], $b['object'], $b['lang']]);
+        $summary = array_fill_keys(array_keys(self::kinds()), 0);
         $levels = ['error' => 0, 'warning' => 0, 'info' => 0];
         foreach ($list as $f) { $summary[$f['kind']]++; $levels[$f['level']]++; }
 

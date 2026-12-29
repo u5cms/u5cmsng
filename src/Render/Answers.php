@@ -43,20 +43,21 @@ final class Answers
         if (isset($cache[$key])) return $cache[$key];
         $row = App::get()->db()->one('SELECT content_1, content_2, content_3, content_4, content_5 FROM resources WHERE name=? AND deleted!=1 ORDER BY deleted LIMIT 1', [$form]);
         $html = self::text($row, $slot);
-        $out = [];
-        if (preg_match_all('~<select\b[^>]*\bname="([^"]+)"[^>]*>(.*?)</select>~si', $html, $sel, PREG_SET_ORDER)) {
+        $out = []; $at = [];                               // field => choices; field => where in the form it first stands
+        if (preg_match_all('~<select\b[^>]*\bname="([^"]+)"[^>]*>(.*?)</select>~si', $html, $sel, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
             foreach ($sel as $m) {
-                preg_match_all('~<option\b([^>]*)>([^<]*)~i', $m[2], $opt, PREG_SET_ORDER);
+                preg_match_all('~<option\b([^>]*)>([^<]*)~i', $m[2][0], $opt, PREG_SET_ORDER);
                 foreach ($opt as $o) {
                     $label = trim($o[2]);
                     $value = preg_match('~\bvalue="([^"]*)"~i', $o[1], $v) ? trim($v[1]) : $label;
-                    if ($value !== '') $out[$m[1]][$value] = $label;
+                    if ($value !== '') { $out[$m[1][0]][$value] = $label; $at[$m[1][0]] ??= $m[0][1]; }
                 }
             }
         }
-        if (preg_match_all('~<input\b(?=[^>]*\btype="radio")(?=[^>]*\bname="([^"]+)")(?=[^>]*\bvalue="([^"]*)")[^>]*>\s*([^<]*)~i', $html, $rad, PREG_SET_ORDER)) {
-            foreach ($rad as $m) if (trim($m[2]) !== '') $out[$m[1]][trim($m[2])] = trim($m[3]) !== '' ? trim($m[3]) : trim($m[2]);
+        if (preg_match_all('~<input\b(?=[^>]*\btype="radio")(?=[^>]*\bname="([^"]+)")(?=[^>]*\bvalue="([^"]*)")[^>]*>\s*([^<]*)~i', $html, $rad, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+            foreach ($rad as $m) if (trim($m[2][0]) !== '') { $out[$m[1][0]][trim($m[2][0])] = trim($m[3][0]) !== '' ? trim($m[3][0]) : trim($m[2][0]); $at[$m[1][0]] ??= $m[0][1]; }
         }
+        uksort($out, static fn($a, $b) => $at[$a] <=> $at[$b]);     // in the order of the form, lists and radio buttons alike
         return $cache[$key] = $out;
     }
 

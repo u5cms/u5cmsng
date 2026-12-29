@@ -86,6 +86,11 @@
       wUnits: 'Breite (px)', hUnits: 'Höhe (px)', help: 'Handbuch', trx: 'Transaktionen', by: 'von'
     }
   };
+  // The site check for charts on pages; on lines of their own, apart from the long lines above.
+  L.en.ck_chartgone = 'Chart without form'; L.en.ckt_chartgone = '{ref} is to show the answers of «{target}», which does not exist. Visitors see nothing there.';
+  L.en.ck_chartshut = 'Chart not allowed'; L.en.ckt_chartshut = '{ref} is to show the answers of «{target}», but that form does not say “chart: public”. Visitors see nothing there.';
+  L.de.ck_chartgone = 'Diagramm ohne Formular'; L.de.ckt_chartgone = '{ref} soll die Antworten von «{target}» zeigen, das es nicht gibt. Besucher sehen dort nichts.';
+  L.de.ck_chartshut = 'Diagramm nicht erlaubt'; L.de.ckt_chartshut = '{ref} soll die Antworten von «{target}» zeigen, aber dieses Formular sagt nicht «chart: public». Besucher sehen dort nichts.';
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var uiLang = store('u5ng.lang') || ((navigator.language || 'en').slice(0, 2) === 'de' ? 'de' : 'en');
   function t(k, vars) { var s = (L[uiLang] && L[uiLang][k]) || L.en[k] || k; if (vars) Object.keys(vars).forEach(function (x) { s = s.replace('{' + x + '}', function () { return vars[x]; }); }); return s; }

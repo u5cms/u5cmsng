@@ -117,6 +117,21 @@ Without `status`, the chart counts the records with a status below 5. The option
 
 **Few answers can name people.** With three answers and a question about the department, a chart can show who answered what. Use `from` for a form that few people fill in, and read the page as a visitor before you link to it.
 
+**More than one language.** The chart takes the questions and the choices from the form's text in the visitor's language, and counts by the value that a choice stores. A scale stores its step, so it counts across languages. A list written with `:::fields` stores the words of the choice. For a list whose words differ from language to language, write the form in HTML and give each choice the same value in every language:
+
+```
+<label>When? <select name="slot"><option value="am">Morning</option><option value="pm">Afternoon</option></select></label>
+```
+
+In German the same list reads `<option value="am">Vormittag</option>`, and the chart on the German page says Vormittag with the same count. Questions come in the order of the form, lists and radio buttons alike.
+
+**In the site check** ([check the whole site](backend.md#check-the-whole-site)) a chart that shows visitors nothing is reported with its page, the language and the command as it is written:
+
+| Level | Kind | What it means |
+|---|---|---|
+| error | **Chart without form** | A page is to show the answers of a form that does not exist or is in the wastebasket. |
+| warning | **Chart not allowed** | A page is to show the answers of a form that does not say `chart: public`. |
+
 **A renamed form** keeps its charts: the rename rewrites the name in every chart command.
 
 **The look** is in the site's hands. The chart carries the class `u5chart`; its built-in rules are written so that any rule of the site's stylesheet wins over them, for example `.u5chart caption { font-weight: 300 }`. The bar takes the colour of the text.
@@ -159,6 +174,7 @@ A form written in HTML is read the same way: the summary takes the choices of a 
 |---|---|
 | Stored as | A list whose choices have the values `+1`, `+2` … and, for choices in parentheses, `+9` onward (two more than the last step if there are more than seven) |
 | Verified by | `python3 tests/ng-handbook-questionnaire.py NG_URL`: the form above, the four answers, every count, share and figure of this page; one record selected; one status; the CSV file; the scale written in HTML as a list with the answers 1, 4, 4 and 9 (mean 3, median 4, deviation 1.73) and as radio buttons. 15 checks, on the standard site in the NG notation |
-| The chart on a page | Verified by `python3 tests/ng-chart-page.py NG_URL`, 23 checks: the form above with five answers; every count, share and bar of the two pictures; the free text nowhere on the page; `fields`, `status` and `from`; a form without `chart: public` and a form that does not exist, for the visitor and in the preview; the form renamed; a narrow screen; a rule of the site against the built-in look |
+| The chart on a page | Verified by `python3 tests/ng-chart-page.py NG_URL`, 25 checks: a form written in HTML with a group of radio buttons and a list, in two languages, three answers; the form above with five answers; every count, share and bar of the two pictures; the free text nowhere on the page; `fields`, `status` and `from`; a form without `chart: public` and a form that does not exist, for the visitor and in the preview; the form renamed; a narrow screen; a rule of the site against the built-in look |
+| The site check for charts | Verified by `php tests/ng-sitecheck-charts.php SITE_ROOT`, 10 checks: the two kinds in the classic and in the NG notation, a chart that is in order, a mark that is no chart command, errors listed before warnings and notes |
 | The inherited page `chart.php` | Verified by `python3 tests/ng-records-chart.py NG_URL`: without `ALLOW_CHART_PUBLICATION` a visitor gets the sign-in; with it, in a form written in the NG notation, the counts and shares (3 of 4, 75 %) |
-| Not verified | More than seven steps. For the chart on a page: a form with texts in more than one language (the chart takes the questions and choices from the text of the visitor's language), a group of radio buttons, and a form with thousands of records (the chart counts them each time the page is drawn). For the inherited page: `CHART_LOGINS_SAME_AS_[page]`, which asks for the logins of another page, and `ANONYMIZE_field_VALUES`, which hides a field's values; both are read by the same inherited page and were not exercised |
+| Not verified | More than seven steps. For the chart on a page: a form written with `:::fields` whose languages word a choice differently, and a form with thousands of records (the chart counts them each time the page is drawn). For the inherited page: `CHART_LOGINS_SAME_AS_[page]`, which asks for the logins of another page, and `ANONYMIZE_field_VALUES`, which hides a field's values; both are read by the same inherited page and were not exercised |
