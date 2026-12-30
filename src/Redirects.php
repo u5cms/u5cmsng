@@ -15,6 +15,11 @@ namespace U5;
  *
  * Short addresses (/de/walks on servers that pass "u5path") are resolved
  * here as well, so they too arrive in one step.
+ *
+ * A reference in the text of a page is found the same way. An object that
+ * was renamed without rewriting the names that pages use for it is still
+ * linked, shown or included where its old name stands (moved()), until a
+ * new object takes the name or the old address is stopped.
  */
 final class Redirects
 {
@@ -33,6 +38,28 @@ final class Redirects
         if ($here && (int)$here['hidden'] < 1) return null;   // a public page under that name wins
         if (!$db->one('SELECT name FROM resources WHERE deleted!=1 AND name=? LIMIT 1', [$target])) return null;
         return $target;
+    }
+
+    /** Every old address in force and the name it leads to, read once per request. */
+    public static function map(App $app): array
+    {
+        static $map = null;
+        if ($map !== null) return $map;
+        $map = [];
+        try {
+            foreach ($app->db()->all('SELECT old, target FROM u5ng_redirect WHERE retired=0 ORDER BY id') as $r) $map[(string)$r['old']] = (string)$r['target'];   // the latest rename of a name wins
+        } catch (\Throwable $e) {}   // no table yet: no rename since the update
+        return $map;
+    }
+
+    /**
+     * For a reference in a text to $name, which no object has: the object that left that name, where it is now, or null.
+     * Asked only after the name itself was looked up and nothing found, so an object under the name, offline or not, always wins.
+     */
+    public static function moved(App $app, string $name): ?array
+    {
+        $target = self::map($app)[$name] ?? null;
+        return $target === null || $target === $name ? null : $app->site()->resource($target);
     }
 
     /**
