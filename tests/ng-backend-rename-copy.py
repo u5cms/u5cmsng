@@ -87,7 +87,8 @@ with sync_playwright() as p:
         # ---- rename without touching the references
         open_obj(NEW); more('Rename'); page.fill('#newname', KEPT); page.locator('#renamelinks').uncheck(); page.locator('.modal button.primary').click(); done(KEPT)
         ap.goto(BASE + '/index.php?c=' + REF + '&l=de'); ap.wait_for_selector('#content', timeout=15000); inner = ap.locator('#content').inner_html()
-        ok('without "Also change the name wherever the object is used" the references stay as they are', NEW in inner + editor_text(REF) and KEPT not in inner + editor_text(REF), [inner[:300], editor_text(REF)])
+        ok('without "Also change the name wherever the object is used" the text of the referring page stays as it is, and its link reaches the page by the old address, straight under the new name',
+           NEW in editor_text(REF) and KEPT not in editor_text(REF) and ('c=' + KEPT + '&') in inner and ('c=' + NEW + '&') not in inner and '[' + NEW not in inner, [inner[:300], editor_text(REF)])
         open_obj(KEPT); more('Rename'); page.fill('#newname', NEW); page.locator('.modal button.primary').click(); done(NEW)
         ok('and renaming back makes them right again', source(NEW) is not None and editor_text(NEW) == target)
 
