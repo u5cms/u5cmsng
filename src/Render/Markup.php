@@ -79,7 +79,7 @@ final class Markup
             $query = isset($nq[1]) && $nq[1] !== '' ? '&' . $nq[1] : '';
             $human = str_replace([']', '['], '', implode(':', explode(':', $piece, -1)));
             if ($name === '') continue;
-            $row = $site->resource($name);
+            $row = $site->resource($name) ?? \U5\Redirects::moved($this->app, $name);     // an object renamed away from this name is found by its old address
             if (!$row) continue;
             $out = Objects::render($this, $row, $piece, $human, $query, $i);
             if ($out !== null) $pieces[$i] = $out;

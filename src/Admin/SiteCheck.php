@@ -76,6 +76,7 @@ final class SiteCheck
                 foreach (array_unique($m[0]) as $word) {
                     foreach ([$word, ltrim($word, '!')] as $w) {
                         if ($w !== (string)$r['name'] && isset($by[$w])) $mentions[$w][(string)$r['name']] = true;
+                        elseif (!isset($by[$w]) && isset($by[$to = \U5\Redirects::map($app)[$w] ?? '']) && $to !== (string)$r['name']) $mentions[$to][(string)$r['name']] = true;   // named by its old address
                     }
                 }
             }
@@ -106,6 +107,7 @@ final class SiteCheck
                     foreach ($wm[0] as $k => $ref) {
                         $target = explode('?', trim($wm[1][$k]), 2)[0];
                         if ($target === '' || isset($by[$target])) continue;
+                        if (isset($by[\U5\Redirects::map($app)[$target] ?? ''])) continue;     // found by its old address: the object was renamed, the reference still draws it
                         $add(isset($gone[$target]) ? 'gone' : 'missing', $name, $codes[$i], $ref, $target);
                         $told[$name . '|' . $codes[$i] . '|' . $target] = true;
                     }
@@ -136,7 +138,7 @@ final class SiteCheck
                         // A link to a page visitors may not open; inclusions ([$$$:name]) of offline pages are the normal case.
                         if ($to['typ'] === 'p' && $human !== '$$$' && $public($r) && ((int)$to['hidden'] === 1 || !$live($to))) $add('offline', $name, $codes[$i], $piece, $target);
                         if ($to['typ'] === 'i' && !isset($imagesOnPages[$target][$i])) $imagesOnPages[$target][$i] = $name;
-                    } elseif (isset($gone[$target]) && !isset($told[$name . '|' . $codes[$i] . '|' . $target])) {
+                    } elseif (isset($gone[$target]) && !isset($told[$name . '|' . $codes[$i] . '|' . $target]) && !isset($by[\U5\Redirects::map($app)[$target] ?? ''])) {
                         $add('gone', $name, $codes[$i], $piece, $target);
                     }
                 }

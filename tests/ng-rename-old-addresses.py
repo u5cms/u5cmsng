@@ -10,8 +10,15 @@ must answer with the page itself. A bookmark with repeated filters and a fragmen
 (`?c=walks&l=de&tag=red&tag=blue#hill`) is followed in a browser: the address arrives byte
 for byte, the visitor stands at the heading, and sees the results of both filters. Then a new page is created under the old name `trails`:
 while it is offline, the bookmark still leads to `walks`; saved public, it takes the address
-over. Last, an old address is stopped in the Access panel. Works only with its own zzt…
-pages, and removes them at the end. Needs Playwright (Chromium).
+over. An old address is stopped in the Access panel.
+
+Last, references in the text of a page. A page links to another page and shows a picture; both
+are renamed with "Also change the name wherever the object is used" switched off. The text of
+the page is as it was, and the visitor still gets the link and the picture, found by their old
+addresses; the site check reports nothing lost. A new page under the old name takes the
+reference over, and an old address stopped by hand leaves the name in brackets, as for any
+name that nothing has.
+Works only with its own zzt… pages, and removes them at the end. Needs Playwright (Chromium).
 """
 import sys, time
 from playwright.sync_api import sync_playwright
@@ -26,6 +33,7 @@ def ok(name, cond, detail=''):
 
 tag = str(int(time.time()))[-5:]
 WALKS, TRAILS, PATHS = 'zztwalks' + tag, 'zzttrails' + tag, 'zztpaths' + tag
+REF, HUT, HUT2, PIC, PIC2 = 'zztref' + tag, 'zzthut' + tag, 'zztcabin' + tag, 'zztpic' + tag, 'zztphoto' + tag
 WORD = 'Wanderkarte' + ''.join(chr(97 + int(d)) for d in tag)
 NEWWORD = 'Neubau' + ''.join(chr(97 + int(d)) for d in tag)
 post = """([a,b])=>fetch('api.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-U5-Token':window.U5BOOT.token},body:JSON.stringify(b)}).then(r=>r.json())"""
@@ -162,9 +170,42 @@ with sync_playwright() as p:
         msg = toast(PATHS)
         st, loc, _, body = get(PATHS)
         ok('an old address stopped in the Access panel no longer leads anywhere', PATHS in msg and st == 200 and WORD not in body and not loc, [msg, st, loc])
+
+        # ---- 6. references in the text of a page, when the names are not rewritten
+        def create(name, typ, text=None):
+            page.evaluate(post, ['create', {'name': name, 'typ': typ}])
+            if text is not None: open_obj(name); page.wait_for_selector('#code', timeout=15000); page.fill('#code', text); save()
+        def rename_only(old, new):   # the option "Also change the name wherever the object is used" off
+            open_obj(old); page.locator('.menu > button').click(); page.locator('.menu-list button', has_text='Rename').first.click()
+            page.wait_for_selector('.modal #newname', timeout=10000)
+            if page.is_checked('#renamelinks'): page.click('#renamelinks')
+            page.fill('#newname', new); page.locator('.modal button.primary').click(); done(new)
+        def part(name=None):   # what a visitor gets between the two marks of the page
+            body = visitor.get(BASE + '/index.php?c=' + (name or REF) + '&l=de').text(); i = body.find('REFSTART', body.find('<body'))
+            return ' '.join(body[i:body.find('REFEND', i)].split())
+        findings = lambda who=None: [f for f in (page.evaluate("fetch('api.php?a=check',{credentials:'same-origin'}).then(r=>r.json())").get('findings') or []) if f.get('object') in (who or (REF,))]
+        create(HUT, 'p', '# The hut\n\nOpen from May.\n'); create(PIC, 'i')
+        text = f'REFSTART\n\nSee [[{HUT}]] and [[{HUT}|the hut on the hill]].\n\n![[{PIC}]]\n\nREFEND\n'
+        create(REF, 'p', text)
+        before = part()
+        ok('before: the page links to the other page twice and shows the picture', before.count('index.php?c=' + HUT + '&') == 2 and 'the hut on the hill</a>' in before and 'r/' + PIC + '/' in before, before)
+        rename_only(HUT, HUT2); rename_only(PIC, PIC2)
+        after = part()
+        ok('both are renamed without rewriting the names: the text of the page is as it was', (object_(REF).get('fields') or {}).get('content_1', '').strip() == text.strip(), object_(REF).get('fields'))
+        ok('the visitor still gets both links, now straight to the new name, with the words of the page', after.count('index.php?c=' + HUT2 + '&') == 2 and 'index.php?c=' + HUT + '&' not in after and 'the hut on the hill</a>' in after and '[' + HUT not in after, after)
+        ok('and still sees the picture, from the folder of its new name', 'r/' + PIC2 + '/' in after and '[' + PIC + ']' not in after, after)
+        ok('the site check reports nothing lost on that page', not [f for f in findings() if f['kind'] in ('gone', 'missing')], findings())
+        ok('and counts the two renamed objects as used: neither is "Not reachable" or "Not used"', not [f for f in findings((HUT2, PIC2)) if f['kind'] in ('orphan', 'unused')], findings((HUT2, PIC2)))
+        create(HUT, 'p', '# A new hut\n\nBuilt this year.\n')
+        taken = part()
+        ok('a new page under the old name takes the reference over', taken.count('index.php?c=' + HUT + '&') == 2 and 'index.php?c=' + HUT2 + '&' not in taken, taken)
+        page.evaluate(post, ['redirectremove', {'old': PIC}])
+        stopped = part()
+        ok('the old address of the picture is stopped by hand: the visitor reads the name in brackets, as for any name that nothing has', '[' + PIC + ']' in stopped and 'r/' + PIC2 + '/' not in stopped, stopped)
+        ok('and the site check now reports that reference', [f for f in findings() if f['kind'] in ('gone', 'missing') and f.get('target') == PIC], findings())
         ok('no script error in the backend', not errors, errors)
     finally:
-        for n in (WALKS, TRAILS, PATHS):
+        for n in (WALKS, TRAILS, PATHS, REF, HUT, HUT2, PIC, PIC2):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
             try: page.evaluate(post, ['delete', {'name': n}])

@@ -40,7 +40,7 @@ def ok(name, cond, detail=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ' — ' + str(detail)[:600]))
 
 tag = str(int(time.time()))[-5:]
-WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, LA, LB, L1, L2, L3, IA, IB, IP = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag, 'zztrfirst' + tag, 'zztrlater' + tag, 'zztrboth' + tag, 'zztrsame' + tag, 'zztrthird' + tag, 'zztrmoved' + tag, 'zztrstale' + tag, 'zztrfree' + tag, 'zztrelse' + tag, 'zztrla' + tag, 'zztrlb' + tag, 'zztrl1' + tag, 'zztrl2' + tag, 'zztrl3' + tag, 'zztria' + tag, 'zztrib' + tag, 'zztrip' + tag
+WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, LA, LB, L1, L2, L3, IA, IB, IP, WA, WT, WC, WP = 'zztrwalks' + tag, 'zztrtrails' + tag, 'zztrpaths' + tag, 'zztrlinks' + tag, 'zztrother' + tag, '!zztrclub' + tag, 'zztrmaps' + tag, 'zztrsoon' + tag, 'zztrthere' + tag, 'zztraway' + tag, 'zztrnames' + tag, 'zztrfirst' + tag, 'zztrlater' + tag, 'zztrboth' + tag, 'zztrsame' + tag, 'zztrthird' + tag, 'zztrmoved' + tag, 'zztrstale' + tag, 'zztrfree' + tag, 'zztrelse' + tag, 'zztrla' + tag, 'zztrlb' + tag, 'zztrl1' + tag, 'zztrl2' + tag, 'zztrl3' + tag, 'zztria' + tag, 'zztrib' + tag, 'zztrip' + tag, 'zztrwa' + tag, 'zztrwt' + tag, 'zztrwc' + tag, 'zztrwp' + tag
 form_src = """# Walking tour
 :::form
 :::fields
@@ -316,6 +316,31 @@ with sync_playwright() as p:
         if SHOTS: page.locator('.modal').screenshot(path=SHOTS + '/rename-rehearsal-first-pictures.png')
         page.locator('.modal button', has_text='Cancel').click()
 
+        # ---- onto a name and away again without rewriting: what the visitor gets, language by language
+        def part(code):   # what a visitor gets between the two marks of the page
+            body = visitor.get(BASE + '/index.php?c=' + WP + '&l=' + code).text(); i = body.find('WAYSTART', body.find('<body'))
+            return ' '.join(body[i:body.find('WAYEND', i)].split())
+        two = langs[:2]; texts = [f'WAYSTART {l["code"]}\n\n[[{WT}|the picture]]\n\n![[{WT}]]\n\nWAYEND\n' for l in two]
+        save_langs(WP, texts)
+        first = [part(l['code']) for l in two]
+        ok('nothing has the name yet: in each language the visitor reads both references in brackets, with their words',
+           all('[the picture:' + WT + ']' in x and '[' + WT + ']' in x and '<img' not in x for x in first), first)
+        page.evaluate(post, ['create', {'name': WA, 'typ': 'i'}])
+        dialog_for(WA); rehearse(WT); rename_now(WT)
+        onto = [part(l['code']) for l in two]
+        ok('an image is renamed onto the name: in each language both references now show the picture', all(x.count('r/' + WT + '/') >= 2 and '[' not in x.replace('WAYSTART', '') for x in onto), onto)
+        dialog_for(WT); said = rehearse(WC, links=False)
+        ok('renamed away with the names left as they are: the rehearsal says that the page stays as it is and that a picture is still shown, found by the old address',
+           WP in said.get('named', '') and 'found by the old address' in said['named'] and 'a picture or an included page is still shown' in said['named'], said)
+        rename_now(WC)
+        away = [part(l['code']) for l in two]
+        stored = [fields(WP).get('content_' + str(l['slot']), '').strip() for l in two]
+        ok('after that rename the text of the page is, in each language, what was typed at first', stored == [t.strip() for t in texts], stored)
+        ok('and the visitor still sees the picture twice in each language, from the folder of its new name', all(x.count('r/' + WC + '/') >= 2 and 'r/' + WT + '/' not in x and '[' + WT not in x for x in away), away)
+        page.evaluate(post, ['redirectremove', {'old': WT}])
+        back = [part(l['code']) for l in two]
+        ok('the old address is stopped: in each language the visitor reads again exactly what stood there before the image had the name, the words of the reference included', back == first, [back, first])
+
         # ---- a rehearsal gone stale by a number: a visitor answers the form while the dialog is open
         answer = lambda person: visitor.post(BASE + '/formsave.php?n=' + STALE + '&l=en', data=urlencode({'thanks': 'thanks', 'in2my': 'off', 'em2cu': 'off', 'em2me': 'off', 'person_mandatory': person}),
                                              headers={'Referer': BASE + '/index.php?c=' + STALE + '&l=en', 'Content-Type': 'application/x-www-form-urlencoded'})
@@ -346,10 +371,10 @@ with sync_playwright() as p:
         for n in (WALKS, TRAILS, PATHS):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (THERE, AWAY, FIRST, LATER, THIRD, BOTH, MOVED, FREE, STALE, LA, LB, IA, IB):
+        for n in (THERE, AWAY, FIRST, LATER, THIRD, BOTH, MOVED, FREE, STALE, LA, LB, IA, IB, WA, WT, WC):
             try: page.evaluate(post, ['redirectremove', {'old': n}])
             except Exception: pass
-        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, LA, LB, L1, L2, L3, IA, IB, IP, 'zztrclub' + tag):
+        for n in (WALKS, TRAILS, PATHS, LINKS, OTHER, MEMBERS, MAPS, SOON, THERE, AWAY, NAMES, FIRST, LATER, BOTH, SAME, THIRD, MOVED, STALE, FREE, ELSE, LA, LB, L1, L2, L3, IA, IB, IP, WA, WT, WC, WP, 'zztrclub' + tag):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         browser.close()
