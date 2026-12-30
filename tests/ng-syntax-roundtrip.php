@@ -169,6 +169,7 @@ $typed = [
     'a line that is not a field leaves the block as text' => [":::fields\nName*: text\njust some words\n:::", ":::fields\nName*: text\njust some words\n:::"],
     'an unknown part of a record command'      => ['{{dat form="orders" colour="red"}}', '{{dat form="orders" colour="red"}}'],
     'a form that lets its chart be shown'      => [":::fields\nchart: public\nSession: select Morning | Afternoon\n:::", null],
+    'choices with a value to store'            => [":::fields\nSession: select Morning => am | Afternoon => pm | Either\nMeal: radio Fish => fish | No meal\n:::", null],
     'chart options in another order'           => ['{{chart from="5" fields="slot" form="walks"}}', '[h:]<!--u5ng-chart|walks|fields=slot;from=5-->[:h]'],
     'a chart from the first answer on'         => ['{{chart form="walks" from="1"}}', '[h:]<!--u5ng-chart|walks|-->[:h]'],
     'a chart without a form is text'           => ['{{chart fields="slot"}}', '{{chart fields="slot"}}'],
@@ -185,6 +186,8 @@ foreach ($typed as $what => [$ng, $classic]) {
     $got = $c->toClassic($ng);
     if ($classic === null && $what === 'counted text') $check(str_contains($got, '<textarea id="u5f-abstract_mandatory" name="abstract_mandatory" rows="8" data-min="500" data-max="2500"') && str_contains($got, 'name="abstractlength_mandatory" id="u5f-abstract_mandatory-ok"')
         && !preg_match('/[\[\]]/', substr($got, 4, -4)), $what, $got);
+    elseif ($classic === null && $what === 'choices with a value to store') $check(str_contains($got, '<option value="am">Morning</option><option value="pm">Afternoon</option><option>Either</option>')
+        && str_contains($got, '<input type="radio" name="meal" value="fish" /> Fish</label>') && str_contains($got, 'value="No meal" /> No meal</label>') && !str_contains($got, '=&gt;'), $what, $got);
     elseif ($classic === null && $what === 'a form that lets its chart be shown') $check(str_starts_with($got, "[h:]\n<!-- ALLOW_CHART_PUBLICATION -->\n<label") && str_contains($got, '<option>Morning</option>'), $what, $got);
     elseif ($classic === null) $check(str_starts_with($got, '[h:]<button type="button" class="u5expandall"') && str_contains($got, 'data-open="Open all" data-shut="Close all"') && str_ends_with($got, '>Open all</button>[:h]'), $what, $got);
     else $check($got === $classic, $what, $got);

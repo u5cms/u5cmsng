@@ -15,7 +15,9 @@ command in several ways, and a visitor without a session reads them:
   says why;
 - after the form is renamed, the chart follows it;
 - for a form written in HTML with radio buttons and a list, in two languages: the questions
-  and choices in the words of the visitor's language, with the same counts.
+  and choices in the words of the visitor's language, with the same counts;
+- the same for a form written with fields, whose choices carry a value ("Morning => am"):
+  answered in both languages through the form itself, counted as one.
 
 Last, the same page on a narrow screen, and a rule of the site's own stylesheet against the
 chart's built-in look.
@@ -65,7 +67,7 @@ def charts_of(html):
     p = Charts(); p.feed(html); return p.charts
 
 tag = str(int(time.time()))[-5:]
-FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED, LUNCH, TWO = ('zztcp' + x + tag for x in ('form', 'closed', 'all', 'some', 'shut', 'none', 'moved', 'lunch', 'two'))
+FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED, LUNCH, TWO, TOUR, TOURS = ('zztcp' + x + tag for x in ('form', 'closed', 'all', 'some', 'shut', 'none', 'moved', 'lunch', 'two', 'tour', 'tours'))
 form_src = """# Workshop evaluation
 :::form
 :::fields
@@ -184,6 +186,24 @@ with sync_playwright() as p:
             ok('the same page in the second language of the site: the questions and choices in the words of that language, the same counts',
                len(seen[1]) == 1 and got(seen[1]) == rows(words[1]), [got(seen[1]), rows(words[1])])
 
+        # ---- a form written with fields in two languages: each choice carries the value that is stored
+        if len(langs) > 1:
+            tour = lambda q1, hill, lake, q2, am, pm, send: (f'# Tour\n:::form\n:::fields\nthanks = thanks\nmail: none\nchart: public\n{q1}*: radio {hill} => hill | {lake} => lake as tour\n'
+                f'{q2}*: select {am} => am | {pm} => pm as slot\n{send}: submit\n:::\n:::\n')
+            tw = [('Which tour?', 'Hill', 'Lake', 'When?', 'Morning', 'Afternoon', 'Send'), ('Welche Tour?', 'Berg', 'See', 'Wann?', 'Vormittag', 'Nachmittag', 'Senden')]
+            save_langs(TOUR, [tour(*w) for w in tw])
+            save_langs(TOURS, [f'# Tours, counted\n\n{{{{chart form="{TOUR}"}}}}\n'] * 2)
+            for k, (place, slot) in ((0, ('hill', 'am')), (0, ('hill', 'pm')), (1, ('hill', 'am')), (1, ('lake', 'am'))):     # two answers in each language, through the form itself
+                ap.goto(BASE + '/index.php?c=' + TOUR + '&l=' + langs[k]['code']); ap.wait_for_selector('form[name=u5form]', timeout=15000)
+                ap.check('input[name=tour_mandatory][value=' + place + ']'); ap.select_option('[name=slot_mandatory]', value=slot)
+                ap.click('form[name=u5form] input[type=submit]'); ap.wait_for_url('**c=thanks**', timeout=20000)
+            stored = sorted((r['fields'].get('tour_mandatory'), r['fields'].get('slot_mandatory')) for r in page.evaluate(get, 'records&form=' + TOUR).get('records', []))
+            ok('a form written with fields in two languages, each choice with its value: four answers, two in each language, are stored by value', stored == [('hill', 'am'), ('hill', 'am'), ('hill', 'pm'), ('lake', 'am')], stored)
+            seen = [charts_of(anon.request.get(BASE + '/index.php?c=' + TOURS + '&l=' + l['code']).text()) for l in langs[:2]]
+            rows = lambda w: [[w[0], [[w[1], '3', '75%', '75'], [w[2], '1', '25%', '25']]], [w[3], [[w[4], '3', '75%', '75'], [w[5], '1', '25%', '25']]]]
+            ok('its chart counts the four as one set and words them in the language of the visitor, in both languages',
+               got(seen[0]) == rows(tw[0]) and got(seen[1]) == rows(tw[1]) and seen[0][0]['records'] == '4', [got(seen[0]), got(seen[1])])
+
         # ---- as a visitor sees it: wide, narrow, and against a rule of the site
         ap.goto(BASE + '/index.php?c=' + ALL + '&l=en'); ap.wait_for_selector('.u5chart table', timeout=15000)
         bars = ap.eval_on_selector_all('.u5chart table[data-field=session_mandatory] .u5chartb span', "l => l.map(x => { var c = getComputedStyle(x.parentElement); return Math.round(100 * x.getBoundingClientRect().width / (x.parentElement.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight))); })")
@@ -198,11 +218,11 @@ with sync_playwright() as p:
         if SHOTS: ap.locator('.u5chart').screenshot(path=SHOTS + '/chart-page-narrow.png')
         ok('no script error in the backend', not errors, errors)
     finally:
-        for n in (FORM, CLOSED, MOVED, LUNCH):
+        for n in (FORM, CLOSED, MOVED, LUNCH, TOUR):
             try:
                 for r in (page.evaluate(get, 'records&form=' + n).get('records') or []): page.evaluate(post, ['record', {'id': r['id'], 'status': 9}])
             except Exception: pass
-        for n in (FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED, LUNCH, TWO):
+        for n in (FORM, CLOSED, ALL, SOME, SHUT, NONE, MOVED, LUNCH, TWO, TOUR, TOURS):
             try: page.evaluate(post, ['delete', {'name': n}])
             except Exception: pass
         if notation0 != 'ng':

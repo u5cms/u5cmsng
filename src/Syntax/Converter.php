@@ -784,7 +784,7 @@ final class Converter
      *   Label*: type options as name     a field; * makes it mandatory; "as name" sets the field name (default: the label in small letters)
      *   name = value                     a hidden field
      * Types: text, email, number 1..10, date 2026-01-01..2026-12-31, textarea 500..2500 (counted, with a counter),
-     * select a | b, radio a | b, checkbox, upload, upload public, captcha (answer 99; captcha 98 asks for 98), submit.
+     * select a | b, radio a | b (a choice as "words => value" stores the value), checkbox, upload, upload public, captcha (answer 99; captcha 98 asks for 98), submit.
      * Returns the HTML, or null if a line is not a field (the block then stays text, so the mistake shows).
      */
     /**
@@ -876,6 +876,11 @@ final class Converter
             $id = 'u5f-' . $name;
             $lab = '<label for="' . $id . '">' . $h($label) . ($star ? '*' : '') . '</label>';
             $choices = array_values(array_filter(array_map('trim', explode('|', $options)), static fn($x) => $x !== ''));
+            // "Morning => am": the words a visitor reads, and the value that is stored. The value is the same in every language of
+            // the form, so answers given in different languages count as one choice.
+            $worded = static function (string $c): array {
+                return preg_match('/^(.*\S)\s*=>\s*([A-Za-z0-9][A-Za-z0-9_-]{0,39})$/', $c, $v) ? [$v[1], $v[2]] : [$c, null];
+            };
             switch ($type) {
                 case 'textarea':
                     if ($from === '' && $to === '') { $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="5"' . $keep . '></textarea>'; break; }
@@ -907,12 +912,12 @@ final class Converter
                     break;
                 case 'select':
                     if (!$choices) return null;
-                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"' . $keep . '><option value=""></option>' . implode('', array_map(static fn($c) => '<option>' . $h($c) . '</option>', $choices)) . '</select>';
+                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"' . $keep . '><option value=""></option>' . implode('', array_map(static function ($c) use ($h, $worded) { [$words, $value] = $worded($c); return '<option' . ($value !== null ? ' value="' . $value . '"' : '') . '>' . $h($words) . '</option>'; }, $choices)) . '</select>';
                     break;
                 case 'radio':
                     if (!$choices) return null;
                     $out[] = '<label id="' . $id . '-label">' . $h($label) . ($star ? '*' : '') . '</label><span class="u5choices" role="radiogroup" aria-labelledby="' . $id . '-label">'
-                        . implode(' ', array_map(static fn($c) => '<label><input type="radio" name="' . $name . '" value="' . $h($c) . '" /> ' . $h($c) . '</label>', $choices)) . '</span>';
+                        . implode(' ', array_map(static function ($c) use ($h, $worded, $name) { [$words, $value] = $worded($c); return '<label><input type="radio" name="' . $name . '" value="' . ($value ?? $h($c)) . '" /> ' . $h($words) . '</label>'; }, $choices)) . '</span>';
                     break;
                 case 'checkbox':
                     $value = $h($options !== '' ? $options : 'yes');
