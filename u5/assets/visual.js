@@ -24,6 +24,7 @@
 
   function chipLabel(src) {
     var m;
+    if ((m = /^\[h:\]<!--u5ng-chart\|([^|]*)\|/.exec(src))) return 'chart · ' + m[1];
     if (/^\[h:\]/.test(src)) {
       var lines = src.split('\n').length;
       return (/<\?php|<\?=/.test(src) ? 'PHP' : 'HTML') + ' · ' + lines + (lines === 1 ? ' line' : ' lines');

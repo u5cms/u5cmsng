@@ -142,6 +142,13 @@ A text has two forms. The NG text in `u5ng_source` is what authors write and rea
 | An old text version is opened | Versions are kept compiled and are shown in the notation of the editor. |
 | An administrator chooses **Edit in the classic notation** | The editor shows and saves the compiled form. Nothing is converted; the choice can be reversed at any time. |
 
+A few things exist in the NG notation only. Their compiled form is an HTML section with a mark that the NG renderer reads and that every other reader passes over:
+
+| Written | Compiled | Read by the renderer as |
+|---|---|---|
+| `:::comment` and `:comment[…]` | `[h:]<!--u5ng-comment:…-->[:h]` | nothing: a note for editors reaches no visitor |
+| `{{chart form="walks" fields="slot" status="4" from="5"}}` | `[h:]<!--u5ng-chart\|walks\|fields=slot;status=4;from=5-->[:h]` | the chart of the form's answers. The name stands between two bars, where Rename finds it, as in a record command. Only this one way of writing the mark is read back as a chart command; any other stays the HTML it is |
+
 This order of things is deliberate. As long as a component reads the compiled form, that form has to exist; each component that learns to read the NG text directly is one reader less, and when none is left the compiled form can go.
 
 ## Where the classic notation remains
