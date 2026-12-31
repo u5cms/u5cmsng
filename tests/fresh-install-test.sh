@@ -10,7 +10,11 @@
 set -u
 ZIP="$(realpath "$1")"; SEED="${2:-u5standard.sql}"
 DBUSER="${U5CMS_TEST_USER:-root}"; DBPASS="${U5CMS_TEST_PASSWORD:-}"
-WORK="$(mktemp -d)"; DB="u5fresh_$$"; PORT=$((20000 + RANDOM % 20000)); B="http://127.0.0.1:$PORT"
+WORK="$(mktemp -d)"; DB="u5fresh_$$"
+# A port that is free now, and below 32768: from there on a system hands ports out for outgoing connections,
+# and a server that finds its port taken by one of them fails to start.
+for _ in $(seq 1 50); do PORT=$((20000 + RANDOM % 10000)); (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null || break; done
+B="http://127.0.0.1:$PORT"
 sql() { mariadb -N -u"$DBUSER" ${DBPASS:+-p"$DBPASS"} -h127.0.0.1 "$@"; }
 cleanup() { [ -n "${PID:-}" ] && kill "$PID" 2>/dev/null; sql -e "DROP DATABASE IF EXISTS $DB" 2>/dev/null; rm -rf "$WORK"; }
 fail() { echo "FAIL: $*"; cleanup; exit 1; }
