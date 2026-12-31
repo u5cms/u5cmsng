@@ -90,7 +90,7 @@ The file goes to the upload handler of the classic backend, so one set of rules 
 
 **More › Copy…** makes a second object with the same texts, settings and files under a new name and opens it. References stay with the original.
 
-Old addresses keep working: bookmarks and links with the old name lead to the renamed page in one step, and **Access** lists them. [Rename an object: old addresses](rename.md#old-addresses)
+Old addresses keep working: bookmarks and links with the old name lead to the renamed page in one step, and **Access** lists them. [Rename an object: old addresses](rename.md#old-addresses) While you type the new name, the dialog rehearses the rename: which pages will be rewritten, how many records move, where bookmarks will lead, and what would be refused. [Rehearse a rename](rename.md#rehearse-a-rename)
 
 The text of a renamed or copied page is the text that was typed, notes for editors included. The work itself is the classic Rename, with its record of the steps; [Rename an object](rename.md) lists what follows the new name and the two settings. A rename that stops halfway is listed in **System** and [continued there](rename.md#if-a-rename-stops-halfway).
 
@@ -181,9 +181,12 @@ Choose **Site check**. NG reads every object once and lists what a visitor or an
 | error | **References to nothing** | A text in the NG notation refers with `[[name]]` or `![[name]]` to an object that does not exist. Visitors see the name in brackets. |
 | error | **Navigation without page** | A navigation entry names a page that does not exist. |
 | error | **No file** | An image, document or media object has no uploaded file. |
+| error | **Forms that send to nowhere** | A form on the page sends its answers, by an address written by hand (`formsave.php?n=name`), to a name that no page has. The answers are refused. |
 | error | **No homepage** | No object is marked as the homepage. |
 | warning | **Links to offline pages**, **Navigation to offline pages** | A public page or the navigation leads to a page that is offline or archived. Including an offline page is normal and is not reported. |
 | warning | **No alternative text** | A picture is used on a page and has no title; its title is its alternative text. |
+| warning | **Forms that send to an old name** | A form on the page sends its answers to an old name of a renamed page. They arrive while the old address lasts; the finding names the page as it is called now. |
+| warning | **Forms that send to a replaced page** | A form on the page sends its answers to a name that another page has taken since the page that had it was renamed. The finding names the page that had the name, so that the editor can decide which form the answers belong to. |
 | note | **Language missing** | A reachable page has no text in one of the site's languages; visitors there read another language. |
 | note | **No title** | A page in the navigation has no title for the browser tab and search results. |
 | note | **Not reachable** | A public page is neither in the navigation nor mentioned by any other object. |

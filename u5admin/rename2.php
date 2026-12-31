@@ -37,7 +37,10 @@ try {
         if (!$u5RenameAdmin && $cssRqHIADRI!='no') {http_response_code(403);require('accadmin.inc.php');http_response_code(200);}
         u5CodeAssetsRename(dirname(__DIR__),$old,$new,$updateLinks);
     } else {
-        $u5RenamePlan=u5ResourceRename(dirname(__DIR__),$old,$new,u5RenameOptions($updateLinks));
+        $u5RenameOptions=u5RenameOptions($updateLinks);
+        // u5CMS NG: the mark of the rehearsal the editor saw; the rename begins only if it still holds.
+        if (isset($_POST['rehearsed']) && is_string($_POST['rehearsed']) && preg_match('/^[0-9a-f]{40}$/D',$_POST['rehearsed'])) $u5RenameOptions['rehearsed']=$_POST['rehearsed'];
+        $u5RenamePlan=u5ResourceRename(dirname(__DIR__),$old,$new,$u5RenameOptions);
     }
     trxlog('rename '.$old.' '.$new);
 } catch (Throwable $error) {

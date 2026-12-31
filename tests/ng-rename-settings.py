@@ -94,6 +94,8 @@ with sync_playwright() as p:
         for name in made:
             for r in (page.evaluate(get, 'records&form=' + name).get('records') or []): page.evaluate(post, ['record', {'id': r['id'], 'status': 9}])
             page.evaluate(post, ['delete', {'name': name}])
+            try: page.evaluate(post, ['redirectremove', {'old': name}])   # the old address of a test object goes with it
+            except Exception: pass
         if notation0 != 'ng': page.evaluate(post, ['notation', {'to': notation0}])
     ok('config.php is as it was', open(CONFIG, encoding='latin-1').read() == original)
     ok('no script error', not errors, errors[:3])

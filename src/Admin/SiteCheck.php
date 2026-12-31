@@ -20,8 +20,8 @@ final class SiteCheck
 {
     /** Kinds in the order of the report; the level is fixed per kind. */
     public const KINDS = [
-        'nohome' => 'error', 'gone' => 'error', 'missing' => 'error', 'navgone' => 'error', 'nofile' => 'error',
-        'offline' => 'warning', 'navoffline' => 'warning', 'noalt' => 'warning',
+        'nohome' => 'error', 'gone' => 'error', 'missing' => 'error', 'navgone' => 'error', 'nofile' => 'error', 'formgone' => 'error',
+        'offline' => 'warning', 'navoffline' => 'warning', 'noalt' => 'warning', 'formold' => 'warning', 'formtaken' => 'warning',
         'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'info', 'unused' => 'info', 'classicpart' => 'info',
     ];
 
@@ -225,6 +225,31 @@ final class SiteCheck
             }
         }
         if (!$home) $add('nohome', '');
+
+        // ---- forms that send their answers to another page, by an address written by hand (formsave.php?n=name).
+        // The name can have moved on: the list of renames (u5admin/redirects.inc.php) says where its page went.
+        $moved = [];                                       // old name => [the name its object has now, the old address still leads there]
+        try {
+            foreach ($db->all('SELECT old, target, retired FROM u5ng_redirect ORDER BY id') as $rr) {
+                if ($rr['old'] !== $rr['target']) $moved[(string)$rr['old']] = [(string)$rr['target'], (int)$rr['retired'] === 0];
+            }
+        } catch (\Throwable $e) { /* no table yet: no rename since the update */ }
+        foreach ($rows as $r) {
+            if ($r['typ'] === 'c' || !$live($r)) continue;
+            $name = (string)$r['name'];
+            foreach ($slots as $i) {
+                if (!preg_match_all('~formsave\.php\?n=(!?[a-z0-9]+)~i', $text($r, $i), $fm)) continue;
+                foreach (array_unique($fm[1]) as $to) {
+                    if ($to === $name) continue;
+                    $ref = 'formsave.php?n=' . $to;
+                    $now = $moved[$to] ?? null;                 // where the object that had this name is today
+                    if (!isset($by[$to])) {
+                        if ($now && $now[1] && isset($by[$now[0]])) $add('formold', $name, $codes[$i], $ref, $now[0]);
+                        else $add('formgone', $name, $codes[$i], $ref, $to);
+                    } elseif ($now && isset($by[$now[0]])) $add('formtaken', $name, $codes[$i], $ref, $now[0]);
+                }
+            }
+        }
 
         // ---- texts that keep a part in the classic notation
         if (\U5\Syntax\Source::on($app)) {
