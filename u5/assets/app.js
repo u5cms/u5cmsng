@@ -93,6 +93,11 @@
   L.en.ck_chartshut = 'Chart not allowed'; L.en.ckt_chartshut = '{ref} is to show the answers of «{target}», but that form does not say “chart: public”. Visitors see nothing there.';
   L.de.ck_chartgone = 'Diagramm ohne Formular'; L.de.ckt_chartgone = '{ref} soll die Antworten von «{target}» zeigen, das es nicht gibt. Besucher sehen dort nichts.';
   L.de.ck_chartshut = 'Diagramm nicht erlaubt'; L.de.ckt_chartshut = '{ref} soll die Antworten von «{target}» zeigen, aber dieses Formular sagt nicht «chart: public». Besucher sehen dort nichts.';
+  // The site check for references that work by an old address; again on lines of their own.
+  L.en.ck_refwaits = 'Reference waits for a new page'; L.en.ckt_refwaits = '{ref} names a new page that is still offline. Until it is public, visitors get «{target}» there, which had the name before; from then on, the new page.';
+  L.en.ck_refold = 'Reference by an old address'; L.en.ckt_refold = '{ref} uses a name that its object has left. Visitors get «{target}» there. Write the new name when convenient.';
+  L.de.ck_refwaits = 'Verweis wartet auf eine neue Seite'; L.de.ckt_refwaits = '{ref} nennt eine neue Seite, die noch offline ist. Bis sie öffentlich ist, erhalten Besucher dort «{target}», das den Namen vorher hatte; danach die neue Seite.';
+  L.de.ck_refold = 'Verweis über eine alte Adresse'; L.de.ckt_refold = '{ref} verwendet einen Namen, den sein Objekt verlassen hat. Besucher erhalten dort «{target}». Bei Gelegenheit den neuen Namen schreiben.';
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var uiLang = store('u5ng.lang') || ((navigator.language || 'en').slice(0, 2) === 'de' ? 'de' : 'en');
   function t(k, vars) { var s = (L[uiLang] && L[uiLang][k]) || L.en[k] || k; if (vars) Object.keys(vars).forEach(function (x) { s = s.replace('{' + x + '}', function () { return vars[x]; }); }); return s; }

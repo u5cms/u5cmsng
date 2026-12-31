@@ -43,18 +43,23 @@ final class Redirects
     /** Every old address in force and the name it leads to, read once per request. */
     public static function map(App $app): array
     {
-        static $map = null;
-        if ($map !== null) return $map;
-        $map = [];
+        if (self::$map !== null) return self::$map;
+        self::$map = [];
         try {
-            foreach ($app->db()->all('SELECT old, target FROM u5ng_redirect WHERE retired=0 ORDER BY id') as $r) $map[(string)$r['old']] = (string)$r['target'];   // the latest rename of a name wins
+            foreach ($app->db()->all('SELECT old, target FROM u5ng_redirect WHERE retired=0 ORDER BY id') as $r) self::$map[(string)$r['old']] = (string)$r['target'];   // the latest rename of a name wins
         } catch (\Throwable $e) {}   // no table yet: no rename since the update
-        return $map;
+        return self::$map;
     }
 
+    private static ?array $map = null;
+
+    /** Read the old addresses anew: for a process that changes them and goes on, such as a test. */
+    public static function forget(): void { self::$map = null; }
+
     /**
-     * For a reference in a text to $name, which no object has: the object that left that name, where it is now, or null.
-     * Asked only after the name itself was looked up and nothing found, so an object under the name, offline or not, always wins.
+     * For a reference in a text to $name: the object that left that name, where it is now, or null.
+     * Asked only when nothing has the name, or when a new page under it is still offline (a link to it; see Markup), so a
+     * public object under the name always wins, as it does for a bookmark.
      */
     public static function moved(App $app, string $name): ?array
     {

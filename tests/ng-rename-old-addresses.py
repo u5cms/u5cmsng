@@ -15,9 +15,11 @@ over. An old address is stopped in the Access panel.
 Last, references in the text of a page. A page links to another page and shows a picture; both
 are renamed with "Also change the name wherever the object is used" switched off. The text of
 the page is as it was, and the visitor still gets the link and the picture, found by their old
-addresses; the site check reports nothing lost. A new page under the old name takes the
-reference over, and an old address stopped by hand leaves the name in brackets, as for any
-name that nothing has.
+addresses; the site check reports nothing lost, and notes each such reference so that it can
+be tidied. A new page under the old name starts offline: until it is public the visitor gets
+what he got before, and the site check warns that the reference waits for the new page; made
+public, the new page takes the reference. An old address stopped by hand leaves the name in
+brackets, as for any name that nothing has.
 Works only with its own zzt… pages, and removes them at the end. Needs Playwright (Chromium).
 """
 import sys, time
@@ -196,9 +198,27 @@ with sync_playwright() as p:
         ok('and still sees the picture, from the folder of its new name', 'r/' + PIC2 + '/' in after and '[' + PIC + ']' not in after, after)
         ok('the site check reports nothing lost on that page', not [f for f in findings() if f['kind'] in ('gone', 'missing')], findings())
         ok('and counts the two renamed objects as used: neither is "Not reachable" or "Not used"', not [f for f in findings((HUT2, PIC2)) if f['kind'] in ('orphan', 'unused')], findings((HUT2, PIC2)))
+        notes = sorted((f['kind'], f.get('target')) for f in findings() if f['kind'].startswith('ref'))
+        ok('it notes each of the three references as one by an old address, with the object that visitors get there', notes == [('refold', HUT2), ('refold', HUT2), ('refold', PIC2)], findings())
         create(HUT, 'p', '# A new hut\n\nBuilt this year.\n')
+        waiting = part()
+        ok('a new page is made under the old name and starts offline: the visitor of the referring page gets what he got before, both links straight to the renamed page',
+           object_(HUT).get('hidden') == 1 and waiting == after, [object_(HUT).get('hidden'), waiting])
+        mine = findings((REF, HUT2))
+        ok('the site check warns that the two links wait for the new page and names what visitors get until then; it does not call the links offline, nor the renamed page unreachable',
+           sorted((f['kind'], f.get('target')) for f in mine if f['kind'] in ('refwaits', 'offline') or (f['kind'] == 'orphan' and f['object'] == HUT2)) == [('refwaits', HUT2), ('refwaits', HUT2)], mine)
+        page.goto(BASE + '/u5/'); page.wait_for_selector('.objects li.on', timeout=15000); page.click('.views button:nth-child(3)'); page.wait_for_selector('#cktable', timeout=60000)
+        told = [' '.join(x.split()) for x in page.locator('#cktable tr[data-kind=refwaits]').all_inner_texts() if REF in x]
+        ok('in the backend each of the two findings reads as a sentence with the reference, and with the page that visitors get until the new one is public',
+           len(told) == 2 and all('Reference waits for a new page' in x and 'names a new page that is still offline. Until it is public, visitors get «' + HUT2 + '» there' in x for x in told)
+           and any('[[' + HUT + '|the hut on the hill]]' in x for x in told) and '{' not in ''.join(told), told)
+        tidy = [' '.join(x.split()) for x in page.locator('#cktable tr[data-kind=refold]').all_inner_texts() if REF in x]
+        ok('and the note for the picture says that its name was left and what visitors get there', len(tidy) == 1 and 'Reference by an old address' in tidy[0] and 'uses a name that its object has left. Visitors get «' + PIC2 + '» there.' in tidy[0] and '![[' + PIC + ']]' in tidy[0] and '{' not in tidy[0], tidy)
+        if SHOTS: page.locator('#cktable').screenshot(path=SHOTS + '/sitecheck-old-addresses.png')
+        open_obj(HUT); page.locator('button', has_text='Access').first.click(); page.wait_for_selector('#fwdnote', timeout=10000); page.select_option('.form select', '0'); save()
         taken = part()
-        ok('a new page under the old name takes the reference over', taken.count('index.php?c=' + HUT + '&') == 2 and 'index.php?c=' + HUT2 + '&' not in taken, taken)
+        ok('the new page is made public: it takes the reference, and both links lead to it', taken.count('index.php?c=' + HUT + '&') == 2 and 'index.php?c=' + HUT2 + '&' not in taken, taken)
+        ok('the site check has no more to say about those two links', not [f for f in findings() if f['kind'] in ('refwaits', 'offline', 'gone', 'missing') or (f['kind'] == 'refold' and f.get('target') == HUT2)], findings())
         page.evaluate(post, ['redirectremove', {'old': PIC}])
         stopped = part()
         ok('the old address of the picture is stopped by hand: the visitor reads the name in brackets, as for any name that nothing has', '[' + PIC + ']' in stopped and 'r/' + PIC2 + '/' not in stopped, stopped)

@@ -79,7 +79,11 @@ final class Markup
             $query = isset($nq[1]) && $nq[1] !== '' ? '&' . $nq[1] : '';
             $human = str_replace([']', '['], '', implode(':', explode(':', $piece, -1)));
             if ($name === '') continue;
-            $row = $site->resource($name) ?? \U5\Redirects::moved($this->app, $name);     // an object renamed away from this name is found by its old address
+            $row = $site->resource($name);
+            // An object renamed away from this name is found by its old address: when nothing has the name, and also while a new
+            // page under it is still offline, as for a bookmark. An offline page that is included (not linked) is the normal case
+            // and always its own.
+            if (!$row || ($human !== '$$$' && ($row['typ'] ?? '') === 'p' && (int)($row['hidden'] ?? 0) >= 1)) $row = \U5\Redirects::moved($this->app, $name) ?? $row;
             if (!$row) continue;
             $out = Objects::render($this, $row, $piece, $human, $query, $i);
             if ($out !== null) $pieces[$i] = $out;

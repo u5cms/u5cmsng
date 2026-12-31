@@ -29,7 +29,13 @@ final class SiteCheck
     public const CHART_KINDS = ['chartgone' => 'error', 'chartshut' => 'warning'];
 
     /** Every kind with its level. */
-    public static function kinds(): array { return self::KINDS + self::CHART_KINDS; }
+    public static function kinds(): array { return self::KINDS + self::CHART_KINDS + self::ADDRESS_KINDS; }
+
+    /**
+     * Kinds for references that work by an old address (src/Redirects.php): the object was renamed and the text still says the
+     * old name. refwaits: a new page under that name is offline, and will take the reference when it is made public.
+     */
+    public const ADDRESS_KINDS = ['refwaits' => 'warning', 'refold' => 'info'];
 
     public static function run(App $app): array
     {
@@ -61,6 +67,7 @@ final class SiteCheck
         }
 
         $find = [];
+        $written = [];     // findings whose place was read from a text in the NG notation, by the key of the finding
         $add = static function (string $kind, string $object, string $lang = '', string $ref = '', string $target = '') use (&$find, $by) {
             $key = $kind . '|' . $object . '|' . $lang . '|' . $ref;
             if (isset($find[$key])) return;
@@ -82,7 +89,8 @@ final class SiteCheck
                 foreach (array_unique($m[0]) as $word) {
                     foreach ([$word, ltrim($word, '!')] as $w) {
                         if ($w !== (string)$r['name'] && isset($by[$w])) $mentions[$w][(string)$r['name']] = true;
-                        elseif (!isset($by[$w]) && isset($by[$to = \U5\Redirects::map($app)[$w] ?? '']) && $to !== (string)$r['name']) $mentions[$to][(string)$r['name']] = true;   // named by its old address
+                        // named by its old address: while nothing has that name, or a new page under it is still offline
+                        if ((!isset($by[$w]) || (int)$by[$w]['hidden'] >= 1) && isset($by[$to = \U5\Redirects::map($app)[$w] ?? '']) && $to !== (string)$r['name']) $mentions[$to][(string)$r['name']] = true;
                     }
                 }
             }
@@ -113,7 +121,11 @@ final class SiteCheck
                     foreach ($wm[0] as $k => $ref) {
                         $target = explode('?', trim($wm[1][$k]), 2)[0];
                         if ($target === '' || isset($by[$target])) continue;
-                        if (isset($by[\U5\Redirects::map($app)[$target] ?? ''])) continue;     // found by its old address: the object was renamed, the reference still draws it
+                        if (isset($by[$was = \U5\Redirects::map($app)[$target] ?? ''])) {     // found by its old address: nothing lost, the reference draws the object where it is now
+                            $add('refold', $name, $codes[$i], $ref, $was); $told[$name . '|' . $codes[$i] . '|' . $target] = true;
+                            $written['refold|' . $name . '|' . $codes[$i] . '|' . $ref] = true;     // already in the editor's words
+                            continue;
+                        }
                         $add(isset($gone[$target]) ? 'gone' : 'missing', $name, $codes[$i], $ref, $target);
                         $told[$name . '|' . $codes[$i] . '|' . $target] = true;
                     }
@@ -161,9 +173,13 @@ final class SiteCheck
                     if (isset($by[$target])) {
                         $to = $by[$target];
                         // A link to a page visitors may not open; inclusions ([$$$:name]) of offline pages are the normal case.
-                        if ($to['typ'] === 'p' && $human !== '$$$' && $public($r) && ((int)$to['hidden'] === 1 || !$live($to))) $add('offline', $name, $codes[$i], $piece, $target);
+                        $was = \U5\Redirects::map($app)[$target] ?? '';     // the object that left this name, if its old address is in force
+                        if ($to['typ'] === 'p' && $human !== '$$$' && (int)$to['hidden'] >= 1 && isset($by[$was])) $add('refwaits', $name, $codes[$i], $piece, $was);
+                        elseif ($to['typ'] === 'p' && $human !== '$$$' && $public($r) && ((int)$to['hidden'] === 1 || !$live($to))) $add('offline', $name, $codes[$i], $piece, $target);
                         if ($to['typ'] === 'i' && !isset($imagesOnPages[$target][$i])) $imagesOnPages[$target][$i] = $name;
-                    } elseif (isset($gone[$target]) && !isset($told[$name . '|' . $codes[$i] . '|' . $target]) && !isset($by[\U5\Redirects::map($app)[$target] ?? ''])) {
+                    } elseif (isset($by[$was = \U5\Redirects::map($app)[$target] ?? ''])) {
+                        if (!isset($told[$name . '|' . $codes[$i] . '|' . $target])) $add('refold', $name, $codes[$i], $piece, $was);     // nothing lost: the reference draws the object where it is now
+                    } elseif (isset($gone[$target]) && !isset($told[$name . '|' . $codes[$i] . '|' . $target])) {
                         $add('gone', $name, $codes[$i], $piece, $target);
                     }
                 }
@@ -220,7 +236,7 @@ final class SiteCheck
         // In the NG notation, a place found in the compiled text is shown as the editor shows it.
         if ($ngOn) {
             foreach ($find as $key => $f) {
-                if ($f['ref'] !== '' && in_array($f['kind'], ['offline', 'navgone', 'navoffline'], true)) $find[$key]['ref'] = $conv->toNg($f['ref']);
+                if ($f['ref'] !== '' && in_array($f['kind'], ['offline', 'navgone', 'navoffline', 'refwaits', 'refold'], true) && !isset($written[$key])) $find[$key]['ref'] = $conv->toNg($f['ref']);
                 elseif ($f['kind'] === 'gone' && $f['ref'] !== '' && !str_contains($f['ref'], '[[')) $find[$key]['ref'] = $conv->toNg($f['ref']);
             }
         }
@@ -245,6 +261,9 @@ final class SiteCheck
             $target = explode('?', $m[2], 2)[0];
             if ($target === '' || preg_match('~^(https?:)?//|^mailto:~i', $m[2]) || !Text::isValidName($target)) continue;
             $ref = trim($line);
+            $here = isset($by[$target]) && $live($by[$target]) ? $by[$target] : null;
+            $was = \U5\Redirects::map(App::get())[$target] ?? '';     // an entry by an old address arrives, as a bookmark does
+            if ((!$here || !$public($here)) && isset($by[$was]) && $live($by[$was])) { $add($here ? 'refwaits' : 'refold', 'navigation', $lang, $ref, $was); continue; }
             if (!isset($by[$target]) || !$live($by[$target])) $add('navgone', 'navigation', $lang, $ref, $target);
             elseif (!$public($by[$target])) $add('navoffline', 'navigation', $lang, $ref, $target);
         }
