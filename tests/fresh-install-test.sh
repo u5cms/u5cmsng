@@ -20,8 +20,10 @@ for f in index.php u5/index.php u5admin r/runonce.php config.php.sample "$SEED";
 sql -e "CREATE DATABASE $DB" && sql "$DB" < "$WORK/$SEED" || fail "import of $SEED"
 sed -e "s/'ENTERDATABASEUSERNAMEHERE'/'$DBUSER'/;s/'ENTERDATABASEPASSWORDHERE'/'$DBPASS'/;s/'ENTERDATABASENAMEHERE'/'$DB'/;s/\$host= 'localhost'/\$host= '127.0.0.1'/" "$WORK/config.php.sample" > "$WORK/config.php"
 php -S "127.0.0.1:$PORT" -t "$WORK" > "$WORK/server.log" 2>&1 & PID=$!
-sleep 1
-[ "$(curl -s -o "$WORK/home.html" -w '%{http_code}' "$B/")" = 200 ] && grep -q '<title>' "$WORK/home.html" || fail "homepage"
+# Wait until the server answers (on a busy machine one second is not always enough).
+for _ in $(seq 1 40); do curl -s -o /dev/null "http://127.0.0.1:$PORT/favicon.ico" && break; sleep 0.25; done
+CODE="$(curl -s -o "$WORK/home.html" -w '%{http_code}' "$B/")"
+[ "$CODE" = 200 ] && grep -q '<title>' "$WORK/home.html" || fail "homepage (HTTP $CODE; $(tail -1 "$WORK/server.log" | cut -c1-200))"
 grep -q 'u5CMS NG' "$WORK/home.html" || fail "the homepage does not come from NG"
 curl -s -c "$WORK/jar" -o /dev/null --data-urlencode "u=Temp" --data-urlencode "p=FirstPassword7" "$B/loginsave.php?u=u5admin"
 curl -s -b "$WORK/jar" "$B/u5/api.php?a=boot" | grep -q '"updatePending":true' || fail "the backend does not report the waiting update"

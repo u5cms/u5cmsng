@@ -255,6 +255,12 @@ final class Converter
                         $guard(); $out .= ':comment[' . preg_replace('/([\\\\\[\]])/', '\\\\$1', $note) . ']'; continue;
                     }
                 }
+                // the chart of a form's answers (NG only): the options in one fixed order
+                if (!$generic && ($chart = \U5\Render\Chart::read($body)) !== null) {
+                    $out .= '{{chart form="' . $chart['form'] . '"' . ($chart['fields'] ? ' fields="' . implode(',', $chart['fields']) . '"' : '')
+                        . ($chart['status'] !== null ? ' status="' . $chart['status'] . '"' : '') . ($chart['from'] !== 1 ? ' from="' . $chart['from'] . '"' : '') . '}}';
+                    continue;
+                }
                 // HTML written as it is: a whole line of it, or a single tag inside a line
                 if ($lineStart() && $lineEnd($i) && preg_match(self::HTML_LINE, $body)) { $out .= $body; continue; }
                 if (!$lineStart() && preg_match('/\A' . self::HTML_TAG . '\z/', $body)) { $out .= $body; continue; }
@@ -716,6 +722,13 @@ final class Converter
             if ($ch === ':' && preg_match('/\G:(abbr|acronym)\[((?:\\\\.|[^\[\]\\\\\n])+)\]\{([^={}\\\\\n]+)\}/', $s, $m, 0, $i) && isset($this->pairOf[$m[1]])) {
                 $out .= $this->pairOf[$m[1]][0] . $m[3] . '=' . $this->toClassic($m[2]) . $this->pairOf[$m[1]][1]; $i += strlen($m[0]); continue;
             }
+            // {{chart form="…"}} - how often each choice of a form was given, drawn where it stands (NG only). Options: fields, status, from.
+            if ($ch === '{' && preg_match('/\G\{\{chart((?: [a-z]+="[^"\\\\\n\[\]{}]*")+)\}\}/', $s, $m, 0, $i) && preg_match_all('/ ([a-z]+)="([^"]*)"/', $m[1], $cm, PREG_SET_ORDER)) {
+                $given = ['form' => null, 'fields' => null, 'status' => null, 'from' => null]; $known = true;
+                foreach ($cm as $pair) { if (!array_key_exists($pair[1], $given) || $given[$pair[1]] !== null) $known = false; else $given[$pair[1]] = trim($pair[2]); }
+                $chart = $known && $given['form'] !== null ? \U5\Render\Chart::options($given['form'], $given['fields'], $given['status'], $given['from']) : null;
+                if ($chart !== null) { $out .= '[h:]' . \U5\Render\Chart::mark($chart) . '[:h]'; $i += strlen($m[0]); continue; }
+            }
             // :comment[text] - a note for editors inside a line (NG only)
             if ($ch === ':' && preg_match('/\G:comment\[((?:\\\\.|[^\[\]\\\\\n])*)\]/', $s, $m, 0, $i)) {
                 $out .= self::commentIn(preg_replace('/\\\\(.)/', '$1', $m[1])); $i += strlen($m[0]); continue;
@@ -771,7 +784,7 @@ final class Converter
      *   Label*: type options as name     a field; * makes it mandatory; "as name" sets the field name (default: the label in small letters)
      *   name = value                     a hidden field
      * Types: text, email, number 1..10, date 2026-01-01..2026-12-31, textarea 500..2500 (counted, with a counter),
-     * select a | b, radio a | b, checkbox, upload, upload public, captcha (answer 99; captcha 98 asks for 98), submit.
+     * select a | b, radio a | b (a choice as "words => value" stores the value), checkbox, upload, upload public, captcha (answer 99; captcha 98 asks for 98), submit.
      * Returns the HTML, or null if a line is not a field (the block then stays text, so the mistake shows).
      */
     /**
@@ -808,6 +821,8 @@ final class Converter
                 }
                 continue;
             }
+            // "chart: public" - visitors may be shown how often each choice was given: where a page says {{chart form="…"}}, and on chart.php
+            if (preg_match('/^chart\s*:\s*public$/i', $line)) { $out[] = '<!-- ' . \U5\Render\Chart::WORD . ' -->'; continue; }
             $as = '';
             if (preg_match('/\s+as\s+([A-Za-z][A-Za-z0-9_]*)$/', $line, $am)) { $as = $am[1]; $line = substr($line, 0, -strlen($am[0])); }
             // "remember" at the end: the browser keeps the answer and fills it in the next time, in this form and in others with a field of the same name
@@ -861,6 +876,11 @@ final class Converter
             $id = 'u5f-' . $name;
             $lab = '<label for="' . $id . '">' . $h($label) . ($star ? '*' : '') . '</label>';
             $choices = array_values(array_filter(array_map('trim', explode('|', $options)), static fn($x) => $x !== ''));
+            // "Morning => am": the words a visitor reads, and the value that is stored. The value is the same in every language of
+            // the form, so answers given in different languages count as one choice.
+            $worded = static function (string $c): array {
+                return preg_match('/^(.*\S)\s*=>\s*([A-Za-z0-9][A-Za-z0-9_-]{0,39})$/', $c, $v) ? [$v[1], $v[2]] : [$c, null];
+            };
             switch ($type) {
                 case 'textarea':
                     if ($from === '' && $to === '') { $out[] = $lab . '<textarea id="' . $id . '" name="' . $name . '" rows="5"' . $keep . '></textarea>'; break; }
@@ -892,12 +912,12 @@ final class Converter
                     break;
                 case 'select':
                     if (!$choices) return null;
-                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"' . $keep . '><option value=""></option>' . implode('', array_map(static fn($c) => '<option>' . $h($c) . '</option>', $choices)) . '</select>';
+                    $out[] = $lab . '<select id="' . $id . '" name="' . $name . '"' . $keep . '><option value=""></option>' . implode('', array_map(static function ($c) use ($h, $worded) { [$words, $value] = $worded($c); return '<option' . ($value !== null ? ' value="' . $value . '"' : '') . '>' . $h($words) . '</option>'; }, $choices)) . '</select>';
                     break;
                 case 'radio':
                     if (!$choices) return null;
                     $out[] = '<label id="' . $id . '-label">' . $h($label) . ($star ? '*' : '') . '</label><span class="u5choices" role="radiogroup" aria-labelledby="' . $id . '-label">'
-                        . implode(' ', array_map(static fn($c) => '<label><input type="radio" name="' . $name . '" value="' . $h($c) . '" /> ' . $h($c) . '</label>', $choices)) . '</span>';
+                        . implode(' ', array_map(static function ($c) use ($h, $worded, $name) { [$words, $value] = $worded($c); return '<label><input type="radio" name="' . $name . '" value="' . ($value ?? $h($c)) . '" /> ' . $h($words) . '</label>'; }, $choices)) . '</span>';
                     break;
                 case 'checkbox':
                     $value = $h($options !== '' ? $options : 'yes');
