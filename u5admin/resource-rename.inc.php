@@ -337,6 +337,8 @@ function u5ResourceRename($root,$old,$new,$options=null) {
         u5RenameStorageCheckpoint('rename:templates');
         u5RenameApplyChanges($root,$plan['updates']);
         u5RenameStorageCheckpoint('rename:database');
+        // The old address keeps leading here (u5CMS NG); a failure there never stops the rename.
+        try {require_once __DIR__.'/redirects.inc.php';u5RedirectRenamed($old,$new);} catch (Throwable $e) {error_log('u5CMS NG old address '.$old.': '.$e->getMessage());}
         u5ResourceRenameProgress($root,'export');
         u5RenameSyntaxExport($root);
         // A name change can alter rendered dependants which do not contain a rewritten link.

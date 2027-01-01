@@ -80,6 +80,10 @@ final class Markup
             $human = str_replace([']', '['], '', implode(':', explode(':', $piece, -1)));
             if ($name === '') continue;
             $row = $site->resource($name);
+            // An object renamed away from this name is found by its old address: when nothing has the name, and also while a new
+            // page under it is still offline, as for a bookmark. An offline page that is included (not linked) is the normal case
+            // and always its own.
+            if (!$row || ($human !== '$$$' && ($row['typ'] ?? '') === 'p' && (int)($row['hidden'] ?? 0) >= 1)) $row = \U5\Redirects::moved($this->app, $name) ?? $row;
             if (!$row) continue;
             $out = Objects::render($this, $row, $piece, $human, $query, $i);
             if ($out !== null) $pieces[$i] = $out;
@@ -182,6 +186,10 @@ final class Markup
             array_pop($t);
             $s = str_replace('[_pagename!_]', implode('!', $t), $s);
         }
+        // A form says when it was drawn (the number of the last rename), so that its answer
+        // follows its page if the page is renamed while a visitor has it open (formsave.php).
+        if (strpos($s, 'formsave.php?') !== false)
+            $s = preg_replace('~(<form\b[^>]*\baction=")(formsave\.php\?(?![^"]*[?&;]g=)[^"]*)(")~i', '$1$2&amp;g=' . \U5\Redirects::generation($this->app) . '$3', $s) ?? $s;
         return $s;
     }
 

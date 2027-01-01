@@ -85,7 +85,7 @@ with sync_playwright() as p:
                 ok('and a form record that names the page is left as it was sent', record() == answer(OLD, OLD), record())
             else:
                 ok('with $ignoremanualfullpaths="yes" the link of the notation follows, the typed addresses keep the old name', text == ref(OLD, NEW), text)
-                ok('the typed link then leads nowhere: the old name is gone', not arrives, visitor.url)
+                ok('the typed link still leads a visitor to the renamed page, by the old address of the renamed page', arrives, visitor.url)
                 ok('with $alsorenamelinksinformdatadatacsv="yes" the reference in brackets inside a record follows; a typed address there stays under the first setting', record() == answer(OLD, NEW), record())
             visitor.context.close()
     finally:
