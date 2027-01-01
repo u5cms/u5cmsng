@@ -53,7 +53,12 @@ with sync_playwright() as p:
         ap.goto(BASE + '/index.php' + ('?c=' + name + '&l=' + lang if name else '?l=' + lang) + extra); ap.wait_for_selector('#content', timeout=15000)
         return ap.locator('#content')
     def save():
-        page.keyboard.press('Control+s'); page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
+        page.keyboard.press('Control+s')
+        # putting the site back cuts the routes to the pages of the test: NG asks first, and the test saves anyway
+        page.wait_for_function("document.getElementById('savebtn').disabled || document.getElementById('routedialog')", timeout=10000)
+        if page.locator('#routedialog').count():
+            page.locator('#routedialog button', has_text='Save anyway').click()
+            page.wait_for_function("document.getElementById('savebtn').disabled", timeout=10000)
     def open_obj(name):
         page.goto(BASE + '/u5/?edit=' + name); page.wait_for_selector('.ed-bar h1', timeout=15000)
     def create(name, kind):      # as the handbook says: New, a name, a kind, Create

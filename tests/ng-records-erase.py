@@ -73,7 +73,7 @@ with sync_playwright() as p:
         page.click('#recerase'); page.wait_for_selector('.modal', timeout=10000); asked = page.inner_text('.modal')
         ok('it asks, with the number, the form and what goes with the records', '1 deleted records' in asked and FORM in asked and 'earlier version' in asked and 'backup' in asked, asked)
         page.locator('.modal button.danger').click()
-        page.wait_for_function("document.querySelector('#formmain .empty') || document.getElementById('reccount').textContent.indexOf('0 ') === 0", timeout=15000)
+        page.wait_for_function("document.querySelector('#formmain .empty') || (document.getElementById('reccount') && document.getElementById('reccount').textContent.indexOf('0 ') === 0)", timeout=15000)
         left = recs() + recs('&status=5') + recs('&status=6')
         names = sorted(set((r['fields'].get('name_mandatory', '')[:3], r['status']) for r in left))
         ok('the record and its earlier version are gone from the database', not [r for r in left if r['fields'].get('name_mandatory') == 'Ada' + tag], names)

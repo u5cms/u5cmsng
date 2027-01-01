@@ -184,12 +184,37 @@ Choose **Site check**. NG reads every object once and lists what a visitor or an
 | warning | **No alternative text** | A picture is used on a page and has no title; its title is its alternative text. |
 | note | **Language missing** | A reachable page has no text in one of the site's languages; visitors there read another language. |
 | note | **No title** | A page in the navigation has no title for the browser tab and search results. |
-| note | **Not reachable** | A public page is neither in the navigation nor mentioned by any other object. |
+| warning | **Not reachable** | No route leads to a public page from the homepage, the navigation or a link of the template, in the languages named. Pages that only link to one another (an island) are reported, although each has an incoming link. |
+| note | **Direct link only** | A page can be reached only through a page marked **Direct link only**; the finding shows that route. |
 | note | **Not used** | An image, album, document or link is not mentioned by any page or code object. |
 
-The check only reads: it changes nothing and does not run page PHP. It counts an object as used as soon as its name appears in another object, also inside HTML or PHP sections and in code objects, so **Not reachable** and **Not used** err on the side of silence. In the NG notation `[[name]]` is a reference whether or not the object exists, so one that leads nowhere is always found. In a text that came from the classic notation, a name in single brackets that never was an object cannot be told from ordinary text and is not reported.
+The check only reads: it changes nothing and does not run page PHP. It counts an object as used as soon as its name appears in another object, also inside HTML or PHP sections and in code objects, so **Not used** errs on the side of silence. **Not reachable** follows [routes](#routes-and-islands) instead. In the NG notation `[[name]]` is a reference whether or not the object exists, so one that leads nowhere is always found. In a text that came from the classic notation, a name in single brackets that never was an object cannot be told from ordinary text and is not reported.
 
 ![Site check: findings by kind with level, object, language and an explanation.](../images/ng/sitecheck.png)
+
+### Routes and islands
+
+A page is reachable when a visitor can click their way there: from the homepage, from an entry of the navigation or from a link the template puts on every page, one link after another. Only what a visitor can click counts: links in public pages, written `[[name|text]]` or as `href` in HTML, per language. A page included with `![[name]]` passes on its links; it is not itself a route. Pages whose names begin with `!` ask for a login and are not counted.
+
+**How visitors get here**, in **Access** of a page, shows the shortest route in each language, such as `menu → maps → walks`.
+
+**Before a save.** When a save would cut pages off, NG says so first and names each page with the route it had. Only pages this save cuts off are named; older islands stay in the site check, so the question comes when the editor has just caused it.
+
+![Pages would lose their route: two pages with their last route, a note, and the choices Keep the link, Save anyway, Mark as direct link only](../images/ng/route-warning.png)
+
+| Choice | Result |
+|---|---|
+| **Keep the link** | Nothing is saved; the text stays in the editor. |
+| **Save anyway** | Saved. The site check reports the pages. |
+| **Mark as direct link only** | The pages whose link this save removes are marked, with the note, and the save goes ahead. |
+
+**Direct link only**, in **Access**, is for a page meant to be reached from outside: a newsletter, a poster. Such a page is never reported. Pages it links to count as reachable through it, and the site check names the route (`direct link → spring → maps`). Taking the mark away brings the warnings back, which is the reminder when a campaign ends. A rename keeps the mark; a copy does not.
+
+Verified by `python3 tests/ng-route-island.py NG_URL` on a throwaway copy of a site, 15 checks: the island exercise of the public notebook of the two projects (three pages, a link removed, an entry added to the menu), "Keep the link" saving nothing, a later save that cuts nothing asking nothing, unpublishing a page naming only the pages behind it, the mark with its note and its removal, an included part passing on its link. `php tests/ng-sitecheck.php SITE_ROOT`, 21 checks, on two sites.
+
+*Changed: **Not reachable** used to mean "mentioned by no other object", so two pages that link only to one another passed, and a page linked only from an unreachable page passed too.* It is now a warning, not a note.
+
+**Not verified:** links that a page's PHP writes; links in the template written other than as `href` or `[text:name]`; sites with thousands of pages (the routes are computed on every save that changes a page's text).
 
 ## System
 

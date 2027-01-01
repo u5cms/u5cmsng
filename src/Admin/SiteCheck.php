@@ -22,7 +22,7 @@ final class SiteCheck
     public const KINDS = [
         'nohome' => 'error', 'gone' => 'error', 'missing' => 'error', 'navgone' => 'error', 'nofile' => 'error',
         'offline' => 'warning', 'navoffline' => 'warning', 'noalt' => 'warning',
-        'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'info', 'unused' => 'info', 'classicpart' => 'info',
+        'fallback' => 'info', 'notitle' => 'info', 'orphan' => 'warning', 'directonly' => 'info', 'unused' => 'info', 'classicpart' => 'info',
     ];
 
     /** Kinds for charts on pages: the form of a chart is missing, or does not allow it. A list of its own; kinds() joins the two. */
@@ -201,12 +201,17 @@ final class SiteCheck
                 if ((int)$r['hidden'] === 0 && $filled && ((int)$r['ishomepage'] === 1 || isset($inNavigation[$name]))) {
                     foreach ($filled as $i) if (trim((string)Text::field($r, 'title', $i)) === '') { $add('notitle', $name, $codes[$i]); break; }
                 }
-                if ($public($r) && $filled && (int)$r['ishomepage'] !== 1 && !isset($mentions[$name]) && $name[0] !== '!') $add('orphan', $name);
             } elseif (in_array($r['typ'], ['i', 'f', 'a', 'd', 'v', 'y', 'e'], true) && !isset($mentions[$name])) {
                 $add('unused', $name);
             }
         }
         if (!$home) $add('nohome', '');
+
+        // ---- pages no route leads to: not "does anything mention it" but "can a visitor click their way there" (see Routes)
+        if ($home) foreach (Routes::findings($app) as $f) {
+            if (!isset($by[$f['object']]) || trim(implode('', array_map(static fn($i) => (string)($by[$f['object']]['content_' . $i] ?? ''), $slots))) === '') continue;
+            $add($f['kind'], $f['object'], implode(', ', $f['langs']), $f['route'], $f['target']);
+        }
 
         // ---- texts that keep a part in the classic notation
         if (\U5\Syntax\Source::on($app)) {
