@@ -58,7 +58,7 @@ final class Api
     {
         $post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
         $map = [
-            'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'],
+            'boot' => [false, 'boot'], 'list' => [false, 'listObjects'], 'object' => [false, 'object'], 'linkwords' => [false, 'linkWords'],
             'versions' => [false, 'versions'], 'version' => [false, 'version'], 'forms' => [false, 'forms'],
             'records' => [false, 'records'], 'report' => [false, 'report'], 'log' => [false, 'log'], 'check' => [false, 'check'], 'convert' => [true, 'convert'], 'notation' => [true, 'notation'],
             'save' => [true, 'save'], 'create' => [true, 'create'], 'delete' => [true, 'delete'],
@@ -146,6 +146,18 @@ final class Api
         $row = App::get()->db()->one('SELECT * FROM resources WHERE deleted!=1 AND name=?', [$name]);
         if (!$row) self::fail('The object does not exist (any more).', 404);
         return $row;
+    }
+
+    /** Where the title of a page is the text of a link, and where links to it carry words of their own (LinkWords). */
+    private static function linkWords(array $in): void
+    {
+        $row = self::row((string)($in['name'] ?? ''));
+        self::requireRights($row);
+        // Once a page has been indexed, each language has a title: the one typed, or the first words of the text.
+        // Until then a link may read the title of another language, and nothing is said.
+        $settled = $row['typ'] === 'p';
+        foreach ([1, 2, 3, 4, 5] as $i) if (trim((string)($row['title_' . $i] ?? '')) === '') $settled = false;
+        self::json(['ok' => true, 'name' => $row['name'], 'texts' => $settled ? LinkWords::of(App::get(), (string)$row['name']) : (object)[]]);
     }
 
     private static function object(array $in): void

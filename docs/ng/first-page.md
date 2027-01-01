@@ -38,11 +38,25 @@ In the text of another page write:
 [[workshopnotes|Read the workshop notes]]
 ```
 
-Save that page. The words are the link; without them (`[[workshopnotes]]`) the link shows the name.
+Save that page. The words are the link. Without them (`[[workshopnotes]]`) the link reads the title of the page it leads to: the title typed in step 3, or, as long as none is typed, the first words of that page followed by ` . . .`.
 
 ## 3. Give it a title for the browser
 
 Choose **Metadata**. **Browser title** is what the tab of the browser and search results show; **Description** is the sentence search engines print below it. Save.
+
+The title is also the text of every link to the page that has no words of its own, on other pages and in the menu. So a new title changes pages you did not open. Under the field the backend names them before you save:
+
+![Under the field Browser title: four links will read the new title, two on each of two pages; two links have words of their own and keep them.](../images/ng/link-words.png)
+
+| Under the title you read | It means |
+|---|---|
+| "This title is the text of 3 links: news, courses ×2." | Three links without words of their own read this title: one on `news`, two on `courses`. A link inside a section of HTML counts, and so does a button without words. |
+| "3 links will read “…”: …" | You changed the title and have not saved. After saving, these links read the new title. |
+| "No title is typed here, so 3 links read the first words of this page's text and change with them: …" | The links read the first words of the text. Whoever rewrites the beginning of the text rewrites the links; the line under the text says so too: "the first words are the text of 3 links (see Title)". Type a title to keep the links steady. |
+| "Without a typed title, 3 links will read the first words of this page's text: …" | You emptied the title and have not saved. |
+| "1 link has words of its own and keeps them: news “…”." | That link was written with words, `[[workshopnotes\|…]]`. It keeps them whatever the title becomes, also when the words equal the old title. A button with words is such a link. |
+
+Each language has its own title and its own links: the note counts the links in the texts of the language chosen above the field. Nothing is shown for a page no link leads to.
 
 ## 4. Add a picture and a document
 
@@ -107,4 +121,5 @@ Every save is kept. Choose **Versions** to compare an earlier text with the pres
 | Subject | Value |
 |---|---|
 | Verified by | `python3 tests/ng-handbook-first-page.py NG_URL`: the steps 1 to 8 in a browser, with what a visitor without a login sees after each: preview before saving, the saved page, the link, title and description, the picture with its alternative text and caption, the document delivered, the menu entry, the homepage at the address of the site, a page offline and public again, the versions kept. 20 checks, on the standard site in the NG notation |
-| Not verified | The status "no indexing" against the search; taking an earlier version back in this test (the backend test does it: `tests/ng-backend-browser.py`); a site with a clean address form (`/workshopnotes`) |
+| Verified by, for the links that read the title | `python3 tests/ng-link-words.py NG_URL [SHOTS]`: a page linked from two others: without words, without words inside a section of HTML, twice on one page, in a second language, with words, and by a button with words. Every sentence under the title and under the text is compared with what a visitor without a login reads in the links: the first words of the page while no title is typed, the new first words after the text is changed, the title once typed, the new title after a change and the old words in the link that has its own, the second language with its own title, the first words again after the title is emptied; each of the sentences in English and German, for one link and for several. 35 checks, on the standard site in the NG notation |
+| Not verified | The status "no indexing" against the search; for the links that read the title: a button without words (seen once on a visitor's page, in no test), a link in the menu (it is counted like any other, and the test does not change the menu), a page that has never been saved (nothing is said for it), archived pages (their links are not counted), links added by someone else while the form is open (the count is taken when the page is opened); taking an earlier version back in this test (the backend test does it: `tests/ng-backend-browser.py`); a site with a clean address form (`/workshopnotes`) |

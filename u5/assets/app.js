@@ -86,6 +86,19 @@
       wUnits: 'Breite (px)', hUnits: 'Höhe (px)', help: 'Handbuch', trx: 'Transaktionen', by: 'von'
     }
   };
+  // Under the title of a page: the links that read as this title. On lines of their own, as below.
+  L.en.lwShown1 = 'This title is the text of 1 link: {l}.'; L.en.lwShownN = 'This title is the text of {n} links: {l}.';
+  L.en.lwWill1 = '1 link will read “{w}”: {l}.'; L.en.lwWillN = '{n} links will read “{w}”: {l}.';
+  L.en.lwMade1 = 'No title is typed here, so 1 link reads the first words of this page’s text and changes with them: {l}.'; L.en.lwMadeN = 'No title is typed here, so {n} links read the first words of this page’s text and change with them: {l}.';
+  L.en.lwNone1 = 'Without a typed title, 1 link will read the first words of this page’s text: {l}.'; L.en.lwNoneN = 'Without a typed title, {n} links will read the first words of this page’s text: {l}.';
+  L.en.lwOwn1 = '1 link has words of its own and keeps them: {l}.'; L.en.lwOwnN = '{n} links have words of their own and keep them: {l}.';
+  L.en.lwFirst1 = 'the first words are the text of 1 link (see Title)'; L.en.lwFirstN = 'the first words are the text of {n} links (see Title)';
+  L.de.lwShown1 = 'Dieser Titel ist der Text von 1 Link: {l}.'; L.de.lwShownN = 'Dieser Titel ist der Text von {n} Links: {l}.';
+  L.de.lwWill1 = '1 Link wird «{w}» lauten: {l}.'; L.de.lwWillN = '{n} Links werden «{w}» lauten: {l}.';
+  L.de.lwMade1 = 'Hier ist kein Titel eingegeben, darum zeigt 1 Link die ersten Worte des Textes dieser Seite und ändert sich mit ihnen: {l}.'; L.de.lwMadeN = 'Hier ist kein Titel eingegeben, darum zeigen {n} Links die ersten Worte des Textes dieser Seite und ändern sich mit ihnen: {l}.';
+  L.de.lwNone1 = 'Ohne eingegebenen Titel wird 1 Link die ersten Worte des Textes dieser Seite zeigen: {l}.'; L.de.lwNoneN = 'Ohne eingegebenen Titel werden {n} Links die ersten Worte des Textes dieser Seite zeigen: {l}.';
+  L.de.lwOwn1 = '1 Link hat eigene Worte und behält sie: {l}.'; L.de.lwOwnN = '{n} Links haben eigene Worte und behalten sie: {l}.';
+  L.de.lwFirst1 = 'die ersten Worte sind der Text von 1 Link (siehe Titel)'; L.de.lwFirstN = 'die ersten Worte sind der Text von {n} Links (siehe Titel)';
   // The site check for charts on pages; on lines of their own, apart from the long lines above.
   L.en.ck_chartgone = 'Chart without form'; L.en.ckt_chartgone = '{ref} is to show the answers of «{target}», which does not exist. Visitors see nothing there.';
   L.en.ck_chartshut = 'Chart not allowed'; L.en.ckt_chartshut = '{ref} is to show the answers of «{target}», but that form does not say “chart: public”. Visitors see nothing there.';
@@ -191,7 +204,7 @@
       then();
     });
   }
-  function setDirty(d) { S.dirty = d; var b = document.getElementById('savebtn'); if (b) { b.disabled = !d; } var st = document.getElementById('savestate'); if (st) st.textContent = d ? t('unsaved') : (S.savedAt ? t('saved') + ' ' + time(S.savedAt) : ''); document.title = (d ? '● ' : '') + (S.cur ? S.cur.name + ' · ' : '') + 'u5CMS'; }
+  function setDirty(d) { S.dirty = d; setTimeout(linkWordsNote, 0); var b = document.getElementById('savebtn'); if (b) { b.disabled = !d; } var st = document.getElementById('savestate'); if (st) st.textContent = d ? t('unsaved') : (S.savedAt ? t('saved') + ' ' + time(S.savedAt) : ''); document.title = (d ? '● ' : '') + (S.cur ? S.cur.name + ' · ' : '') + 'u5CMS'; }
   function guardLeave() { return !S.dirty || window.confirm(t('confirmLeave')); }
 
   // ------------------------------------------------------------------ shell
@@ -261,7 +274,7 @@
     if (!guardLeave()) return;
     return api('object', { name: name }).then(function (r) {
       if (!r.ok) { toast(r.error, true); return; }
-      S.cur = r.object; S.orig = JSON.parse(JSON.stringify(r.object)); S.dirty = false; S.savedAt = 0; S.tab = 'content'; S.mode = 'code'; S.classic = {};
+      S.cur = r.object; S.orig = JSON.parse(JSON.stringify(r.object)); S.dirty = false; S.savedAt = 0; S.tab = 'content'; S.mode = 'code'; S.classic = {}; S.linkWords = null;
       if (slot) S.slot = slot;
       if (!langOf(S.slot) || !langOf(S.slot).active) S.slot = langs()[0].slot;
       if (S.cur.typ === 'c') S.slot = 1;
@@ -338,7 +351,9 @@
     var sl = document.getElementById('statusline'); if (!sl || !S.cur || S.cur.typ !== 'p') return;
     var v = S.cur.fields[fieldKey('content')] || '', note = '';
     if (!v.trim()) { for (var i = 1; i <= 5; i++) if ((S.cur.fields['content_' + i] || '').trim()) { note = t('fallback', { lang: (langOf(i).name || langOf(i).code).toUpperCase() }); break; } }
-    sl.textContent = v.length + ' ' + t('chars') + (note ? ' · ' + note : '');
+    linkWords();
+    var first = lwMade(S.cur.fields[fieldKey('title')]) ? lwLinks().n : 0;                 // no typed title: links elsewhere read the first words of this text
+    sl.textContent = v.length + ' ' + t('chars') + (note ? ' · ' + note : '') + (first ? ' · ' + t(first === 1 ? 'lwFirst1' : 'lwFirstN', { n: first }) : '');
   }
   function onFieldInput(key, value) { S.cur.fields[key] = value; setDirty(true); schedulePreview(); fallbackNote(); }
 
@@ -454,6 +469,34 @@
   }
 
   // ---- forms inside the editor
+  /* Under the title of a page: which links read as this title, and so change with it, and which links to the page carry
+     words of their own and keep them. The server lists the links by the language of the text they stand in (api linkwords);
+     a text takes the title of its own language. A title that is empty, or holds " . . .", is not a typed one: the indexer
+     makes it from the first words of the text at every save (indexer.php), and the note says so. */
+  function lwMade(v) { v = (v || '').trim(); return v === '' || v.indexOf(' . . .') >= 0; }
+  function lwLinks() {
+    var o = S.cur, d = S.linkWords, x = d && o && d.name === o.name && d.texts && d.texts[S.slot], r = { n: 0, m: 0, taking: [], own: [] };
+    if (!x) return r;
+    x.title.forEach(function (y) { r.n += y.n; r.taking.push(y.page + (y.n > 1 ? ' ×' + y.n : '')); });
+    x.own.forEach(function (y) { r.m += y.n; r.own.push(y.page + ' “' + y.words + '”' + (y.n > 1 ? ' ×' + y.n : '')); });
+    return r;
+  }
+  function linkWordsNote() {
+    var box = document.getElementById('linkwords'), o = S.cur;
+    if (!box || !o) return;
+    var r = lwLinks(), n = r.n, one = n === 1, now = (o.fields[fieldKey('title')] || '').trim(), was = ((S.orig || o).fields[fieldKey('title')] || '').trim();
+    var is = lwMade(now) ? (lwMade(was) ? 'made' : 'none') : (now === was ? 'shown' : 'will'), vars = { n: n, w: now, l: r.taking.join(', ') };
+    var key = { made: one ? 'lwMade1' : 'lwMadeN', none: one ? 'lwNone1' : 'lwNoneN', shown: one ? 'lwShown1' : 'lwShownN', will: one ? 'lwWill1' : 'lwWillN' }[is];
+    box.innerHTML = '';
+    if (n) box.appendChild(h('span', { 'data-is': is, class: is === 'will' || is === 'none' ? 'lw-will' : '', text: t(key, vars) }));
+    if (r.m) box.appendChild(h('span', { 'data-is': 'own', text: (n ? ' ' : '') + t(r.m === 1 ? 'lwOwn1' : 'lwOwnN', { n: r.m, l: r.own.join(', ') }) }));
+  }
+  function linkWords() {
+    var o = S.cur; if (!o || o.typ !== 'p') return;
+    if (S.linkWords && S.linkWords.name === o.name) { linkWordsNote(); return; }
+    S.linkWords = { name: o.name, texts: {} };
+    api('linkwords', { name: o.name }).then(function (r) { if (r.ok && S.cur && S.cur.name === r.name) { S.linkWords = r; linkWordsNote(); fallbackNote(); } }).catch(function () {});
+  }
   function metaForm(keys) {
     var form = h('div', { class: 'form' });
     keys.forEach(function (f) {
@@ -462,6 +505,7 @@
       input.value = (S.cur.fields[key] || '').replace(/\r\n?/g, '\n');
       input.addEventListener('input', function () { onFieldInput(key, input.value); });
       form.appendChild(h('label', {}, h('span', { text: labelFor(f) }), input));
+      if (f === 'title' && S.cur.typ === 'p') { form.appendChild(h('p', { class: 'muted', id: 'linkwords' })); input.addEventListener('input', linkWordsNote); linkWords(); }
     });
     if (S.cur.typ === 'f') {
       [['key_1', t('wUnits')], ['key_2', t('hUnits')]].forEach(function (x) {

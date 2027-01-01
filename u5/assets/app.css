@@ -114,6 +114,8 @@ textarea.code.small { min-height: 200px; border: 1px solid var(--line); border-r
 .form label.check > span { font-weight: 400; color: inherit; font-size: inherit; }
 .form p.bad { color: var(--bad); margin: 0; }
 .form p.muted { margin: 0; }
+#linkwords:empty { display: none; }
+#linkwords .lw-will { color: var(--warn); font-weight: 600; }
 .form small { color: var(--muted); }
 .mono { font-family: var(--mono); font-size: 13px; }
 .files { padding: 0 14px 20px; max-width: 860px; }
