@@ -279,7 +279,7 @@ Keep upload positions stable. If a second widget is needed, append it after the 
 | Bob can edit definitions | Check that Bob is a reader without backend administration, that the design pages contain no Bob reader credential and that the two steering comments target `df!room!design`. |
 | Saved values vanish | Check the same login, explicit `c=df!room!rdr`, current status `1` and unchanged `N_` field names. |
 | Another form's questions appear | Compare the family name in the wrapper, definition form and library's allowed bases. |
-| A SELECT is empty or its meaning changes | Use explicit `Label==code` options, one `|` between options and unchanged codes in translations. |
+| A SELECT is empty or its meaning changes | Use explicit `Label==code` options, one `\|` between options and unchanged codes in translations. |
 | A file uploaded but its link is absent from Form data | Save the enclosing handover after the widget reports OK. |
 
 The [reference](dynaform/schema.md) explains the exact field map, the library and the relation to existing `s!edit`/`s!form`, `!rdr`, `!pub`, `!inc` and ordering components. The supplied example is a small independent teaching implementation of that method, rather than an export of a private site's application and access integration.

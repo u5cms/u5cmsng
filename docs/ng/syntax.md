@@ -21,10 +21,10 @@ After the update, the texts of a site are written in the NG notation: Markdown f
 | A list | lines that start with `- `, or with `1. `, `2. ` |
 | A quotation | lines that start with `> ` |
 | Preformatted text | the text between two lines of three backticks |
-| A table | one line per row: `|cell|cell|`; `#` at the start of a cell makes it a header cell |
-| A link to a page or another object | `[[name]]`, with your own text `[[name|text]]` |
-| A button to a page | `[[name|text|button]]` |
-| A picture, album, video or document on the page | `![[name]]`, with a layout `![[name|right small]]` |
+| A table | one line per row: `\|cell\|cell\|`; `#` at the start of a cell makes it a header cell |
+| A link to a page or another object | `[[name]]`, with your own text `[[name\|text]]` |
+| A button to a page | `[[name\|text\|button]]` |
+| A picture, album, video or document on the page | `![[name]]`, with a layout `![[name\|right small]]` |
 | Captions for the pictures of an album, in the album's text | `:::captions`, one line per picture such as `100: The hall`, then `:::` |
 | Another page included | `![[name]]` |
 | A centred, right-aligned, justified, noted or marked block | `:::center`, `:::right`, `:::justify`, `:::note` or `:::mark`, the text, then `:::` |

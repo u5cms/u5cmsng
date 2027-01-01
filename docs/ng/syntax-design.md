@@ -46,7 +46,7 @@ The classic notation is a table of replacements. That makes it short to type and
 | Captions of album pictures | `[ca:][ca]100>>>text[/]` … `[:ca]` | `:::captions`, lines `100: text`, `:::` |
 | Tab | `[?:]Title???text[:?]`, tabs of one row joined by `\¶` at the line end | `:::tab Title` … `:::`, tabs of one row one after the other |
 | Expandable item | `¶[??:]Title???text[:??]` | `:::details Title` … `:::` |
-| Table | `[t:]`, rows `||cell|*header cell*||;`, `[:t]` | one line per row, `|cell|# header cell|` |
+| Table | `[t:]`, rows `\|\|cell\|*header cell*\|\|;`, `[:t]` | one line per row, `\|cell\|# header cell\|` |
 | Link to a page, with the page's title or with text | `[name]`, `[text:name]` | `[[name]]`, `[[name\|text]]` |
 | Link with an address | an object of type link: `[name]`, `[text:name]` | `[[name]]`, `[[name\|text]]`; an address written out: `[text](https://example.org/)` |
 | Picture, album, video, document on the page | `[name]` | `![[name]]` |
