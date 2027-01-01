@@ -4,8 +4,8 @@
     python3 tests/ng-link-words.py NG_URL [SHOTS_DIR]
 
 A link without words of its own reads as the title of the page it leads to. A page is linked
-from two other pages: bare, bare twice, bare in a second language, and once with hand-written
-words. Every statement the backend makes is compared with what a visitor without a session reads.
+from two other pages: bare, bare inside an HTML section, bare twice, bare in a second language,
+with hand-written words, and by a button with words. Every statement the backend makes is compared with what a visitor without a session reads.
 
 - No title is typed yet: the links read the first words of the page's text. The note under the
   title says so, and the line under the text says that its first words are the text of links.
@@ -77,42 +77,45 @@ with sync_playwright() as p:
     title_input = lambda: page.locator('.form label input[type=text]').first
     try:
         texts(CABIN, [SNOW + ' The cabin opens later.\n', TWO + ' More follows.\n'])
-        texts(REF, [f'WSTART\n\n[[{CABIN}]]\n\n[[{CABIN}|{MAY}]]\n\nWEND\n', f'WSTART\n\n[[{CABIN}]]\n\nWEND\n'])
+        texts(REF, [f'WSTART\n\n[[{CABIN}]]\n\n[[{CABIN}|{MAY}]]\n\n[[{CABIN}|Book now|button]]\n\n:::html\n<p class="k">[{CABIN}]</p>\n:::\n\nWEND\n', f'WSTART\n\n[[{CABIN}]]\n\nWEND\n'])
         texts(SECOND, [f'WSTART\n\n[[{CABIN}]] and again [[{CABIN}]]\n\nWEND\n'])
-        three = f'{REF}, {SECOND} ×2'; own = f'1 link has words of its own and keeps them: {REF} “{MAY}”.'
+        three = f'{REF} ×2, {SECOND} ×2'; own = f'2 links have words of their own and keep them: {REF} “{MAY}”, {REF} “Book now”.'
+        def button(name, lang):   # the words of the button on a page, as a visitor without a session gets it
+            return re.findall(r'<div class="buttonDiv"[^>]*c=' + CABIN + r'&amp;[^>]*>(.*?)</div>', anon.request.get(BASE + '/index.php?c=' + name + '&l=' + lang['code']).text())
 
         first = links(REF, langs[0])
         ok('no title is typed: a visitor reads the first words of the page in the bare link, and the hand-written words in the other',
-           len(first) == 2 and first[0][0] == CABIN and made(first[0][1], SNOW) and first[1] == (CABIN, MAY), first)
+           len(first) == 3 and first[0][0] == CABIN and made(first[0][1], SNOW) and first[1] == (CABIN, MAY) and first[2] == first[0] and button(REF, langs[0]) == ['Book now'], [first, button(REF, langs[0])])
         title_form(CABIN); said = note()
         ok('under the title the editor reads that the links read the first words of the text and change with them, and which link has words of its own',
-           said == {'made': f'No title is typed here, so 3 links read the first words of this page’s text and change with them: {three}.', 'own': own}, said)
+           said == {'made': f'No title is typed here, so 4 links read the first words of this page’s text and change with them: {three}.', 'own': own}, said)
         text_form(CABIN)
-        ok('under the text the editor reads that its first words are the text of links', under_text().endswith(' · the first words are the text of 3 links (see Title)'), under_text())
+        ok('under the text the editor reads that its first words are the text of links', under_text().endswith(' · the first words are the text of 4 links (see Title)'), under_text())
         page.fill('#code', THAW + ' The cabin opens sooner.\n'); save()
         thawed = links(REF, langs[0]) + links(SECOND, langs[0])
-        ok('the first words are changed and saved: the visitor reads the new ones in all three bare links, and the hand-written words as before',
-           len(thawed) == 4 and all(made(thawed[k][1], THAW) for k in (0, 2, 3)) and thawed[1] == (CABIN, MAY), thawed)
+        ok('the first words are changed and saved: the visitor reads the new ones in all four bare links, and the hand-written words as before',
+           len(thawed) == 5 and all(made(thawed[k][1], THAW) for k in (0, 2, 3, 4)) and thawed[1] == (CABIN, MAY), thawed)
 
         title_form(CABIN); title_input().fill(MAY); page.wait_for_timeout(300); said = note()
-        ok('a title is typed: before saving, the note says which links will read it', said == {'will': f'3 links will read “{MAY}”: {three}.', 'own': own}, said)
+        ok('a title is typed: before saving, the note says which links will read it', said == {'will': f'4 links will read “{MAY}”: {three}.', 'own': own}, said)
         save(); both = links(REF, langs[0])
-        ok('saved: a visitor reads the title in the bare link and the same words in the hand-written link', both == [(CABIN, MAY), (CABIN, MAY)], both)
+        ok('saved: a visitor reads the title in the bare links, also in the one inside an HTML section, and the same words in the hand-written link', both == [(CABIN, MAY), (CABIN, MAY), (CABIN, MAY)], both)
         said = note()
         ok('the note now says which links take their text from the title: the page, and how often',
-           said == {'shown': f'This title is the text of 3 links: {three}.', 'own': own}, said)
+           said == {'shown': f'This title is the text of 4 links: {three}.', 'own': own}, said)
         text_form(CABIN)
         ok('with a typed title the line under the text says nothing about links', 'links' not in under_text(), under_text())
 
         title_form(CABIN); title_input().fill(JUNE); page.wait_for_timeout(300); said = note()
         ok('the title is changed in the form: before saving, the note says which links will read the new title, and that the hand-written one keeps its words',
-           said == {'will': f'3 links will read “{JUNE}”: {three}.', 'own': own} and page.locator('#linkwords span[data-is=will].lw-will').count() == 1, said)
+           said == {'will': f'4 links will read “{JUNE}”: {three}.', 'own': own} and page.locator('#linkwords span[data-is=will].lw-will').count() == 1, said)
         if SHOTS: page.locator('.form').screenshot(path=SHOTS + '/link-words.png')
         ok('nothing is saved yet: the visitor reads what he read before', links(REF, langs[0]) == both and links(SECOND, langs[0]) == [(CABIN, MAY), (CABIN, MAY)], links(REF, langs[0]))
         save(); said = note(); after = links(REF, langs[0])
-        ok('saved: the signed-out visitor reads the new title in the bare link and the old words in the hand-written link, as the note foretold', after == [(CABIN, JUNE), (CABIN, MAY)], after)
+        ok('saved: the signed-out visitor reads the new title in the bare links and the old words in the hand-written link, as the note foretold', after == [(CABIN, JUNE), (CABIN, MAY), (CABIN, JUNE)], after)
+        ok('the button keeps its words', button(REF, langs[0]) == ['Book now'], button(REF, langs[0]))
         ok('the two bare links of the other page read the new title too', links(SECOND, langs[0]) == [(CABIN, JUNE), (CABIN, JUNE)], links(SECOND, langs[0]))
-        ok('after saving the note says again that the title is the text of these links', said == {'shown': f'This title is the text of 3 links: {three}.', 'own': own}, said)
+        ok('after saving the note says again that the title is the text of these links', said == {'shown': f'This title is the text of 4 links: {three}.', 'own': own}, said)
 
         if two:
             there = links(REF, langs[1])
@@ -122,7 +125,7 @@ with sync_playwright() as p:
             title_input().fill(OTHER); page.wait_for_timeout(300); said = note()
             ok('a title is typed there: the note says that the link in that language will read it', said == {'will': f'1 link will read “{OTHER}”: {REF}.'}, said)
             save()
-            ok('saved: the visitor of the second language reads that title, the visitor of the first the other one', links(REF, langs[1]) == [(CABIN, OTHER)] and links(REF, langs[0]) == [(CABIN, JUNE), (CABIN, MAY)], [links(REF, langs[1]), links(REF, langs[0])])
+            ok('saved: the visitor of the second language reads that title, the visitor of the first the other one', links(REF, langs[1]) == [(CABIN, OTHER)] and links(REF, langs[0]) == [(CABIN, JUNE), (CABIN, MAY), (CABIN, JUNE)], [links(REF, langs[1]), links(REF, langs[0])])
             title_input().fill(''); page.wait_for_timeout(300); said = note()
             ok('the typed title is emptied in the form: the note says that the link will read the first words of the text', said == {'none': f'Without a typed title, 1 link will read the first words of this page’s text: {REF}.'}, said)
             save(); there = links(REF, langs[1])
@@ -130,11 +133,11 @@ with sync_playwright() as p:
         # The same sentences in the German backend, each read where the editor reads it.
         page.evaluate("localStorage.setItem('u5ng.lang', 'de')")
         title_form(CABIN); said = note()
-        ok('in German: the title is the text of the links', said.get('shown') == f'Dieser Titel ist der Text von 3 Links: {three}.' and said.get('own') == f'1 Link hat eigene Worte und behält sie: {REF} “{MAY}”.', said)
+        ok('in German: the title is the text of the links', said.get('shown') == f'Dieser Titel ist der Text von 4 Links: {three}.' and said.get('own') == f'2 Links haben eigene Worte und behalten sie: {REF} “{MAY}”, {REF} “Book now”.', said)
         title_input().fill(MAY); page.wait_for_timeout(300); said = note()
-        ok('in German: the links will read the title typed', said.get('will') == f'3 Links werden «{MAY}» lauten: {three}.', said)
+        ok('in German: the links will read the title typed', said.get('will') == f'4 Links werden «{MAY}» lauten: {three}.', said)
         title_input().fill(''); page.wait_for_timeout(300); said = note()
-        ok('in German: without a typed title the links will read the first words', said.get('none') == f'Ohne eingegebenen Titel werden 3 Links die ersten Worte des Textes dieser Seite zeigen: {three}.', said)
+        ok('in German: without a typed title the links will read the first words', said.get('none') == f'Ohne eingegebenen Titel werden 4 Links die ersten Worte des Textes dieser Seite zeigen: {three}.', said)
         page.evaluate("window.onbeforeunload = null")
         if two:
             page.on('dialog', lambda d: d.accept()); title_form(CABIN, 1); said = note()
